@@ -444,3 +444,17 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+# Homologação na nuvem (Fatia 4). `npx supabase config push` usa o que está acima, trocado pelo que
+# está aqui. O project_id não é segredo: já aparece no endereço público da API.
+[remotes.homologacao]
+project_id = "jawfgzqqxoyrpyqtpfow"
+
+# As conexões do banco ficam como a nuvem recomenda para o tamanho do projeto.
+[remotes.homologacao.db.pooler]
+default_pool_size = 15
+max_client_conn = 200
+
+# O armazenamento de vetores (busca por IA) não é usado.
+[remotes.homologacao.storage.vector]
+enabled = false
