@@ -10,11 +10,19 @@ updates:
     directory: "/web"
     schedule:
       interval: "monthly"
+    # Só as atualizações pequenas (minor e patch) vêm juntas, num PR só. Cada salto de versão
+    # grande (major, como TypeScript 5 → 7) chega num PR próprio, porque pode quebrar o projeto
+    # e precisa de revisão separada. Correções de segurança chegam sempre, fora do agendamento.
     groups:
       dependencias:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "pip"
     directory: "/pipelines/overture"
     schedule:
       interval: "monthly"
+    groups:
+      dependencias:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
