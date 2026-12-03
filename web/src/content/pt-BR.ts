@@ -10,6 +10,14 @@ export const strings = {
     description:
       "Registre os lugares que você visita e veja o seu mapa se preencher.",
   },
+  errors: {
+    notFoundTitle: "Página não encontrada",
+    notFoundText: "O endereço pode estar errado, ou a página não existe mais.",
+    goToMap: "Ir para o mapa",
+    errorTitle: "Algo deu errado",
+    errorText: "Não conseguimos mostrar esta tela agora. Tente de novo em instantes.",
+    retry: "Tentar de novo",
+  },
   nav: {
     label: "Navegação principal",
     map: "Mapa",

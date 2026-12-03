@@ -18,6 +18,30 @@ const nextConfig: NextConfig = {
   // duas opções apontando para web/, o Next toma aquela pasta como raiz do app;
   // com só uma delas, ele grava o build em web/web/.next.
   outputFileTracingRoot: __dirname,
+  // Cabeçalhos de segurança em todas as respostas (seção 9.4):
+  // - nosniff: o navegador não "adivinha" o tipo de um arquivo;
+  // - Referrer-Policy: outros sites não recebem o endereço completo da página de onde a pessoa veio;
+  // - frame-ancestors e X-Frame-Options: nenhum site abre o Lugora dentro de um quadro para enganar
+  //   o toque (clickjacking);
+  // - Permissions-Policy: GPS e câmera só para o próprio Lugora; microfone e pagamento, para ninguém.
+  // Os scripts não entram na política (CSP) ainda: o Next e o MapLibre precisam de ajustes para isso.
+  headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "X-Frame-Options", value: "DENY" },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+          },
+          { key: "Permissions-Policy", value: "geolocation=(self), camera=(self), microphone=(), payment=()" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     root: __dirname,
     rules: {
