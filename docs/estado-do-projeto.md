@@ -49,6 +49,7 @@ A parte da nuvem sai da Fatia 4 e vira uma fatia curta própria.
 | #11 | Fatia 4 | Rascunho, CI verde | Fechar a fatia |
 | #16 | Next 16.4.6: corrige 7 falhas, entre elas vazamento de cache entre usuários | Pronto, **empilhado sobre o #11** | Conferir o mapa no navegador |
 | #17 | Cabeçalhos de segurança e telas de erro em português | Rascunho, **empilhado sobre o #11** | Prints em 390 × 844 e 1280 × 800 |
+| #18 | Primeira leva de agentes e esta memória do projeto | Pronto | Revisar e fazer o merge |
 | #15 | Dependabot: saltos de versão grandes em PR próprio | Pronto | Revisar e fazer o merge |
 | #14 | Dependabot: 13 atualizações do app, incluindo TypeScript 7 e ESLint 10 | Superado pelo #16 e pelo #15 | Fechar depois do merge do #16 |
 | #12, #13 | Dependabot: DuckDB e python-dotenv nos pipelines | Pronto | Revisar |

@@ -4,7 +4,7 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 
 ## 04/12/2026
 
-- Criada a primeira leva de agentes: `implementador-banco`, `implementador-web`, `implementador-pipelines` e `revisor-de-pr`. O catálogo, com os planejados, está em [agentes.md](agentes.md).
+- Criada a primeira leva de agentes (PR #18): `implementador-banco`, `implementador-web`, `implementador-pipelines` e `revisor-de-pr`. O catálogo, com os planejados, está em [agentes.md](agentes.md).
 - Criada a memória do projeto no repositório: este diário, o [estado do projeto](estado-do-projeto.md) e a [auditoria de 03/12](auditorias/2026-12-03.md).
 - `gh pr merge` passa a pedir confirmação no `.claude/settings.json`.
 
