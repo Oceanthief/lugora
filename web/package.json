@@ -14,7 +14,8 @@
     "test:e2e": "playwright test",
     "seed:lugares": "node scripts/seed-lugares.mjs",
     "seed:demo": "node scripts/seed-demo.mjs",
-    "env:local": "node scripts/env-local.mjs"
+    "env:local": "node scripts/env-local.mjs",
+    "fotos:prototipos": "node scripts/fotos-prototipos.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -32,6 +33,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "sharp": "0.35.5",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.1.2"
