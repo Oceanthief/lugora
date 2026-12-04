@@ -22,7 +22,8 @@ const rules: { name: string; pattern: RegExp }[] = [
   { name: "cor em rgb/hsl", pattern: /\b(?:rgba?|hsla?|oklch|oklab)\(/gi },
   { name: "cor da paleta do Tailwind", pattern: new RegExp(`\\b(?:${UTILITY})-(?:${PALETTE})-\\d{2,3}\\b`, "g") },
   { name: "branco ou preto do Tailwind", pattern: new RegExp(`\\b(?:${UTILITY})-(?:white|black)\\b`, "g") },
-  { name: "variante dark: (os tokens já trocam com o tema)", pattern: /\bdark:/g },
+  // Sem espaço depois: "dark:bg-surface" é a variante do Tailwind; "dark: ..." é uma chave de objeto.
+  { name: "variante dark: (os tokens já trocam com o tema)", pattern: /\bdark:(?!\s)/g },
 ];
 
 function sourceFiles(dir: string): string[] {
@@ -43,7 +44,13 @@ describe("regras de cor solta", () => {
   });
 
   it("deixam passar as classes dos tokens", () => {
-    for (const good of ["bg-canvas text-ink", "bg-accent text-on-accent", "border-line", "outline-[var(--map-focus)]"]) {
+    for (const good of [
+      "bg-canvas text-ink",
+      "bg-accent text-on-accent",
+      "border-line",
+      "outline-[var(--map-focus)]",
+      '{ light: "Claro", dark: "Escuro" }',
+    ]) {
       expect(violations(good), good).toHaveLength(0);
     }
   });

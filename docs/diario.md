@@ -7,6 +7,22 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 - Criada a primeira leva de agentes (PR #18): `implementador-banco`, `implementador-web`, `implementador-pipelines` e `revisor-de-pr`. O catálogo, com os planejados, está em [agentes.md](agentes.md).
 - Criada a memória do projeto no repositório: este diário, o [estado do projeto](estado-do-projeto.md) e a [auditoria de 03/12](auditorias/2026-12-03.md).
 - `gh pr merge` passa a pedir confirmação no `.claude/settings.json`.
+- O Victor liberou disco e memória (limpou o cache do Spotify e fechou programas), e o banco local voltou a subir.
+- **Fatia 4 fechada** no PR #11:
+  - migração da busca aplicada;
+  - 334 testes de banco, 302 de lógica e 6 de fluxo;
+  - prints tirados.
+- **Revisão de privacidade da Fatia 4.** Achou que `publish_on`, visível pela API, revelava a cidade onde a pessoa mora e as viagens dela.
+  - A migração `hide_publish_date` foi escrita, testada (345 testes) e aprovada pelo Victor. A hora do fim da viagem fica como está, por decisão dele.
+  - Entrou também um teste de update direto na viagem de outra pessoa.
+- Conferidos com a Fatia 4: o mapa com o MapLibre novo (#16) e as telas de erro e os cabeçalhos (#17).
+- Criadas no roadmap as fatias curtas 4.1 (protótipos visuais), 4.2 (nuvem) e 4.3 ("Quero ir"). O ADR 0012 registra o e-mail pelo Resend.
+- O merge pelo Claude foi bloqueado pelo Claude Code. O Victor fez os merges do #18 e do #15 na `main` e o do #16 na Fatia 4. A branch da Fatia 4 recebeu a `main` atualizada.
+- **Fatia 4.1 começou** (PR #21, rascunho): a página `/prototipos` traz mapa, perfil e feed, com duas versões de cada, nos temas claro e escuro, no celular e no computador, e o carregamento no formato do conteúdo.
+  - Fotos: decidido que são do Victor, de lugares de JF, reduzidas e sem metadados. O script `npm run fotos:prototipos` faz isso e foi testado com uma foto falsa com GPS.
+  - A pasta das fotos ainda está vazia; os protótipos mostram o ícone da categoria no lugar da foto.
+  - Três pontos dos protótipos não estão na visão e esperam decisão: capa, bio e favoritos no perfil; "em alta" no feed; barra de navegação no computador.
+- O app na porta 3000 do PC agora roda o build da Fatia 4.1, que é a Fatia 4 mais a página `/prototipos`.
 
 ## 03/12/2026
 

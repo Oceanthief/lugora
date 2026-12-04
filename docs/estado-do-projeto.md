@@ -11,57 +11,54 @@
 | Fatia | Estado |
 | --- | --- |
 | 0 a 3 | Concluídas, na `main`. |
-| 4. Registro rápido e mapa | **Em andamento**, branch `fatia/04-registro-e-mapa`, PR #11 em rascunho com o CI verde. |
+| 4. Registro rápido e mapa | **Concluída** na branch `fatia/04-registro-e-mapa` (PR #11). Antes do merge falta o Victor cronometrar um registro no celular. |
+| 4.1 Protótipos visuais (curta) | **Em andamento** no PR #21 (rascunho), na branch `fatia/04.1-prototipos`. A página `/prototipos` está pronta, com duas versões de cada tela. Faltam as fotos do Victor e a escolha dele. |
+| 4.2 Nuvem de homologação (curta) | A fazer. Começa com o Victor criando a conta no Resend. |
+| 4.3 "Quero ir" de verdade (curta) | A fazer. |
 | 5 a 10 | A fazer. |
 
-**O que a Fatia 4 já tem:**
+As fatias 4.1, 4.2 e 4.3 estão descritas no roadmap da branch da Fatia 4, que chega à `main` com o merge do #11.
 
-- registro de visita;
-- mapa;
-- "Perto de você" no Registrar;
-- proteção da API (limite de escritas por pessoa);
-- busca ordenada também pelas visitas públicas.
+**Verificação da Fatia 4 no PC (04/12/2026):**
 
-**O que falta para fechar a Fatia 4:**
+| O quê | Resultado |
+| --- | --- |
+| Banco (`db reset` e `test db`) | 345 testes |
+| App | lint e tipos sem erro, 302 testes, build ok |
+| Testes de fluxo | 6 de 6, também com a migração nova |
 
-- aplicar a migração da busca no banco local e rodar `db reset` e `test db`;
-- rodar o revisor de privacidade;
-- tirar os prints;
-- cronometrar o registro no celular.
+Os prints foram feitos com o #16 e o #17 juntos.
 
-A parte da nuvem sai da Fatia 4 e vira uma fatia curta própria.
+**Revisão de privacidade da Fatia 4:**
 
-**Fatias curtas combinadas** (ainda entram no roadmap):
-
-- **Nuvem:**
-  - e-mail do login pelo Resend, sem domínio por enquanto (só o Victor recebe);
-  - reativar o Supabase;
-  - conferir as variáveis da Vercel;
-  - enviar a configuração e carregar os dados;
-  - testar o GPS no celular;
-  - atualizar o ADR 0012.
-- **"Quero ir" de verdade:** listas salvas no banco, com RLS e testes. Hoje a aba mostra dados de demonstração.
+| Achado | Gravidade | O que foi feito |
+| --- | --- | --- |
+| `publish_on` revelava a cidade onde a pessoa mora e as viagens dela | Médio | Migração `20261204114418_hide_publish_date`, aprovada pelo Victor em 04/12/2026 |
+| Faltava teste de update direto na viagem de outra pessoa | Baixo | Teste novo no `16_trips_test.sql` |
+| A dona lê a hora exata em que a própria viagem acaba | Baixo | Mantido, por decisão do Victor (ADR 0011) |
 
 ## Pull requests abertos
 
 | PR | O que é | Estado | Próximo passo |
 | --- | --- | --- | --- |
-| #11 | Fatia 4 | Rascunho, CI verde | Fechar a fatia |
-| #16 | Next 16.4.6: corrige 7 falhas, entre elas vazamento de cache entre usuários | Pronto, **empilhado sobre o #11** | Conferir o mapa no navegador |
-| #17 | Cabeçalhos de segurança e telas de erro em português | Rascunho, **empilhado sobre o #11** | Prints em 390 × 844 e 1280 × 800 |
-| #18 | Primeira leva de agentes e esta memória do projeto | Pronto | Revisar e fazer o merge |
-| #15 | Dependabot: saltos de versão grandes em PR próprio | Pronto | Revisar e fazer o merge |
-| #14 | Dependabot: 13 atualizações do app, incluindo TypeScript 7 e ESLint 10 | Superado pelo #16 e pelo #15 | Fechar depois do merge do #16 |
-| #12, #13 | Dependabot: DuckDB e python-dotenv nos pipelines | Pronto | Revisar |
-| #1, #2, #5 | Dependabot: versões novas das GitHub Actions | Pronto | Revisar |
+| #11 | Fatia 4. Já traz o #16, o #17 e a `main` atualizada | Pronto | Cronometrar no celular e fazer o merge (Victor) |
+| #21 | Fatia 4.1: protótipos de mapa, perfil e feed. Está em cima da branch da Fatia 4 | Rascunho | Fotos na pasta e escolha de cada tela (Victor). **Antes do merge do #11, trocar a base do #21 para `main`** |
+| #12 | Dependabot: DuckDB nos pipelines | Pronto | Revisar |
+| #2, #5 | Dependabot: versões novas das GitHub Actions (checkout e setup-python) | Pronto | Revisar |
 
-**Atenção:** antes do merge do #11, troque a base do #16 e do #17 para `main`. Se não trocar, o GitHub fecha os dois quando a branch da Fatia 4 for apagada.
+Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main` e o do #16 na branch da Fatia 4.
+
+**Merge que falta:** o #11 na `main`, depois do cronômetro.
+
+Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e o #13 do Dependabot na `main`. A Fatia 4 recebeu a `main` de novo (antes do #13).
+
+**Merge é com o Victor.** O Claude Code bloqueia `gh pr merge` feito pelo Claude, mesmo com autorização na conversa (04/12/2026).
 
 ## Ambientes
 
 | Onde | Endereço | Estado |
 | --- | --- | --- |
-| PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória |
+| PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória. Os protótipos (`/prototipos`) não precisam do banco |
 | Celular na mesma Wi-Fi | `http://IP-do-PC:3000` | Abre, mas sem GPS e sem instalar, porque não é HTTPS |
 | Preview da Vercel | https://lugora-git-fatia-04-registro-e-mapa-oceanthief.vercel.app | Protegido pelo login da Vercel. Entrar no Lugora ainda não funciona |
 | Supabase na nuvem | projeto `lugora-homologacao` | **Pausado** (o plano grátis pausa depois de 7 dias sem uso). Tem as migrações até a Fatia 4. O login espera o e-mail próprio |
@@ -97,18 +94,22 @@ A parte da nuvem sai da Fatia 4 e vira uma fatia curta própria.
 
 ## Próximos passos, em ordem
 
-1. Revisar os PRs urgentes: #16 (segurança do Next), #15 e #17.
-2. Fechar a Fatia 4. Precisa de memória livre no PC para subir o banco local.
-3. **Protótipos visuais** de mapa, perfil e feed, nos temas claro e escuro, com fotos, a partir de [design/referencias/](design/referencias/README.md).
-4. Fatia curta da nuvem.
-5. Fatia curta do "Quero ir".
-6. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
-7. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
-8. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas.
+1. Victor: cronometrar o registro no celular e fazer o merge do #11 (antes, trocar a base do #21 para `main`).
+2. **Fatia 4.1:**
+   - Victor põe as fotos em `Imagens\lugora-prototipos`, com o nome do lugar no arquivo;
+   - o Claude roda `npm run fotos:prototipos` e tira os prints de novo;
+   - o Victor escolhe A ou B de cada tela e decide os três pontos fora da visão (capa, bio e favoritos no perfil; "em alta" no feed; barra no computador);
+   - a escolha vai para `docs/design/identidade.md` e a página `/prototipos` sai do app.
+3. Fatia 4.2 (nuvem).
+4. Fatia 4.3 ("Quero ir").
+5. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
+6. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
+7. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas.
 
 ## Riscos conhecidos
 
 - **Espaço no plano grátis:** o banco tem 500 MB, e só os polígonos das cidades ocupam cerca de 285 MB.
 - **Pausa do Supabase** depois de 7 dias sem uso.
 - **Limite de login por IP:** com o login pelo servidor, todas as pessoas dividem o limite do IP da Vercel. Está no portão do beta.
-- **PC com pouca memória:** o banco local, o build e o Playwright não cabem juntos. O build e o Playwright podem ficar para o CI.
+- **PC com pouca memória e pouco disco:** em 04/12/2026, com Chrome, VS Code e Docker abertos, o banco local, o build e o Playwright rodaram, um de cada vez. O disco já chegou a 0,7 GB livres: confira antes de tarefas pesadas.
+- **Qualidade da base:** há lugares sem categoria cujo nome é um perfil de rede social (um @ de Instagram, por exemplo), e um deles aparece no "Perto de você" do centro de JF. É tarefa para o `curador-da-base`.

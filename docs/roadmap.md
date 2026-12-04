@@ -24,7 +24,10 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 1 | Direção visual | Três estilos lado a lado em `/estilos`; você escolhe um | P | 0 | concluída |
 | 2 | Banco local e contas | Entrar, fazer o cadastro e ver o próprio perfil | G | 0 | concluída |
 | 3 | Base de lugares de JF e busca | Buscar "poleiro" e ver as duas unidades, sem duplicatas | M | 2 | concluída |
-| 4 | Registro rápido e mapa | Registrar uma visita e ver o ponto no mapa | G | 3 | a fazer |
+| 4 | Registro rápido e mapa | Registrar uma visita e ver o ponto no mapa | G | 3 | concluída |
+| 4.1 | Protótipos visuais (curta) | Mapa, perfil e feed com fotos, nos temas claro e escuro, para escolher antes de implementar | P | 4 | em andamento |
+| 4.2 | Nuvem de homologação (curta) | Entrar pelo celular com o código do e-mail e registrar com "Perto de você" | P | 4 | a fazer |
+| 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | a fazer |
 | 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | a fazer |
 | 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | a fazer |
 | 7 | Fotos | Foto salva sem metadados e "completar depois" | M | 4 | a fazer |
@@ -33,6 +36,8 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 10 | Atualização da base e preparação do beta | O app no ar, instalado no celular | G | 9 | a fazer |
 
 A ordem segue a seção 15 do documento ("Ordem sugerida das fatias"), com três acréscimos: o esqueleto (Fatia 0), a direção visual (Fatia 1) e a preparação do beta (Fatia 10).
+
+As fatias curtas 4.1, 4.2 e 4.3 entraram na volta ao projeto, em 03/12/2026 (ver `docs/estado-do-projeto.md`). A ordem combinada é 4.1, 4.2, 4.3 e depois a Fatia 5.
 
 ## Definição de pronto (vale para toda fatia)
 
@@ -189,7 +194,7 @@ A ordem segue a seção 15 do documento ("Ordem sugerida das fatias"), com três
 
 ### Fatia 4: Registro rápido de visita e mapa
 
-**Status:** a fazer · **Tamanho:** G
+**Status:** concluída · **Tamanho:** G
 
 **Objetivo:** o coração do produto. Registrar uma visita em menos de 20 segundos e vê-la no mapa.
 
@@ -199,25 +204,110 @@ A ordem segue a seção 15 do documento ("Ordem sugerida das fatias"), com três
 
 **Tarefas:**
 
-- [ ] Migrações de `visits`, `tags`, `visit_tags` e `trips` (o básico), com RLS.
-- [ ] Fluxo de registro rápido: lugar, data (hoje por padrão), nota de 0,5 a 5 e até 3 ocasiões.
-- [ ] `is_resident` gravado no momento da visita.
-- [ ] Regras de publicação (7.5): Minha cidade 24 h depois; viagem ao encerrar; "publicar agora" com aviso; lugar sensível nasce "só eu".
-- [ ] Criar o projeto Supabase de homologação na nuvem (veio da Fatia 2): aplicar as migrações, carregar países e cidades e ligá-lo ao preview da Vercel. Repetir a configuração do login por código, senão a nuvem volta a mandar link: os templates de e-mail (`magic_link`, `confirmation`, `recovery` e `email_change`), validade, limites e confirmação de e-mail (ADR 0009). Conferir de novo, na nuvem, que uma conta criada com o e-mail de outra pessoa não dá acesso.
-- [ ] Limite de requisições na nuvem (seção 9.4), incluindo a leitura de polígonos em `cities` e `countries`, que hoje qualquer pessoa consegue baixar sem limite (achado da revisão da Fatia 2).
-- [ ] "Lugares perto de mim" pelo GPS, testado no celular pelo preview em HTTPS (projeto de homologação).
-- [ ] Mapa com os pontos visitados, as abas Viagens e Minha cidade, e as faixas de cor por lugares distintos (7.4).
-- [ ] Primeiro teste de fluxo com Playwright: registrar uma visita do começo ao fim.
-- [ ] Teste de fluxo da troca de conta, na mesma aba e com uma aba antiga aberta: a busca, o rascunho, a posição e o cadastro pela metade não passam para a pessoa seguinte (achados da revisão da Fatia 3, conferidos até agora com scripts fora do repositório).
+- [x] Migrações de `visits`, `tags`, `visit_tags` e `trips` (o básico), com RLS. Também `follows`, mínimo e sem escrita pela API, para testar a visibilidade "seguidores".
+- [x] Fluxo de registro rápido: lugar, data (hoje por padrão), nota de 0,5 a 5 e até 3 ocasiões.
+- [x] `is_resident` gravado no momento da visita.
+- [x] Regras de publicação (7.5): Minha cidade 24 h depois; viagem ao encerrar; "publicar agora" com aviso; lugar sensível nasce "só eu". A hora e a moradia não saem pela API (ADR 0011).
+- [x] Projeto Supabase de homologação criado, com as migrações até a Fatia 4. O resto da nuvem foi para a Fatia 4.2 (decisão de 03/12/2026): o login por código na nuvem, que depende de um e-mail próprio, e o preview da Vercel funcionando.
+- [x] Limite de requisições (seção 9.4), incluindo a leitura de polígonos em `cities` e `countries` (achado da revisão da Fatia 2). Pronto e conferido por HTTP no banco local (ADR 0012). A conferência na homologação foi para a Fatia 4.2.
+- [x] "Lugares perto de mim" pelo GPS, pronto no localhost, com teste de fluxo. O teste no celular, que precisa de HTTPS, foi para a Fatia 4.2.
+- [x] Busca ordenada também pelas pessoas distintas com visita pública (aprovada em 03/12/2026).
+- [x] Mapa com os pontos visitados, as abas Viagens e Minha cidade, e as faixas de cor por lugares distintos (7.4).
+- [x] Primeiro teste de fluxo com Playwright: registrar uma visita do começo ao fim.
+- [x] Teste de fluxo da troca de conta, na mesma aba e com uma aba antiga aberta: a busca, o rascunho, a posição e o cadastro pela metade não passam para a pessoa seguinte (achados da revisão da Fatia 3, conferidos até agora com scripts fora do repositório).
 
 **Aceite:** testes de aceitação 1, 2, 3, 4 e 5 da seção 9.5, mais:
 
-- Dado um registro, quando cronometro do toque em Registrar até salvar, então leva menos de 20 segundos.
+- Dado um registro, quando cronometro do toque em Registrar até salvar, então leva menos de 20 segundos. (O teste de fluxo mede o tempo do app; o tempo de uma pessoa no celular fica registrado no PR #11.)
 - Dadas duas visitas ao mesmo lugar, então o mapa conta 1 lugar distinto.
 
 **Fora do escopo:** fotos (Fatia 7), criar lugar (Fatia 5), feed (Fatia 9).
 
 **Você vai aprender:** formulários com validação; regras de negócio testáveis; consultas geográficas; testes de ponta a ponta.
+
+---
+
+### Fatia 4.1: Protótipos visuais (curta)
+
+**Status:** em andamento · **Tamanho:** P
+
+**Objetivo:** ver o Lugora com cara de app pronto antes de implementar as telas das Fatias 7 a 9. Nada aqui vai para o banco.
+
+**Você vai ver:** numa página temporária, como a `/estilos` da Fatia 1, as telas de mapa, perfil e feed com fotos, nos temas claro e escuro, no celular e no computador. Você escolhe o que entra.
+
+**Ler antes:** [identidade visual](design/identidade.md) · [referências](design/referencias/README.md) · [auditoria de 03/12/2026](auditorias/2026-12-03.md), seção "Para ficar apresentável"
+
+**Tarefas:**
+
+- [x] Mapa: pinos com foto e nota, a nota sem ficar coberta pelos ícones do mapa, e o estilo escuro do mapa no tema escuro (hoje a interface escurece e o mapa continua claro).
+- [x] Perfil de diário: capa, avatar, bio, quatro lugares favoritos e as abas Diário, Listas e Quero ir.
+- [x] Feed com carrosséis: amigos recentes, em alta na cidade e seus últimos lugares, só com dados fictícios.
+- [x] Telas no computador que aproveitem a largura (hoje são uma coluna de celular no meio da tela).
+- [x] Carregamento no formato do conteúdo (hoje aparece só "Carregando seu perfil...").
+- [ ] Fotos com licença que permite o uso, com crédito, ou fotos suas. Decidido em 04/12/2026: fotos do Victor, de lugares de JF, reduzidas e sem metadados (`npm run fotos:prototipos`). Falta pôr as fotos na pasta.
+
+Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) de cada tela.
+
+**Aceite:** você escolhe uma direção para cada tela, e a escolha fica registrada em `docs/design/identidade.md`.
+
+**Fora do escopo:** salvar fotos de verdade (Fatia 7), perfil e feed com dados reais (Fatias 8 e 9).
+
+---
+
+### Fatia 4.2: Nuvem de homologação (curta)
+
+**Status:** a fazer · **Tamanho:** P
+
+**Objetivo:** o Lugora no ar, no preview da Vercel, para usar no celular com GPS e instalar.
+
+**Você vai ver:** pelo celular, você entra no preview com o código que chega no seu e-mail, registra uma visita pelo "Perto de você" e vê o ponto no mapa.
+
+**Ler antes:** [ADR 0009](decisoes/0009-login-por-codigo.md) · [ADR 0012](decisoes/0012-protecao-da-api-antes-da-nuvem.md) · [9.4 Segurança](visao/09-privacidade-seguranca-e-lgpd.md)
+
+**Tarefas:**
+
+- [ ] Você: criar a conta no Resend e a chave de envio, e cadastrar o SMTP no painel do Supabase. A senha e a chave você digita no painel; elas não passam pelo Claude. Sem domínio por enquanto: o Resend só entrega para o e-mail da conta.
+- [ ] Reativar o projeto de homologação (o plano grátis pausa depois de 7 dias sem uso) e aplicar as migrações que faltam.
+- [ ] Enviar a configuração do login por código: os templates de e-mail (`magic_link`, `confirmation`, `recovery` e `email_change`), a validade, os limites e a confirmação de e-mail (ADR 0009). Conferir de novo, na nuvem, que uma conta criada com o e-mail de outra pessoa não dá acesso.
+- [ ] Carregar países, cidades e lugares de JF na nuvem, pelo seu terminal.
+- [ ] Variáveis da Vercel no ambiente Preview: o endereço e a chave publicável do projeto de homologação.
+- [ ] Limite de requisições na homologação: uma escrita além do limite recebe 429 (ADR 0012).
+- [ ] "Lugares perto de mim" no celular, pelo preview em HTTPS.
+
+**Aceite:**
+
+- Dado o preview no celular, quando entro com o código do e-mail, então chego ao meu perfil.
+- Dado o GPS ligado no celular, quando toco em "Usar minha localização", então vejo os lugares perto de mim.
+- Dada uma pessoa logada na homologação, quando passa do limite de escritas, então recebe 429.
+
+**Fora do escopo:** domínio próprio e limite do login dividido entre todos (portão do beta).
+
+---
+
+### Fatia 4.3: "Quero ir" de verdade (curta)
+
+**Status:** a fazer · **Tamanho:** P
+
+**Objetivo:** a aba Quero ir deixa de ser demonstração. Você salva os lugares que quer conhecer, com o link de onde os viu.
+
+**Você vai ver:** você busca "poleiro", salva no Quero ir com um link do Instagram e vê o lugar na aba, com o link. Logado como outra pessoa, a sua lista não aparece.
+
+**Ler antes:** [7.14 Quero ir e listas](visao/07-regras/14-quero-ir-e-listas.md) · [6.1 Escopo do MVP](visao/06-fases-e-escopo.md) · [9. Privacidade (9.3 a 9.5)](visao/09-privacidade-seguranca-e-lgpd.md)
+
+**Tarefas:**
+
+- [ ] Migrações de `lists` e `list_items` (glossário), com RLS. A lista "Quero ir" é privada: só a dona lê e altera.
+- [ ] Adicionar pela busca de lugar, com o link "onde eu vi" opcional (TikTok, Instagram, YouTube ou Google Maps), validado.
+- [ ] Tirar um lugar da lista.
+- [ ] A aba `/quero-ir` com os dados reais, no lugar da demonstração.
+- [ ] Teste de fluxo: salvar, ver na lista e tirar.
+
+**Aceite:**
+
+- Dado um lugar no Quero ir da pessoa A, quando a pessoa B consulta a API, então não vê nada.
+- Dado um link de origem, então ele aparece no item e abre em outra aba.
+
+**Fora do escopo:** listas públicas de curadoria e aviso quando alguém que você segue visitar um lugar da sua lista (Fase 2); compartilhar direto do Android para o app.
 
 ---
 
@@ -391,11 +481,14 @@ O beta fechado (20 a 30 pessoas) só abre quando:
 
 - [ ] A Fase 0 terminou e foi analisada contra os critérios da seção 11.6.
 - [ ] As decisões da Fase 0 foram aplicadas: lista de ocasiões revisada e ideias de `ideias-para-depois.md` promovidas ou arquivadas.
-- [ ] As Fatias 0 a 10 estão concluídas.
+- [ ] As Fatias 0 a 10 estão concluídas, incluindo as curtas 4.1, 4.2 e 4.3.
 - [ ] Os 9 testes de aceitação da seção 9.5 passam em homologação.
 - [ ] Cada consentimento opcional, incluindo o de localização, pode ser retirado pelo app (seção 9.1).
 - [ ] Os termos, a política de privacidade e a atribuição estão publicados.
 - [ ] Os eventos de métricas estão sendo gravados.
+- [ ] O e-mail de login sai por um SMTP com domínio próprio: o serviço padrão do Supabase só entrega para a equipe do projeto, 2 por hora, e o Resend sem domínio só entrega para o e-mail da conta (ADR 0012).
+- [ ] O limite do login não é dividido por todo mundo: Auth chamado pelo navegador ou limites ajustados no painel (ADR 0012).
+- [ ] O risco de anotar a hora em que cada visita aparece foi revisto (ADR 0011).
 
 ## Fases 2 e 3 (detalhar só depois do portão)
 
