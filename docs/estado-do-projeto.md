@@ -11,51 +11,52 @@
 | Fatia | Estado |
 | --- | --- |
 | 0 a 3 | Concluídas, na `main`. |
-| 4. Registro rápido e mapa | **Em andamento**, branch `fatia/04-registro-e-mapa`, PR #11 em rascunho com o CI verde. |
+| 4. Registro rápido e mapa | **Concluída** na branch `fatia/04-registro-e-mapa` (PR #11). Antes do merge faltam duas coisas do Victor: aprovar a migração `hide_publish_date` (achado da revisão de privacidade) e cronometrar um registro no celular. |
+| 4.1 Protótipos visuais (curta) | **Próxima.** Plano mostrado ao Victor em 04/12/2026, esperando aprovação. |
+| 4.2 Nuvem de homologação (curta) | A fazer. Começa com o Victor criando a conta no Resend. |
+| 4.3 "Quero ir" de verdade (curta) | A fazer. |
 | 5 a 10 | A fazer. |
 
-**O que a Fatia 4 já tem:**
+As fatias 4.1, 4.2 e 4.3 estão descritas no roadmap da branch da Fatia 4, que chega à `main` com o merge do #11.
 
-- registro de visita;
-- mapa;
-- "Perto de você" no Registrar;
-- proteção da API (limite de escritas por pessoa);
-- busca ordenada também pelas visitas públicas.
+**Verificação da Fatia 4 no PC (04/12/2026):**
 
-**O que falta para fechar a Fatia 4:**
+| O quê | Resultado |
+| --- | --- |
+| Banco (`db reset` e `test db`) | 345 testes, contando os 11 da migração à espera de aprovação |
+| App | lint e tipos sem erro, 302 testes, build ok |
+| Testes de fluxo | 6 de 6, também com a migração nova |
 
-- aplicar a migração da busca no banco local e rodar `db reset` e `test db`;
-- rodar o revisor de privacidade;
-- tirar os prints;
-- cronometrar o registro no celular.
+Os prints foram feitos com o #16 e o #17 juntos.
 
-A parte da nuvem sai da Fatia 4 e vira uma fatia curta própria.
+**Revisão de privacidade da Fatia 4:**
 
-**Fatias curtas combinadas** (ainda entram no roadmap):
-
-- **Nuvem:**
-  - e-mail do login pelo Resend, sem domínio por enquanto (só o Victor recebe);
-  - reativar o Supabase;
-  - conferir as variáveis da Vercel;
-  - enviar a configuração e carregar os dados;
-  - testar o GPS no celular;
-  - atualizar o ADR 0012.
-- **"Quero ir" de verdade:** listas salvas no banco, com RLS e testes. Hoje a aba mostra dados de demonstração.
+| Achado | Gravidade | O que foi feito |
+| --- | --- | --- |
+| `publish_on` revelava a cidade onde a pessoa mora e as viagens dela | Médio | Migração `20261204114418_hide_publish_date`, testada no PC. **Espera a aprovação do SQL** |
+| Faltava teste de update direto na viagem de outra pessoa | Baixo | Teste novo no `16_trips_test.sql` |
+| A dona lê a hora exata em que a própria viagem acaba | Baixo | Recomendado manter. Proposta registrada no ADR 0011, à espera do Victor |
 
 ## Pull requests abertos
 
 | PR | O que é | Estado | Próximo passo |
 | --- | --- | --- | --- |
-| #11 | Fatia 4 | Rascunho, CI verde | Fechar a fatia |
-| #16 | Next 16.4.6: corrige 7 falhas, entre elas vazamento de cache entre usuários | Pronto, **empilhado sobre o #11** | Conferir o mapa no navegador |
-| #17 | Cabeçalhos de segurança e telas de erro em português | Rascunho, **empilhado sobre o #11** | Prints em 390 × 844 e 1280 × 800 |
-| #18 | Primeira leva de agentes e esta memória do projeto | Pronto | Revisar e fazer o merge |
-| #15 | Dependabot: saltos de versão grandes em PR próprio | Pronto | Revisar e fazer o merge |
-| #14 | Dependabot: 13 atualizações do app, incluindo TypeScript 7 e ESLint 10 | Superado pelo #16 e pelo #15 | Fechar depois do merge do #16 |
+| #11 | Fatia 4. Já traz o #16 e a `main` atualizada | Rascunho | Aprovar a migração de privacidade, cronometrar no celular e fazer o merge (Victor) |
+| #17 | Cabeçalhos de segurança e telas de erro em português | Pronto, **empilhado sobre o #11**. Prints e cabeçalhos conferidos | Merge na branch da Fatia 4 (Victor) |
+| #14 | Dependabot: 13 atualizações do app, incluindo TypeScript 7 e ESLint 10 | Superado pelo #16 e pelo #15 | Fechar |
 | #12, #13 | Dependabot: DuckDB e python-dotenv nos pipelines | Pronto | Revisar |
 | #1, #2, #5 | Dependabot: versões novas das GitHub Actions | Pronto | Revisar |
 
-**Atenção:** antes do merge do #11, troque a base do #16 e do #17 para `main`. Se não trocar, o GitHub fecha os dois quando a branch da Fatia 4 for apagada.
+Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main` e o do #16 na branch da Fatia 4.
+
+**Ordem dos merges que faltam:**
+
+1. #17 na branch da Fatia 4.
+2. #11 na `main`, depois da migração aprovada e do cronômetro.
+
+Se o #17 ficar para depois, troque a base dele para `main` antes do merge do #11. Senão, o GitHub o fecha junto com a branch da Fatia 4.
+
+**Merge é com o Victor.** O Claude Code bloqueia `gh pr merge` feito pelo Claude, mesmo com autorização na conversa (04/12/2026).
 
 ## Ambientes
 
@@ -97,18 +98,18 @@ A parte da nuvem sai da Fatia 4 e vira uma fatia curta própria.
 
 ## Próximos passos, em ordem
 
-1. Revisar os PRs urgentes: #16 (segurança do Next), #15 e #17.
-2. Fechar a Fatia 4. Precisa de memória livre no PC para subir o banco local.
-3. **Protótipos visuais** de mapa, perfil e feed, nos temas claro e escuro, com fotos, a partir de [design/referencias/](design/referencias/README.md).
-4. Fatia curta da nuvem.
-5. Fatia curta do "Quero ir".
-6. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
-7. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
-8. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas.
+1. Victor: aprovar a migração `hide_publish_date` e decidir sobre o `closes_at`; cronometrar o registro no celular; fazer os merges na ordem acima.
+2. **Fatia 4.1, protótipos visuais** de mapa, perfil e feed, nos temas claro e escuro, com fotos, a partir de [design/referencias/](design/referencias/README.md). O OpenFreeMap tem os estilos `dark` e `fiord` para o mapa escuro.
+3. Fatia 4.2 (nuvem).
+4. Fatia 4.3 ("Quero ir").
+5. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
+6. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
+7. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas.
 
 ## Riscos conhecidos
 
 - **Espaço no plano grátis:** o banco tem 500 MB, e só os polígonos das cidades ocupam cerca de 285 MB.
 - **Pausa do Supabase** depois de 7 dias sem uso.
 - **Limite de login por IP:** com o login pelo servidor, todas as pessoas dividem o limite do IP da Vercel. Está no portão do beta.
-- **PC com pouca memória:** o banco local, o build e o Playwright não cabem juntos. O build e o Playwright podem ficar para o CI.
+- **PC com pouca memória e pouco disco:** em 04/12/2026, com Chrome, VS Code e Docker abertos, o banco local, o build e o Playwright rodaram, um de cada vez. O disco já chegou a 0,7 GB livres: confira antes de tarefas pesadas.
+- **Qualidade da base:** há lugares sem categoria cujo nome é um perfil de rede social (um @ de Instagram, por exemplo), e um deles aparece no "Perto de você" do centro de JF. É tarefa para o `curador-da-base`.
