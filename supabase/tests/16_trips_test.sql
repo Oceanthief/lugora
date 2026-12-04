@@ -1,7 +1,7 @@
 -- Viagens (seção 7.5): as visitas fora de casa aparecem quando a viagem encerra, pela pessoa
 -- ou sozinha, 3 dias depois do último registro fora da cidade de residência.
 begin;
-select plan(28);
+select plan(30);
 
 -- Começa sem as visitas e viagens de quem usou o app neste banco; o rollback do fim as devolve.
 delete from public.visits;
@@ -142,6 +142,20 @@ select public.close_trip((select id from g_trip));
 reset role;
 
 select ok((select closes_at > now() from public.trips), 'A não encerra a viagem de G');
+
+-- Direto pela API, sem passar por close_trip (que já filtra a dona): quem barra é o RLS.
+-- Se a política de update afrouxar, as visitas de G apareceriam e todos saberiam que G está fora.
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
+
+select is_empty(
+  $$ update public.trips set closes_at = now() where id = (select id from g_trip) returning id $$,
+  'A não encerra a viagem de G direto pela API'
+);
+
+reset role;
+
+select ok((select closes_at > now() from public.trips), 'a viagem de G continua aberta');
 
 -- G não adia, não cria nem apaga viagem
 set local role authenticated;
