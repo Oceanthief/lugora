@@ -248,6 +248,12 @@ As fatias curtas 4.1, 4.2 e 4.3 entraram na volta ao projeto, em 03/12/2026 (ver
 
 Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) de cada tela.
 
+**Decidido em 04/12/2026.** Três pontos dos protótipos estão fora da visão v0.5.1, e o Victor aprovou os três:
+
+- capa, bio e quatro favoritos no perfil (entra na Fatia 8);
+- "em alta na cidade" no feed (entra na Fatia 9);
+- a barra de navegação fica embaixo também no computador.
+
 **Aceite:** você escolhe uma direção para cada tela, e a escolha fica registrada em `docs/design/identidade.md`.
 
 **Fora do escopo:** salvar fotos de verdade (Fatia 7), perfil e feed com dados reais (Fatias 8 e 9).
@@ -411,6 +417,7 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 - [ ] Configurações: visibilidade padrão, mostrar cidade, consentimentos, incluindo retirar o de localização, que a busca usa desde a Fatia 3 (seção 9.1).
 - [ ] Exportar meus dados (JSON) e excluir conta, incluindo as fotos no armazenamento.
 - [ ] Funções de agregados que aplicam a regra "só o que quem vê pode ver", fora do schema `public` (ADR 0005).
+- [ ] Capa, bio e quatro lugares favoritos (decisão de 04/12/2026, Fatia 4.1). Quem vê o perfil de outra pessoa só vê os favoritos que vêm de visitas que pode ver.
 
 **Aceite:** testes de aceitação 7 e 9 da seção 9.5, mais:
 
@@ -437,6 +444,7 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 - [ ] Migrações de `follows` e `content_reports`, com RLS.
 - [ ] Seguir é unilateral; perfil privado exige aprovação; bloquear e denunciar.
 - [ ] Feed cronológico (view com `security_invoker`).
+- [ ] "Em alta na cidade" (decisão de 04/12/2026, Fatia 4.1): os lugares com mais pessoas diferentes nas últimas 4 semanas. Conta só visitas públicas e já publicadas. As visitas de quem você segue continuam em ordem de data.
 
 **Aceite:** testes de aceitação 1 e 3 da seção 9.5 aplicados ao feed, mais:
 

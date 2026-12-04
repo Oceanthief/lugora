@@ -83,6 +83,16 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 | Fatia 4 | Fechar e mover a nuvem para uma fatia curta própria |
 | Depois dos urgentes | Protótipos visuais primeiro |
 
+## Decisões dos protótipos (04/12/2026)
+
+Três pontos estão fora da visão v0.5.1. O Victor aprovou os três, e eles viraram tarefas no roadmap.
+
+| Ponto | Decisão | Onde entra |
+| --- | --- | --- |
+| Perfil | Capa, bio e quatro lugares favoritos | Fatia 8 |
+| Feed | "Em alta na cidade", só com visitas públicas e já publicadas. As visitas de quem você segue continuam em ordem de data | Fatia 9 |
+| Computador | A barra de navegação fica embaixo, como no celular | Todas as telas |
+
 ## Combinados com o Victor
 
 - **Antes de cada migração,** mostrar o SQL e explicar as políticas de RLS em português simples. Para os agentes, isso vai na descrição do PR.
@@ -98,7 +108,7 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 2. **Fatia 4.1:**
    - Victor põe as fotos em `Imagens\lugora-prototipos`, com o nome do lugar no arquivo;
    - o Claude roda `npm run fotos:prototipos` e tira os prints de novo;
-   - o Victor escolhe A ou B de cada tela e decide os três pontos fora da visão (capa, bio e favoritos no perfil; "em alta" no feed; barra no computador);
+   - o Victor escolhe A ou B de cada tela. Os três pontos fora da visão foram aprovados em 04/12 (veja "Decisões dos protótipos");
    - a escolha vai para `docs/design/identidade.md` e a página `/prototipos` sai do app.
 3. Fatia 4.2 (nuvem).
 4. Fatia 4.3 ("Quero ir").
