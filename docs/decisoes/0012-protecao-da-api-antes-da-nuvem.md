@@ -33,3 +33,10 @@ Opção 2, mais três medidas:
 - **Escrita com erro não conta,** porque o erro desfaz a transação inteira, inclusive a contagem. Pedidos assim são recusados cedo e custam pouco.
 - **Leituras sem limite próprio:** a proteção delas é o teto de linhas e o tempo máximo de consulta. Revisar com dados de uso, depois do beta.
 - **Configuração da API dentro da migração:** o `db_pre_request` é ativado por um `alter role authenticator`. É preciso conferir na homologação que ele vale lá também, com uma escrita além do limite.
+
+## Atualização (03/12/2026)
+
+O "e-mail da nuvem como está" não funcionou. No plano grátis, o Supabase só aceita os modelos de e-mail do login por código (ADR 0009) com um SMTP próprio, e o envio da configuração foi recusado. Sem os modelos, a nuvem mandaria link em vez de código.
+
+- **Decisão do Victor:** usar o Resend como SMTP, sem domínio por enquanto. Assim, ele só entrega para o e-mail da conta do Resend, o que basta para a homologação. O domínio próprio entra antes do beta.
+- **A conferência na homologação** (limite de escritas, login e "perto de mim" no celular) foi para a Fatia 4.2.
