@@ -25,7 +25,7 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 2 | Banco local e contas | Entrar, fazer o cadastro e ver o próprio perfil | G | 0 | concluída |
 | 3 | Base de lugares de JF e busca | Buscar "poleiro" e ver as duas unidades, sem duplicatas | M | 2 | concluída |
 | 4 | Registro rápido e mapa | Registrar uma visita e ver o ponto no mapa | G | 3 | concluída |
-| 4.1 | Protótipos visuais (curta) | Mapa, perfil e feed com fotos, nos temas claro e escuro, para escolher antes de implementar | P | 4 | a fazer |
+| 4.1 | Protótipos visuais (curta) | Mapa, perfil e feed com fotos, nos temas claro e escuro, para escolher antes de implementar | P | 4 | em andamento |
 | 4.2 | Nuvem de homologação (curta) | Entrar pelo celular com o código do e-mail e registrar com "Perto de você" | P | 4 | a fazer |
 | 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | a fazer |
 | 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | a fazer |
@@ -229,7 +229,7 @@ As fatias curtas 4.1, 4.2 e 4.3 entraram na volta ao projeto, em 03/12/2026 (ver
 
 ### Fatia 4.1: Protótipos visuais (curta)
 
-**Status:** a fazer · **Tamanho:** P
+**Status:** em andamento · **Tamanho:** P
 
 **Objetivo:** ver o Lugora com cara de app pronto antes de implementar as telas das Fatias 7 a 9. Nada aqui vai para o banco.
 
@@ -239,12 +239,14 @@ As fatias curtas 4.1, 4.2 e 4.3 entraram na volta ao projeto, em 03/12/2026 (ver
 
 **Tarefas:**
 
-- [ ] Mapa: pinos com foto e nota, a nota sem ficar coberta pelos ícones do mapa, e o estilo escuro do mapa no tema escuro (hoje a interface escurece e o mapa continua claro).
-- [ ] Perfil de diário: capa, avatar, bio, quatro lugares favoritos e as abas Diário, Listas e Quero ir.
-- [ ] Feed com carrosséis: amigos recentes, em alta na cidade e seus últimos lugares, só com dados fictícios.
-- [ ] Telas no computador que aproveitem a largura (hoje são uma coluna de celular no meio da tela).
-- [ ] Carregamento no formato do conteúdo (hoje aparece só "Carregando seu perfil...").
-- [ ] Fotos com licença que permite o uso, com crédito, ou fotos suas.
+- [x] Mapa: pinos com foto e nota, a nota sem ficar coberta pelos ícones do mapa, e o estilo escuro do mapa no tema escuro (hoje a interface escurece e o mapa continua claro).
+- [x] Perfil de diário: capa, avatar, bio, quatro lugares favoritos e as abas Diário, Listas e Quero ir.
+- [x] Feed com carrosséis: amigos recentes, em alta na cidade e seus últimos lugares, só com dados fictícios.
+- [x] Telas no computador que aproveitem a largura (hoje são uma coluna de celular no meio da tela).
+- [x] Carregamento no formato do conteúdo (hoje aparece só "Carregando seu perfil...").
+- [ ] Fotos com licença que permite o uso, com crédito, ou fotos suas. Decidido em 04/12/2026: fotos do Victor, de lugares de JF, reduzidas e sem metadados (`npm run fotos:prototipos`). Falta pôr as fotos na pasta.
+
+Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) de cada tela.
 
 **Aceite:** você escolhe uma direção para cada tela, e a escolha fica registrada em `docs/design/identidade.md`.
 

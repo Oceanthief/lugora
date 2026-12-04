@@ -385,4 +385,72 @@ export const strings = {
     travelShareLocked: (missing: number) =>
       `Seu jeito de viajar aparece a partir de 10 visitas. Faltam ${missing}.`,
   },
+  /** Página temporária da Fatia 4.1. Sai do app quando o Victor escolher as direções. */
+  prototypes: {
+    title: "Protótipos",
+    intro:
+      "Página temporária para escolher o visual do mapa, do perfil e do feed. Tudo aqui é demonstração: pessoas fictícias, lugares reais de Juiz de Fora e nada vai para o banco.",
+    photosNote:
+      "Onde ainda não há foto, aparece o ícone da categoria num fundo âmbar. As fotos entram assim que estiverem na pasta.",
+    howTo: "Em cada tela, o botão no canto de cima troca a versão, o tema e mostra o carregamento.",
+    screens: {
+      map: {
+        title: "Mapa",
+        description: "Pinos com foto e nota e o mapa escuro no tema escuro.",
+        a: "A. Fotos no mapa",
+        b: "B. Pílulas com a nota",
+      },
+      profile: {
+        title: "Perfil",
+        description: "Perfil de diário, com capa, favoritos e abas.",
+        a: "A. Capa e diário",
+        b: "B. Grade de fotos",
+      },
+      feed: {
+        title: "Feed",
+        description: "As visitas de quem você segue, com e sem foto.",
+        a: "A. Lista do mais recente",
+        b: "B. Carrosséis",
+      },
+    },
+    panel: {
+      toggle: (screen: string, version: string, theme: string) => `${screen}: versão ${version}, ${theme}`,
+      label: "Opções do protótipo",
+      version: "Versão",
+      theme: "Tema",
+      light: "Claro",
+      dark: "Escuro",
+      loading: "Ver carregamento",
+      all: "Todos os protótipos",
+    },
+    loading: "Carregando",
+    photoOf: (place: string) => `Foto de ${place}`,
+    noPhoto: (place: string) => `${place}, ainda sem foto`,
+    map: {
+      summary: (places: string) => `Juiz de Fora, ${places}`,
+      listTitle: "Seus lugares",
+      showList: "Ver lista",
+      showMap: "Ver mapa",
+      close: "Fechar",
+      pinLabel: (name: string, rating: string) => `${name}, nota ${rating}`,
+    },
+    profile: {
+      bio: "Café de manhã, boteco no fim de semana. Registrando Juiz de Fora um lugar por vez.",
+      favorites: "Favoritos",
+      tabsLabel: "Partes do perfil",
+      tabs: { diary: "Diário", lists: "Listas", wantToGo: "Quero ir" },
+      listsSoon: "As listas públicas chegam na Fase 2.",
+      wantToGoPrivate: "Só você vê esta lista.",
+      edit: "Editar perfil",
+      travelShare: (percent: number) => `${percent}% das suas visitas foram em viagem`,
+      travelerTitle: "Seu jeito de viajar",
+    },
+    feed: {
+      friendsRecent: "Amigos recentes",
+      trending: "Em alta em Juiz de Fora",
+      trendingNote: "Mais pessoas diferentes nas últimas 4 semanas",
+      yourLatest: "Seus últimos lugares",
+      people: (count: number) => (count === 1 ? "1 pessoa" : `${count} pessoas`),
+    },
+  },
 } as const;
