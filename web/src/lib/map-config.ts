@@ -6,6 +6,18 @@
  */
 export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 
+/**
+ * Estilos do OpenFreeMap que a Fatia 4.1 compara nos protótipos: dois claros
+ * (liberty, o de hoje, e positron, mais apagado) e dois escuros (dark, cinza,
+ * e fiord, azul-noite). Saem daqui quando a escolha for feita.
+ */
+export const PROTOTYPE_MAP_STYLES = {
+  liberty: MAP_STYLE_URL,
+  positron: "https://tiles.openfreemap.org/styles/positron",
+  dark: "https://tiles.openfreemap.org/styles/dark",
+  fiord: "https://tiles.openfreemap.org/styles/fiord",
+} as const;
+
 /** Copiado para public/ por scripts/copy-maplibre-worker.mjs. */
 export const MAP_WORKER_URL = "/maplibre-gl-worker.mjs";
 
