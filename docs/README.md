@@ -4,6 +4,10 @@
 | --- | --- | --- |
 | [visao/](visao/README.md) | Documento de visão v0.5.1: problema, princípios, regras de negócio, modelo de dados, privacidade, arquitetura | Antes de cada fatia, só as seções que ela cita |
 | [roadmap.md](roadmap.md) | Fases e fatias, com tarefas, critérios de aceite e status | Sempre: é o "o que fazer agora" |
+| [estado-do-projeto.md](estado-do-projeto.md) | Retrato de agora: PRs abertos, ambientes, decisões combinadas e próximos passos | No começo de cada sessão |
+| [diario.md](diario.md) | O que aconteceu em cada sessão, da mais nova para a mais antiga | Para lembrar onde o projeto parou |
+| [agentes.md](agentes.md) | Os agentes do Claude Code: regras, catálogo e relatórios | Antes de pedir uma tarefa a um agente |
+| [auditorias/](auditorias/) | Auditorias completas do projeto, com o que já foi encaminhado | Ao planejar a próxima etapa |
 | [guia-de-inicio.md](guia-de-inicio.md) | Instalação, criação do repositório e ciclo de trabalho com o Claude Code | Na primeira vez e quando travar |
 | [prompts.md](prompts.md) | O que colar no Claude Code em cada momento de cada fatia | Em toda sessão |
 | [glossario.md](glossario.md) | Nomes do documento × nomes no código e no banco | Ao criar tabela, tipo ou evento |
