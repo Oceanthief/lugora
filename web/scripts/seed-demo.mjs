@@ -54,6 +54,12 @@ export const SOURCE_HOSTS = ["www.instagram.com", "www.tiktok.com", "www.google.
 /** Lugares que aparecem mais que a média (por nome, sem acento e minúsculo). */
 const POPULAR_NAMES = ["cine-theatro central", "mariano procopio", "parque halfeld", "morro do imperador"];
 
+/**
+ * Lugares que entram sempre nas visitas do Victor: ele tem fotos deles para
+ * os protótipos da Fatia 4.1, e as visitas dele aparecem no perfil e no mapa.
+ */
+const VICTOR_FIXED_NAMES = ["mariano procopio", "praca civica", "via sao pedro"];
+
 const DATE_FROM = "2026-05-01";
 const DATE_TO = "2026-10-28";
 /** Peso de cada mês nas datas: mais visitas nos meses recentes. */
@@ -75,6 +81,8 @@ const OCCASIONS_BY_CATEGORY = {
   park: { with_family: 4, with_friends: 3, solo: 2 },
   cultural_center: { with_friends: 3, solo: 2, with_family: 1, romantic: 1 },
   cinema: { with_friends: 3, romantic: 2, with_family: 2, solo: 1 },
+  plaza: { with_friends: 4, solo: 2, work_study: 2, with_family: 1 },
+  sports_facility: { solo: 4, with_friends: 3, with_family: 1 },
 };
 /** Pares que não combinam na mesma visita (ex.: "Sozinho(a)" e "Com amigos"). */
 const INCOMPATIBLE = [
@@ -218,19 +226,23 @@ export function generateDemo(places, seed = SEED) {
   const random = createRandom(seed);
   const placeById = new Map(places.map((place) => [place.id, place]));
 
-  const popularIds = new Set(
-    POPULAR_NAMES.map((name) => {
-      const found = places.filter((place) => normalize(place.name).includes(name));
-      if (found.length !== 1) throw new Error(`Lugar popular "${name}": esperava 1, achei ${found.length}.`);
-      return found[0].id;
-    }),
-  );
+  const findByName = (name) => {
+    const found = places.filter((place) => normalize(place.name).includes(name));
+    if (found.length !== 1) throw new Error(`Lugar "${name}": esperava 1, achei ${found.length}.`);
+    return found[0];
+  };
+  const popularIds = new Set(POPULAR_NAMES.map((name) => findByName(name).id));
+  const victorFixed = VICTOR_FIXED_NAMES.map(findByName);
   const isPopular = (place) => popularIds.has(place.id) || place.category === "brewery";
   const weightOf = (place) => (popularIds.has(place.id) ? 5 : place.category === "brewery" ? 3 : 1);
 
-  // 1. Cerca de 15% dos lugares ficam sem visita (nunca os populares).
+  // 1. Cerca de 15% dos lugares ficam sem visita (nunca os populares nem os fixos do Victor).
   const unvisitedCount = Math.round(places.length * UNVISITED_SHARE);
-  const unvisited = new Set(shuffle(random, places.filter((p) => !isPopular(p))).slice(0, unvisitedCount).map((p) => p.id));
+  const unvisited = new Set(
+    shuffle(random, places.filter((p) => !isPopular(p) && !victorFixed.includes(p)))
+      .slice(0, unvisitedCount)
+      .map((p) => p.id),
+  );
   const eligible = places.filter((place) => !unvisited.has(place.id));
 
   // 2. Nota "de base" de cada lugar; as visitas variam em volta dela.
@@ -243,14 +255,21 @@ export function generateDemo(places, seed = SEED) {
     ]),
   );
 
-  // 3. Lugares de cada pessoa. Victor: categorias variadas e longe do Centro.
+  // 3. Lugares de cada pessoa. Victor: os fixos, depois categorias variadas e
+  // longe do Centro.
   const visitPlan = []; // { userId, placeId, revisit }
   const victorRevisits = 1;
-  const byCategory = Map.groupBy(eligible, (place) => place.category);
-  const victorCategories = shuffle(random, [...byCategory.keys()]).slice(0, 12);
-  const victorPlaces = victorCategories.map((category) =>
-    pickWeighted(random, byCategory.get(category).map((place) => [place, 1 + kmFromCenter(place.location)])),
+  const byCategory = Map.groupBy(
+    eligible.filter((place) => !victorFixed.includes(place)),
+    (place) => place.category,
   );
+  const victorCategories = shuffle(random, [...byCategory.keys()]).slice(0, 12);
+  const victorPlaces = [
+    ...victorFixed,
+    ...victorCategories.map((category) =>
+      pickWeighted(random, byCategory.get(category).map((place) => [place, 1 + kmFromCenter(place.location)])),
+    ),
+  ];
   victorPlaces.push(
     ...sampleWeighted(
       random,

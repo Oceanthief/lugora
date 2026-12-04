@@ -99,3 +99,5 @@ seed_id,id_overture,nome,categoria_app,categoria_detalhe,endereco,cep,cidade,uf,
 98,59270deb-0a87-4317-9b4a-05243a9cd1ec,Mr Mix Milk Shakes,Sorveteria,ice_cream_shop,"R. Batista de Oliveira, 765",36010-121,Juiz de Fora,MG,Brasil,-21.76264021,-43.34637455,0.9963871121406556,Overture + meta
 99,62f30051-b3ec-44b0-8857-167f5ec06a9e,Sol e Neve,Sorveteria,ice_cream_shop,"R. Morais e Castro, 353",36025-160,Juiz de Fora,MG,Brasil,-21.77580649,-43.34846729,0.9930498176813124,Overture + meta
 100,f07b3e82-a131-4aa5-b1f1-86a556d2a211,Sorveteria DeliGeli,Sorveteria,ice_cream_shop,"Av. Gov. Valadares, 512",36045-000,Juiz de Fora,MG,Brasil,-21.74374674,-43.35241012,0.990662395954132,Overture + meta
+101,e708c66f-d082-4cdd-9abb-4bb232799293,Praça Cívica da UFJF,Praça,public_plaza,"Campus Universidade Federal de Juiz de Fora, Via Local",36037-000,Juiz de Fora,MG,Brasil,-21.77476017,-43.36854016,0.962734520435333,Overture + meta
+102,6607523f-a065-410e-b630-5453c7716f98,Via São Pedro,Espaço esportivo,,"Avenida Pedro Henrique Krambeck, 1916",36036-445,Juiz de Fora,MG,Brasil,-21.7709941,-43.3762377,0.4098741710186,Overture + meta

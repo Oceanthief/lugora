@@ -21,7 +21,8 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 - **Fatia 4.1 começou** (PR #21, rascunho): a página `/prototipos` traz mapa, perfil e feed, com duas versões de cada, nos temas claro e escuro, no celular e no computador, e o carregamento no formato do conteúdo.
   - Fotos: decidido que são do Victor, de lugares de JF, reduzidas e sem metadados. O script `npm run fotos:prototipos` faz isso e foi testado com uma foto falsa com GPS.
   - A pasta das fotos ainda está vazia; os protótipos mostram o ícone da categoria no lugar da foto.
-  - Três pontos dos protótipos não estão na visão e esperam decisão: capa, bio e favoritos no perfil; "em alta" no feed; barra de navegação no computador.
+  - Três pontos dos protótipos não estão na visão: capa, bio e favoritos no perfil; "em alta" no feed; barra de navegação no computador. O Victor aprovou os três, que viraram tarefas nas Fatias 8 e 9.
+  - A pedido do Victor, a lista da demonstração passou de 100 para 102 lugares: entraram a Praça Cívica da UFJF (praça) e a Via São Pedro (espaço esportivo, o trecho da Av. Pedro Henrique Krambeck usado para correr). As visitas fictícias foram sorteadas de novo. Agora o Victor sempre tem visitas no Mariano Procópio e nesses dois lugares, para as fotos dele aparecerem no perfil e no mapa.
 - O app na porta 3000 do PC agora roda o build da Fatia 4.1, que é a Fatia 4 mais a página `/prototipos`.
 
 ## 03/12/2026
