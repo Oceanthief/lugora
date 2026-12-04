@@ -311,6 +311,9 @@ isOneToOne: false
 "limit_api_writes":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"my_visit_publish_on":
+{ Args: { "p_visit_id": string }; Returns: string
+                           },
 "my_visited_places":
 { Args: Record<PropertyKey, never>; Returns: {
               "away_visit_count": number,"category": string,"city_id": string,"city_latitude": number,"city_longitude": number,"city_name": string,"city_state": string,"country_code": string,"is_resident": boolean,"last_visited_on": string,"latitude": number,"longitude": number,"name": string,"place_id": string,"rating": number,"visit_count": number

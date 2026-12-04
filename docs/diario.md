@@ -13,7 +13,7 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - 334 testes de banco, 302 de lógica e 6 de fluxo;
   - prints tirados.
 - **Revisão de privacidade da Fatia 4.** Achou que `publish_on`, visível pela API, revelava a cidade onde a pessoa mora e as viagens dela.
-  - A migração `hide_publish_date` foi escrita e testada (345 testes). Ela espera a aprovação do Victor antes do commit.
+  - A migração `hide_publish_date` foi escrita, testada (345 testes) e aprovada pelo Victor. A hora do fim da viagem fica como está, por decisão dele.
   - Entrou também um teste de update direto na viagem de outra pessoa.
 - Conferidos com a Fatia 4: o mapa com o MapLibre novo (#16) e as telas de erro e os cabeçalhos (#17).
 - Criadas no roadmap as fatias curtas 4.1 (protótipos visuais), 4.2 (nuvem) e 4.3 ("Quero ir"). O ADR 0012 registra o e-mail pelo Resend.

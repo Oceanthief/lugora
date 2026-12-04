@@ -35,3 +35,16 @@ Opção 2, com permissões por coluna, em vez de view:
 - A viagem acaba sem nenhum evento, então ninguém é avisado na hora. Se uma fatia trouxer o aviso "sua viagem acabou", aí o agendador entra.
 - Coluna nova em `visits` não sai pela API até ganhar permissão. Isso protege por padrão, mas é preciso lembrar de conceder quando uma tela precisar dela.
 - Editar e excluir uma visita não existem pela API: é a ideia 4 de `docs/ideias-para-depois.md`.
+
+## Atualização (04/12/2026): `publish_on` também saiu da API
+
+A revisão de privacidade do fechamento da Fatia 4 achou um caminho indireto. Pela data de publicação, quem via as visitas de alguém deduzia o que `is_resident` e `trip_id` escondem:
+
+- **visita em casa:** aparece 1 dia depois do registro;
+- **visitas de uma viagem:** aparecem todas no mesmo dia, o do fim da viagem.
+
+**Decisão:** `publish_on` também saiu da leitura pela API, para todo mundo. A dona recebe a data das próprias visitas pela função `my_visit_publish_on` (migração `20261204114418_hide_publish_date`), que roda com as permissões do dono do banco e só responde sobre as visitas de quem chama. `create_visit` e `publish_visit_now` devolvem a data por ela.
+
+**Consequência:** o feed (Fatia 9) não pode ordenar pela data de publicação lida da API. Se precisar dessa ordem, ela vem de uma função que ordena sem devolver a data.
+
+**Fica como está:** a dona lê a hora exata em que a própria viagem acaba sozinha (`trips.closes_at`). Só ela vê a viagem, e a hora é a do último registro dela mais 3 dias, que ela mesma já sabe.

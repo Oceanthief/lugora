@@ -11,7 +11,7 @@
 | Fatia | Estado |
 | --- | --- |
 | 0 a 3 | Concluídas, na `main`. |
-| 4. Registro rápido e mapa | **Concluída** na branch `fatia/04-registro-e-mapa` (PR #11). Antes do merge faltam duas coisas do Victor: aprovar a migração `hide_publish_date` (achado da revisão de privacidade) e cronometrar um registro no celular. |
+| 4. Registro rápido e mapa | **Concluída** na branch `fatia/04-registro-e-mapa` (PR #11). Antes do merge falta o Victor cronometrar um registro no celular. |
 | 4.1 Protótipos visuais (curta) | **Próxima.** Plano mostrado ao Victor em 04/12/2026, esperando aprovação. |
 | 4.2 Nuvem de homologação (curta) | A fazer. Começa com o Victor criando a conta no Resend. |
 | 4.3 "Quero ir" de verdade (curta) | A fazer. |
@@ -23,7 +23,7 @@ As fatias 4.1, 4.2 e 4.3 estão descritas no roadmap da branch da Fatia 4, que c
 
 | O quê | Resultado |
 | --- | --- |
-| Banco (`db reset` e `test db`) | 345 testes, contando os 11 da migração à espera de aprovação |
+| Banco (`db reset` e `test db`) | 345 testes |
 | App | lint e tipos sem erro, 302 testes, build ok |
 | Testes de fluxo | 6 de 6, também com a migração nova |
 
@@ -33,28 +33,23 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 | Achado | Gravidade | O que foi feito |
 | --- | --- | --- |
-| `publish_on` revelava a cidade onde a pessoa mora e as viagens dela | Médio | Migração `20261204114418_hide_publish_date`, testada no PC. **Espera a aprovação do SQL** |
+| `publish_on` revelava a cidade onde a pessoa mora e as viagens dela | Médio | Migração `20261204114418_hide_publish_date`, aprovada pelo Victor em 04/12/2026 |
 | Faltava teste de update direto na viagem de outra pessoa | Baixo | Teste novo no `16_trips_test.sql` |
-| A dona lê a hora exata em que a própria viagem acaba | Baixo | Recomendado manter. Proposta registrada no ADR 0011, à espera do Victor |
+| A dona lê a hora exata em que a própria viagem acaba | Baixo | Mantido, por decisão do Victor (ADR 0011) |
 
 ## Pull requests abertos
 
 | PR | O que é | Estado | Próximo passo |
 | --- | --- | --- | --- |
-| #11 | Fatia 4. Já traz o #16 e a `main` atualizada | Rascunho | Aprovar a migração de privacidade, cronometrar no celular e fazer o merge (Victor) |
-| #17 | Cabeçalhos de segurança e telas de erro em português | Pronto, **empilhado sobre o #11**. Prints e cabeçalhos conferidos | Merge na branch da Fatia 4 (Victor) |
-| #14 | Dependabot: 13 atualizações do app, incluindo TypeScript 7 e ESLint 10 | Superado pelo #16 e pelo #15 | Fechar |
+| #11 | Fatia 4. Já traz o #16, o #17 e a `main` atualizada | Pronto | Cronometrar no celular e fazer o merge (Victor) |
 | #12, #13 | Dependabot: DuckDB e python-dotenv nos pipelines | Pronto | Revisar |
-| #1, #2, #5 | Dependabot: versões novas das GitHub Actions | Pronto | Revisar |
+| #2, #5 | Dependabot: versões novas das GitHub Actions (checkout e setup-python) | Pronto | Revisar |
 
 Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main` e o do #16 na branch da Fatia 4.
 
-**Ordem dos merges que faltam:**
+**Merge que falta:** o #11 na `main`, depois do cronômetro.
 
-1. #17 na branch da Fatia 4.
-2. #11 na `main`, depois da migração aprovada e do cronômetro.
-
-Se o #17 ficar para depois, troque a base dele para `main` antes do merge do #11. Senão, o GitHub o fecha junto com a branch da Fatia 4.
+Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19 e o #20 do Dependabot na `main`. A Fatia 4 recebeu a `main` de novo.
 
 **Merge é com o Victor.** O Claude Code bloqueia `gh pr merge` feito pelo Claude, mesmo com autorização na conversa (04/12/2026).
 
@@ -98,7 +93,7 @@ Se o #17 ficar para depois, troque a base dele para `main` antes do merge do #11
 
 ## Próximos passos, em ordem
 
-1. Victor: aprovar a migração `hide_publish_date` e decidir sobre o `closes_at`; cronometrar o registro no celular; fazer os merges na ordem acima.
+1. Victor: cronometrar o registro no celular e fazer o merge do #11.
 2. **Fatia 4.1, protótipos visuais** de mapa, perfil e feed, nos temas claro e escuro, com fotos, a partir de [design/referencias/](design/referencias/README.md). O OpenFreeMap tem os estilos `dark` e `fiord` para o mapa escuro.
 3. Fatia 4.2 (nuvem).
 4. Fatia 4.3 ("Quero ir").
