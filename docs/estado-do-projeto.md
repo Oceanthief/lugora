@@ -12,7 +12,7 @@
 | --- | --- |
 | 0 a 3 | Concluídas, na `main`. |
 | 4. Registro rápido e mapa | **Concluída** na branch `fatia/04-registro-e-mapa` (PR #11). Antes do merge falta o Victor cronometrar um registro no celular. |
-| 4.1 Protótipos visuais (curta) | **Próxima.** Plano mostrado ao Victor em 04/12/2026, esperando aprovação. |
+| 4.1 Protótipos visuais (curta) | **Em andamento** no PR #21 (rascunho), na branch `fatia/04.1-prototipos`. A página `/prototipos` está pronta, com duas versões de cada tela. Faltam as fotos do Victor e a escolha dele. |
 | 4.2 Nuvem de homologação (curta) | A fazer. Começa com o Victor criando a conta no Resend. |
 | 4.3 "Quero ir" de verdade (curta) | A fazer. |
 | 5 a 10 | A fazer. |
@@ -42,14 +42,15 @@ Os prints foram feitos com o #16 e o #17 juntos.
 | PR | O que é | Estado | Próximo passo |
 | --- | --- | --- | --- |
 | #11 | Fatia 4. Já traz o #16, o #17 e a `main` atualizada | Pronto | Cronometrar no celular e fazer o merge (Victor) |
-| #12, #13 | Dependabot: DuckDB e python-dotenv nos pipelines | Pronto | Revisar |
+| #21 | Fatia 4.1: protótipos de mapa, perfil e feed. Está em cima da branch da Fatia 4 | Rascunho | Fotos na pasta e escolha de cada tela (Victor). **Antes do merge do #11, trocar a base do #21 para `main`** |
+| #12 | Dependabot: DuckDB nos pipelines | Pronto | Revisar |
 | #2, #5 | Dependabot: versões novas das GitHub Actions (checkout e setup-python) | Pronto | Revisar |
 
 Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main` e o do #16 na branch da Fatia 4.
 
 **Merge que falta:** o #11 na `main`, depois do cronômetro.
 
-Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19 e o #20 do Dependabot na `main`. A Fatia 4 recebeu a `main` de novo.
+Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e o #13 do Dependabot na `main`. A Fatia 4 recebeu a `main` de novo (antes do #13).
 
 **Merge é com o Victor.** O Claude Code bloqueia `gh pr merge` feito pelo Claude, mesmo com autorização na conversa (04/12/2026).
 
@@ -57,7 +58,7 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19 e o #20 d
 
 | Onde | Endereço | Estado |
 | --- | --- | --- |
-| PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória |
+| PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória. Os protótipos (`/prototipos`) não precisam do banco |
 | Celular na mesma Wi-Fi | `http://IP-do-PC:3000` | Abre, mas sem GPS e sem instalar, porque não é HTTPS |
 | Preview da Vercel | https://lugora-git-fatia-04-registro-e-mapa-oceanthief.vercel.app | Protegido pelo login da Vercel. Entrar no Lugora ainda não funciona |
 | Supabase na nuvem | projeto `lugora-homologacao` | **Pausado** (o plano grátis pausa depois de 7 dias sem uso). Tem as migrações até a Fatia 4. O login espera o e-mail próprio |
@@ -93,8 +94,12 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19 e o #20 d
 
 ## Próximos passos, em ordem
 
-1. Victor: cronometrar o registro no celular e fazer o merge do #11.
-2. **Fatia 4.1, protótipos visuais** de mapa, perfil e feed, nos temas claro e escuro, com fotos, a partir de [design/referencias/](design/referencias/README.md). O OpenFreeMap tem os estilos `dark` e `fiord` para o mapa escuro.
+1. Victor: cronometrar o registro no celular e fazer o merge do #11 (antes, trocar a base do #21 para `main`).
+2. **Fatia 4.1:**
+   - Victor põe as fotos em `Imagens\lugora-prototipos`, com o nome do lugar no arquivo;
+   - o Claude roda `npm run fotos:prototipos` e tira os prints de novo;
+   - o Victor escolhe A ou B de cada tela e decide os três pontos fora da visão (capa, bio e favoritos no perfil; "em alta" no feed; barra no computador);
+   - a escolha vai para `docs/design/identidade.md` e a página `/prototipos` sai do app.
 3. Fatia 4.2 (nuvem).
 4. Fatia 4.3 ("Quero ir").
 5. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.

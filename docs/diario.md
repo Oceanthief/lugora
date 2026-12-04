@@ -18,6 +18,11 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 - Conferidos com a Fatia 4: o mapa com o MapLibre novo (#16) e as telas de erro e os cabeçalhos (#17).
 - Criadas no roadmap as fatias curtas 4.1 (protótipos visuais), 4.2 (nuvem) e 4.3 ("Quero ir"). O ADR 0012 registra o e-mail pelo Resend.
 - O merge pelo Claude foi bloqueado pelo Claude Code. O Victor fez os merges do #18 e do #15 na `main` e o do #16 na Fatia 4. A branch da Fatia 4 recebeu a `main` atualizada.
+- **Fatia 4.1 começou** (PR #21, rascunho): a página `/prototipos` traz mapa, perfil e feed, com duas versões de cada, nos temas claro e escuro, no celular e no computador, e o carregamento no formato do conteúdo.
+  - Fotos: decidido que são do Victor, de lugares de JF, reduzidas e sem metadados. O script `npm run fotos:prototipos` faz isso e foi testado com uma foto falsa com GPS.
+  - A pasta das fotos ainda está vazia; os protótipos mostram o ícone da categoria no lugar da foto.
+  - Três pontos dos protótipos não estão na visão e esperam decisão: capa, bio e favoritos no perfil; "em alta" no feed; barra de navegação no computador.
+- O app na porta 3000 do PC agora roda o build da Fatia 4.1, que é a Fatia 4 mais a página `/prototipos`.
 
 ## 03/12/2026
 
