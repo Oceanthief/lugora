@@ -37,12 +37,9 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-| PR | O que é | Estado | Próximo passo |
-| --- | --- | --- | --- |
-| #12 | Dependabot: DuckDB nos pipelines | Pronto | Revisar |
-| #2, #5 | Dependabot: versões novas das GitHub Actions (checkout e setup-python) | Pronto | Revisar |
+Nenhum, em 15/12/2026.
 
-Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main`, e o do #16 e do #21 na branch da Fatia 4. Em 15/12/2026, o do #22 (auditoria e os dois commits que tinham ficado fora do #21) e o do #23 (merge pelo Claude), na branch da Fatia 4. No mesmo dia, o Claude fez o merge do #11 na `main`, com o CI todo verde.
+Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main`, e o do #16 e do #21 na branch da Fatia 4. Em 15/12/2026, o do #22 (auditoria e os dois commits que tinham ficado fora do #21) e o do #23 (merge pelo Claude), na branch da Fatia 4. No mesmo dia, o Claude fez o merge do #11 na `main`, com o CI todo verde. Depois, também na `main`, fez o merge do #24 (memória do projeto) e dos três PRs do Dependabot: #2 (`actions/checkout` v7), #5 (`actions/setup-python` v7) e #12 (DuckDB 2.0.1 ou mais nova). Antes, pediu ao Dependabot para refazer os três em cima da `main` atual, e o CI passou em todos. O CI da `main` passou depois dos merges.
 
 Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e o #13 do Dependabot na `main`. A Fatia 4 recebeu a `main` de novo (antes do #13).
 
@@ -98,18 +95,17 @@ Três pontos estão fora da visão v0.5.1. O Victor aprovou os três, e eles vir
 
 ## Próximos passos, em ordem
 
-1. PRs do Dependabot (#2, #5 e #12): o Claude revisa, conta ao Victor o que muda e faz o merge se o CI passar.
-2. **Fatia 4.1:**
+1. **Fatia 4.1:**
    - Victor põe as fotos em `Imagens\lugora-prototipos`, com o nome do lugar no arquivo;
    - o Claude roda `npm run fotos:prototipos` e tira os prints de novo;
    - o Victor escolhe A ou B de cada tela. Os três pontos fora da visão foram aprovados em 04/12 (veja "Decisões dos protótipos");
    - a escolha vai para `docs/design/identidade.md` e a página `/prototipos` sai do app.
-3. Fatia 4.2 (nuvem), com o captcha no login (achado S1 da auditoria de 15/12).
-4. Fatia 4.3 ("Quero ir").
-5. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
-6. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
-7. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
-8. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
+2. Fatia 4.2 (nuvem), com o captcha no login (achado S1 da auditoria de 15/12).
+3. Fatia 4.3 ("Quero ir").
+4. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
+5. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
+6. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
+7. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
 
 ## Riscos conhecidos
 

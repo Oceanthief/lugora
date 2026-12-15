@@ -10,6 +10,8 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 - Nenhum commit entre 04/12 e 15/12. A Fatia 4 (#11) segue fora da `main`, e a Fase 0 não começou.
 - O Victor fez o merge do #22 e do #23, e autorizou o Claude a fazer os merges daqui para a frente. O cronômetro do registro passou para a Fatia 4.2, e o captcha do login entrou nela.
 - **A Fatia 4 entrou na `main`:** o Claude fez o merge do #11, com o CI todo verde. É o primeiro merge feito pelo Claude.
+- Dependabot em dia: o Claude revisou o #2, o #5 e o #12, pediu ao Dependabot para refazê-los em cima da `main` atual e fez os três merges com o CI verde. Não há PR aberto.
+- Pendente no PC do Victor: `pip install -U duckdb` no ambiente dos pipelines, para chegar à versão mínima nova (2.0.1).
 
 ## 04/12/2026
 
