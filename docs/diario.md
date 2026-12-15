@@ -8,6 +8,8 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 - Achado principal de segurança: o login por código não tem captcha. Fica para a Fatia 4.2.
 - Ponta solta: o #21 entrou às 13h02 de 04/12, e dois commits enviados depois ficaram fora de qualquer PR. Eles vão no PR #22, junto com a auditoria.
 - Nenhum commit entre 04/12 e 15/12. A Fatia 4 (#11) segue fora da `main`, e a Fase 0 não começou.
+- O Victor fez o merge do #22 e do #23, e autorizou o Claude a fazer os merges daqui para a frente. O cronômetro do registro passou para a Fatia 4.2, e o captcha do login entrou nela.
+- **A Fatia 4 entrou na `main`:** o Claude fez o merge do #11, com o CI todo verde. É o primeiro merge feito pelo Claude.
 
 ## 04/12/2026
 
