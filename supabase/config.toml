@@ -214,6 +214,9 @@ token_verifications = 30
 web3 = 30
 
 # Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
+# Captcha do login (ADR 0013): desligado no PC e no CI. Na homologação, o Victor liga no painel
+# (Authentication > Attack Protection), com a chave secreta do Turnstile. Deixe esta seção comentada:
+# assim o `config push` não mexe no captcha da nuvem. Para testar no PC, veja docs/guia-da-nuvem.md.
 # [auth.captcha]
 # enabled = true
 # provider = "hcaptcha"

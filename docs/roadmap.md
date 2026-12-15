@@ -5,7 +5,7 @@ Este roadmap transforma o documento de visão (`docs/visao/`) em passos de const
 **Como usar:**
 
 - No Claude Code, `/fatia N` começa a fatia N, e `/fechar-fatia` encerra a fatia atual. Os prompts prontos de cada fatia estão em [prompts.md](prompts.md).
-- Status de cada fatia: **a fazer**, **em andamento** ou **concluída**. Só uma fica em andamento por vez.
+- Status de cada fatia: **a fazer**, **em andamento** ou **concluída**. Só uma fica em andamento por vez. Uma fatia que só espera uma escolha sua fica **pausada** enquanto outra anda.
 - Tamanho: **P** (pequena), **M** (média) ou **G** (grande). Se uma fatia passar de duas semanas no seu ritmo, quebre em duas (por exemplo, 4a e 4b) e registre aqui.
 - Ideia nova não muda este arquivo: vai para `docs/ideias-para-depois.md` (skill `ideia`). O roadmap só muda quando uma ideia é promovida.
 
@@ -26,7 +26,7 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 3 | Base de lugares de JF e busca | Buscar "poleiro" e ver as duas unidades, sem duplicatas | M | 2 | concluída |
 | 4 | Registro rápido e mapa | Registrar uma visita e ver o ponto no mapa | G | 3 | concluída |
 | 4.1 | Protótipos visuais (curta) | Mapa, perfil e feed com fotos, nos temas claro e escuro, para escolher antes de implementar | P | 4 | em andamento |
-| 4.2 | Nuvem de homologação (curta) | Entrar pelo celular com o código do e-mail e registrar com "Perto de você" | P | 4 | a fazer |
+| 4.2 | Nuvem de homologação (curta) | Entrar pelo celular com o código do e-mail e registrar com "Perto de você" | P | 4 | concluída |
 | 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | a fazer |
 | 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | a fazer |
 | 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | a fazer |
@@ -229,7 +229,7 @@ As fatias curtas 4.1, 4.2 e 4.3 entraram na volta ao projeto, em 03/12/2026 (ver
 
 ### Fatia 4.1: Protótipos visuais (curta)
 
-**Status:** em andamento · **Tamanho:** P
+**Status:** em andamento, à espera das suas fotos e da sua escolha (ficou pausada durante a Fatia 4.2) · **Tamanho:** P
 
 **Objetivo:** ver o Lugora com cara de app pronto antes de implementar as telas das Fatias 7 a 9. Nada aqui vai para o banco.
 
@@ -262,25 +262,25 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 
 ### Fatia 4.2: Nuvem de homologação (curta)
 
-**Status:** a fazer · **Tamanho:** P
+**Status:** concluída em 15/12/2026 (PR #26) · **Tamanho:** P
 
 **Objetivo:** o Lugora no ar, no preview da Vercel, para usar no celular com GPS e instalar.
 
 **Você vai ver:** pelo celular, você entra no preview com o código que chega no seu e-mail, registra uma visita pelo "Perto de você" e vê o ponto no mapa.
 
-**Ler antes:** [ADR 0009](decisoes/0009-login-por-codigo.md) · [ADR 0012](decisoes/0012-protecao-da-api-antes-da-nuvem.md) · [9.4 Segurança](visao/09-privacidade-seguranca-e-lgpd.md)
+**Ler antes:** [ADR 0009](decisoes/0009-login-por-codigo.md) · [ADR 0012](decisoes/0012-protecao-da-api-antes-da-nuvem.md) · [ADR 0013](decisoes/0013-captcha-no-login.md) · [9.4 Segurança](visao/09-privacidade-seguranca-e-lgpd.md) · [guia da nuvem](guia-da-nuvem.md)
 
 **Tarefas:**
 
-- [ ] Você: criar a conta no Resend e a chave de envio, e cadastrar o SMTP no painel do Supabase. A senha e a chave você digita no painel; elas não passam pelo Claude. Sem domínio por enquanto: o Resend só entrega para o e-mail da conta.
-- [ ] Reativar o projeto de homologação (o plano grátis pausa depois de 7 dias sem uso) e aplicar as migrações que faltam.
-- [ ] Enviar a configuração do login por código: os templates de e-mail (`magic_link`, `confirmation`, `recovery` e `email_change`), a validade, os limites e a confirmação de e-mail (ADR 0009). Conferir de novo, na nuvem, que uma conta criada com o e-mail de outra pessoa não dá acesso.
-- [ ] Carregar países, cidades e lugares de JF na nuvem, pelo seu terminal.
-- [ ] Variáveis da Vercel no ambiente Preview: o endereço e a chave publicável do projeto de homologação.
-- [ ] Limite de requisições na homologação: uma escrita além do limite recebe 429 (ADR 0012).
-- [ ] "Lugares perto de mim" no celular, pelo preview em HTTPS.
-- [ ] Você: cronometrar um registro no celular, do toque em Registrar até salvar (meta: menos de 20 segundos). Veio da Fatia 4.
-- [ ] Captcha no login por código (Cloudflare Turnstile, que o Supabase Auth aceita), para ninguém disparar códigos para e-mails de outras pessoas (auditoria de 15/12, S1).
+- [x] Você: criar a conta no Resend e a chave de envio, e cadastrar o SMTP no painel do Supabase. Já estava feito. Sem domínio, o Resend só entrega para o e-mail da conta; com outro endereço, o Auth registra o erro 550 e a tela mostra "Não conseguimos enviar o código".
+- [x] Reativar o projeto de homologação (o plano grátis pausa depois de 7 dias sem uso) e aplicar as migrações que faltam. Entraram as duas que faltavam, em 15/12/2026.
+- [x] Enviar a configuração do login por código: templates, validade, limites e confirmação de e-mail (ADR 0009). A nuvem mandava códigos de 8 dígitos; agora são 6. A confirmação de e-mail ficou igual à do PC, e a conta criada na nuvem não tem senha guardada.
+- [x] Carregar países, cidades e lugares de JF na nuvem, pelo seu terminal, com o script `pipelines/preparar-nuvem.ps1`: 219 países, 5.571 cidades e 19.419 lugares. O banco ficou com 317 MB dos 500 MB do plano grátis.
+- [x] Variáveis da Vercel no ambiente Preview: o endereço e a chave publicável do projeto de homologação, mais a chave do site do Turnstile.
+- [x] Limite de requisições na homologação (ADR 0012), conferido em duas partes: os 345 testes do banco passaram na nuvem, incluindo os que provam o 429 depois de 60 escritas, e uma escrita feita pelo app no preview apareceu no contador da nuvem. Não foram disparadas 61 escritas de verdade pela API.
+- [x] "Lugares perto de mim" no celular, pelo preview em HTTPS. A busca por texto também funcionou.
+- [x] Você: cronometrar um registro no celular, do toque em Registrar até salvar: menos de 20 segundos. Veio da Fatia 4.
+- [x] Captcha no login por código (Cloudflare Turnstile, ADR 0013; auditoria de 15/12, S1). Um pedido de código sem token e outro com token falso foram recusados (`captcha_failed`). Os botões do login esperam a Cloudflare liberar o token, para o celular não enviar antes da hora.
 
 **Aceite:**
 

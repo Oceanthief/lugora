@@ -48,6 +48,11 @@ describe("nenhuma chave secreta no app", () => {
       .split("\n")
       .filter((line) => line.includes("=") && !line.startsWith("#"))
       .map((line) => line.split("=")[0]);
-    expect(names).toEqual(["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]);
+    // A chave do site do Turnstile é pública; a secreta fica só no painel do Supabase (ADR 0013).
+    expect(names).toEqual([
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+      "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
+    ]);
   });
 });

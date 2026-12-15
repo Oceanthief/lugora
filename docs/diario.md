@@ -12,6 +12,14 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 - **A Fatia 4 entrou na `main`:** o Claude fez o merge do #11, com o CI todo verde. É o primeiro merge feito pelo Claude.
 - Dependabot em dia: o Claude revisou o #2, o #5 e o #12, pediu ao Dependabot para refazê-los em cima da `main` atual e fez os três merges com o CI verde. Não há PR aberto.
 - Pendente no PC do Victor: `pip install -U duckdb` no ambiente dos pipelines, para chegar à versão mínima nova (2.0.1).
+- **Fatia 4.2 concluída** (PR #26, merge pelo Claude com o CI verde). O Lugora funciona no preview da Vercel, também no celular. Durante a fatia, a 4.1 ficou pausada.
+  - Captcha no login com o Cloudflare Turnstile ([ADR 0013](decisoes/0013-captcha-no-login.md)). Pedidos sem token ou com token falso são recusados (`captcha_failed`). No celular, o toque saía antes de a Cloudflare terminar; agora os botões esperam o token, com "Verificando…".
+  - Nuvem: duas migrações aplicadas e a configuração do login enviada. A nuvem mandava códigos de 8 dígitos, e o app espera 6. O SMTP do Resend já estava cadastrado. Sem domínio, ele só entrega para o e-mail da conta (erro 550 com outro endereço).
+  - Os testes do banco não rodam na nuvem pelo `--linked`: o usuário temporário da CLI não tem as permissões do `postgres`. A tentativa de contornar isso nos arquivos de teste foi desfeita. O script `pipelines/preparar-nuvem.ps1` roda os testes e a carga com a senha digitada pelo Victor, sem a senha na linha de comando (achados da revisão de segurança automática). Resultado: 345 de 345 testes, 219 países, 5.571 cidades e 19.419 lugares, 317 MB de 500 MB.
+  - Uma troca da chave secreta do captcha no painel quebrou o login por um tempo (`invalid-input-secret` no log do Auth). Corrigida pelo Victor.
+  - Limite de escritas conferido em duas partes: testes do banco na nuvem e uma escrita real do app no contador. Celular: "Perto de você", busca e registro em menos de 20 segundos.
+- Ideia 5 registrada: editar o perfil (nome, nome de usuário e cidade). A decisão sobre a Fatia 8 fica com o Victor.
+- O `pip install -U duckdb` pendente foi resolvido pelo script da nuvem, que instala o `requirements.txt` antes da carga.
 
 ## 04/12/2026
 

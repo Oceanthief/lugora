@@ -239,6 +239,8 @@ export const strings = {
     emailPlaceholder: "voce@exemplo.com",
     sendCode: "Enviar código",
     sending: "Enviando…",
+    // Enquanto a Cloudflare confere que não é um robô, o botão fica desativado (ADR 0013).
+    checkingCaptcha: "Verificando…",
     codeSentTo: (email: string, minutes: number) =>
       `Enviamos um código para ${email}. Ele vale por ${minutes} minutos.`,
     code: (digits: number) => `Código de ${digits} dígitos`,
@@ -253,6 +255,8 @@ export const strings = {
       invalidCode: "O código tem 6 dígitos, só com números.",
       wrongCode: "Código errado ou vencido. Confira o e-mail ou peça outro.",
       rateLimited: "Muitos pedidos seguidos. Espere um minuto e tente de novo.",
+      captchaFailed:
+        "Não conseguimos confirmar que você não é um robô. Espere a verificação acima do botão terminar e tente de novo.",
       sendFailed: "Não conseguimos enviar o código. Tente de novo em instantes.",
       verifyFailed: "Não conseguimos conferir o código. Tente de novo em instantes.",
     },
@@ -353,6 +357,17 @@ export const strings = {
         title: "Idade",
         text: "O Lugora é só para maiores de 18 anos.",
         items: [],
+      },
+      {
+        title: "Quem ajuda o Lugora a funcionar",
+        text: "Estes serviços processam dados para o app funcionar:",
+        items: [
+          "Supabase: guarda a sua conta e os seus dados, e cuida do login.",
+          "Vercel: hospeda o app.",
+          "Resend: envia o e-mail com o código de acesso.",
+          "Cloudflare Turnstile: na tela de entrar, confere que quem pede o código não é um robô. Para isso, recebe o seu endereço IP e dados do navegador.",
+          "OpenFreeMap: desenha o mapa. O seu navegador pede a ele as partes do mapa que aparecem na tela.",
+        ],
       },
       {
         title: "Dúvidas",
