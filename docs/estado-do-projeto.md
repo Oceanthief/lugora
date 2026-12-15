@@ -12,7 +12,7 @@
 | --- | --- |
 | 0 a 3 | Concluídas, na `main`. |
 | 4. Registro rápido e mapa | **Concluída** na branch `fatia/04-registro-e-mapa` (PR #11). Antes do merge falta o Victor cronometrar um registro no celular. |
-| 4.1 Protótipos visuais (curta) | **Em andamento.** O PR #21 entrou na branch da Fatia 4 em 04/12, com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) vão no PR da branch `auditoria/2026-12-15`. |
+| 4.1 Protótipos visuais (curta) | **Em andamento.** O PR #21 entrou na branch da Fatia 4 em 04/12, com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) vão no PR #22. |
 | 4.2 Nuvem de homologação (curta) | A fazer. Começa com o Victor criando a conta no Resend. |
 | 4.3 "Quero ir" de verdade (curta) | A fazer. |
 | 5 a 10 | A fazer. |
@@ -42,7 +42,7 @@ Os prints foram feitos com o #16 e o #17 juntos.
 | PR | O que é | Estado | Próximo passo |
 | --- | --- | --- | --- |
 | #11 | Fatia 4. Já traz o #16, o #17 e a `main` atualizada | Pronto | Cronometrar no celular e fazer o merge (Victor) |
-| (novo) | Branch `auditoria/2026-12-15`: os dois commits que ficaram fora do #21 e a [auditoria de 15/12](auditorias/2026-12-15.md). Base: branch da Fatia 4 | A abrir, com o OK do Victor | Merge antes do #11 |
+| #22 | Branch `auditoria/2026-12-15`: os dois commits que ficaram fora do #21 e a [auditoria de 15/12](auditorias/2026-12-15.md). Base: branch da Fatia 4 | Pronto | Merge antes do #11 (Victor) |
 | #12 | Dependabot: DuckDB nos pipelines | Pronto | Revisar |
 | #2, #5 | Dependabot: versões novas das GitHub Actions (checkout e setup-python) | Pronto | Revisar |
 
@@ -104,7 +104,7 @@ Três pontos estão fora da visão v0.5.1. O Victor aprovou os três, e eles vir
 
 ## Próximos passos, em ordem
 
-1. Victor: fazer o merge do PR da branch `auditoria/2026-12-15` e depois o do #11. A [auditoria de 15/12](auditorias/2026-12-15.md) sugere passar o cronômetro do registro para a Fatia 4.2, que tem HTTPS e GPS.
+1. Victor: fazer o merge do #22 e depois o do #11. A [auditoria de 15/12](auditorias/2026-12-15.md) sugere passar o cronômetro do registro para a Fatia 4.2, que tem HTTPS e GPS.
 2. **Fatia 4.1:**
    - Victor põe as fotos em `Imagens\lugora-prototipos`, com o nome do lugar no arquivo;
    - o Claude roda `npm run fotos:prototipos` e tira os prints de novo;
