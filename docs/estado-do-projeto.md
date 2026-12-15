@@ -11,8 +11,8 @@
 | Fatia | Estado |
 | --- | --- |
 | 0 a 4 | Concluídas, na `main`. A Fatia 4 entrou em 15/12/2026 (PR #11). O cronômetro no celular passou para a Fatia 4.2. |
-| 4.1 Protótipos visuais (curta) | **Pausada** desde 15/12/2026, enquanto a 4.2 anda. O PR #21 está na `main` desde 15/12 (com o #11), com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) entraram com o #22, em 15/12. |
-| 4.2 Nuvem de homologação (curta) | **Em andamento** desde 15/12/2026, no PR #26, que fica aberto até o fim da fatia. O captcha no login está pronto no código (ADR 0013). O passo a passo da nuvem, com quem faz cada passo, está no [guia da nuvem](guia-da-nuvem.md). Feitos em 15/12: projeto reativado, as duas migrações que faltavam, configuração do login (código de 6 dígitos, que na nuvem estava com 8) e as três variáveis do Preview na Vercel. O SMTP do Resend já estava cadastrado. O widget do Turnstile ("Lugora homologação") foi criado para o endereço do preview desta branch. Faltam: carga dos dados, captcha ligado no Supabase, testes do banco na nuvem e o teste no celular. |
+| 4.1 Protótipos visuais (curta) | **Em andamento** de novo (ficou pausada durante a 4.2). O PR #21 está na `main` desde 15/12 (com o #11), com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) entraram com o #22, em 15/12. |
+| 4.2 Nuvem de homologação (curta) | **Concluída** em 15/12/2026 (PR #26, merge pelo Claude com o CI verde). O Lugora funciona no preview, também no celular: login por código com captcha, cadastro, "Perto de você", busca e registro em menos de 20 segundos. Passo a passo e resultados no [guia da nuvem](guia-da-nuvem.md) e no roadmap. |
 | 4.3 "Quero ir" de verdade (curta) | A fazer. |
 | 5 a 10 | A fazer. |
 
@@ -37,9 +37,7 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-| PR | O quê | Estado |
-| --- | --- | --- |
-| #26 | Fatia 4.2: nuvem de homologação | Aberto até o fim da fatia. O endereço do preview dele é o que vai no widget do Turnstile |
+Nenhum, em 15/12/2026. O #26 (Fatia 4.2) entrou na `main` nesse dia, com merge pelo Claude. A branch `fatia/04.2-nuvem` continua no GitHub: o preview dela é a entrada da homologação até a próxima fatia.
 
 Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main`, e o do #16 e do #21 na branch da Fatia 4. Em 15/12/2026, o do #22 (auditoria e os dois commits que tinham ficado fora do #21) e o do #23 (merge pelo Claude), na branch da Fatia 4. No mesmo dia, o Claude fez o merge do #11 na `main`, com o CI todo verde. Depois, também na `main`, fez o merge do #24 (memória do projeto) e dos três PRs do Dependabot: #2 (`actions/checkout` v7), #5 (`actions/setup-python` v7) e #12 (DuckDB 2.0.1 ou mais nova). Antes, pediu ao Dependabot para refazer os três em cima da `main` atual, e o CI passou em todos. O CI da `main` passou depois dos merges.
 
@@ -53,8 +51,9 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 | --- | --- | --- |
 | PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória. Os protótipos (`/prototipos`) não precisam do banco |
 | Celular na mesma Wi-Fi | `http://IP-do-PC:3000` | Abre, mas sem GPS e sem instalar, porque não é HTTPS |
-| Preview da Vercel | https://lugora-git-fatia-042-nuvem-oceanthief.vercel.app | Branch da Fatia 4.2. Protegido pelo login da Vercel. Entrar no Lugora ainda não funciona: faltam os passos do guia da nuvem |
-| Supabase na nuvem | projeto `lugora-homologacao` | **Pausado** (o plano grátis pausa depois de 7 dias sem uso). Tem as migrações até a Fatia 4. O login espera o e-mail próprio |
+| Preview da Vercel | https://lugora-git-fatia-042-nuvem-oceanthief.vercel.app | Branch da Fatia 4.2. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
+| Supabase na nuvem | projeto `lugora-homologacao` | Ativo desde 15/12/2026, com todas as migrações, a configuração do login, o SMTP do Resend e o captcha ligado. Dados: 219 países, 5.571 cidades e 19.419 lugares (317 MB de 500 MB). Volta a pausar depois de 7 dias sem uso |
+| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, o preview da branch da Fatia 4.2 |
 
 ## Decisões da entrevista de 03/12/2026
 
@@ -97,13 +96,13 @@ Três pontos estão fora da visão v0.5.1. O Victor aprovou os três, e eles vir
 
 ## Próximos passos, em ordem
 
-1. **Fatia 4.2**, pelo [guia da nuvem](guia-da-nuvem.md). Primeiro passo: o Victor reativa o `lugora-homologacao` no painel do Supabase.
-2. **Fatia 4.1** (o que falta é do Victor e pode andar junto):
+1. **Fatia 4.1:**
    - Victor põe as fotos em `Imagens\lugora-prototipos`, com o nome do lugar no arquivo;
    - o Claude roda `npm run fotos:prototipos` e tira os prints de novo;
    - o Victor escolhe A ou B de cada tela. Os três pontos fora da visão foram aprovados em 04/12 (veja "Decisões dos protótipos");
    - a escolha vai para `docs/design/identidade.md` e a página `/prototipos` sai do app.
-3. Fatia 4.3 ("Quero ir").
+2. Fatia 4.3 ("Quero ir"). Antes de testar o preview da branch nova, o Victor acrescenta o endereço dela no widget do Turnstile (veja "Riscos conhecidos").
+3. Victor: decidir se a edição do nome entra na Fatia 8 (ideia 5, de 15/12). Nome de usuário e cidade precisam de regra antes.
 4. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
 5. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
 6. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
@@ -111,7 +110,10 @@ Três pontos estão fora da visão v0.5.1. O Victor aprovou os três, e eles vir
 
 ## Riscos conhecidos
 
-- **Espaço no plano grátis:** o banco tem 500 MB, e só os polígonos das cidades ocupam cerca de 285 MB.
+- **Espaço no plano grátis:** o banco da nuvem tem 500 MB e já usa 317 MB (15/12/2026), quase tudo nos contornos de cidades e países.
+- **Captcha e branches novas:** as variáveis da Vercel valem para todo preview, mas o widget do Turnstile só aceita os endereços cadastrados. No preview de uma branch nova, o login fica bloqueado até o endereço dela entrar no widget.
+- **Certificado do banco:** o script `pipelines/preparar-nuvem.ps1` exige conexão criptografada, mas não confere o certificado do servidor (`verify-full`). Para a produção (Fatia 10), baixar o certificado do Supabase e conferir.
+- **Testes do banco na nuvem:** `npx supabase test db --linked` falha por permissão (o usuário temporário da CLI não tem as permissões do `postgres`). Use o script, com a senha digitada pelo Victor.
 - **Pausa do Supabase** depois de 7 dias sem uso.
 - **Limite de login por IP:** com o login pelo servidor, todas as pessoas dividem o limite do IP da Vercel. Está no portão do beta.
 - **PC com pouca memória e pouco disco:** em 04/12/2026, com Chrome, VS Code e Docker abertos, o banco local, o build e o Playwright rodaram, um de cada vez. O disco já chegou a 0,7 GB livres: confira antes de tarefas pesadas.
