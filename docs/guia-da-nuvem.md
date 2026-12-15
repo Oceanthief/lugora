@@ -18,7 +18,7 @@ Siga a ordem. Alguns passos dependem do anterior; o mais importante é o 7, em q
 
 ## 1. Reativar o projeto (você)
 
-O plano grátis pausa o projeto depois de 7 dias sem uso. No painel do Supabase, abra o `lugora-homologacao` e clique em **Restore project**. Leva alguns minutos.
+O plano grátis pausa o projeto depois de 7 dias sem uso. No painel do Supabase, abra o `lugora-homologacao` e clique em **Resume project** (não em "Upgrade to Pro", que é o plano pago). Leva alguns minutos.
 
 Não mexa no outro projeto da conta, o "Oceanthief's Project".
 
