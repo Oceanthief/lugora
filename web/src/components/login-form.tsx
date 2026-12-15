@@ -3,10 +3,10 @@
 // Client Component: mostra o resultado de cada envio sem recarregar a página.
 // Quem fala com o Supabase é a Server Action, no servidor.
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { submitLogin } from "@/app/entrar/actions";
-import { Turnstile } from "@/components/turnstile";
+import { CAPTCHA_ENABLED, Turnstile } from "@/components/turnstile";
 import { strings } from "@/content/pt-BR";
 import { CODE_LENGTH, CODE_VALID_MINUTES, initialLoginState, type LoginError } from "@/lib/login";
 
@@ -19,6 +19,9 @@ const secondaryClass = `min-h-11 rounded-control px-4 text-sm font-semibold text
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(submitLogin, initialLoginState);
+  // Pedir ou conferir o código sem o token do captcha só dá erro: o botão espera a Cloudflare.
+  const [captchaReady, setCaptchaReady] = useState(!CAPTCHA_ENABLED);
+  const waitingCaptcha = !captchaReady;
 
   if (state.step === "email") {
     return (
@@ -44,9 +47,9 @@ export function LoginForm() {
           />
           <FieldError error={state.error} />
         </div>
-        <Turnstile resetKey={state} />
-        <button type="submit" name="intent" value="request" disabled={pending} className={submitClass}>
-          {pending ? text.sending : text.sendCode}
+        <Turnstile resetKey={state} onReadyChange={setCaptchaReady} />
+        <button type="submit" name="intent" value="request" disabled={pending || waitingCaptcha} className={submitClass}>
+          {pending ? text.sending : waitingCaptcha ? text.checkingCaptcha : text.sendCode}
         </button>
       </form>
     );
@@ -76,13 +79,20 @@ export function LoginForm() {
         />
         <FieldError error={state.error} />
       </div>
-      <Turnstile resetKey={state} />
-      <button type="submit" name="intent" value="verify" disabled={pending} className={submitClass}>
-        {pending ? text.verifying : text.verify}
+      <Turnstile resetKey={state} onReadyChange={setCaptchaReady} />
+      <button type="submit" name="intent" value="verify" disabled={pending || waitingCaptcha} className={submitClass}>
+        {pending ? text.verifying : waitingCaptcha ? text.checkingCaptcha : text.verify}
       </button>
       <div className="flex flex-wrap justify-center gap-2">
         {/* formNoValidate: estes dois botões não precisam do código preenchido. */}
-        <button type="submit" name="intent" value="resend" formNoValidate disabled={pending} className={secondaryClass}>
+        <button
+          type="submit"
+          name="intent"
+          value="resend"
+          formNoValidate
+          disabled={pending || waitingCaptcha}
+          className={secondaryClass}
+        >
           {text.resend}
         </button>
         <button type="submit" name="intent" value="change-email" formNoValidate disabled={pending} className={secondaryClass}>

@@ -239,6 +239,8 @@ export const strings = {
     emailPlaceholder: "voce@exemplo.com",
     sendCode: "Enviar código",
     sending: "Enviando…",
+    // Enquanto a Cloudflare confere que não é um robô, o botão fica desativado (ADR 0013).
+    checkingCaptcha: "Verificando…",
     codeSentTo: (email: string, minutes: number) =>
       `Enviamos um código para ${email}. Ele vale por ${minutes} minutos.`,
     code: (digits: number) => `Código de ${digits} dígitos`,
