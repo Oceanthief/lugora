@@ -24,6 +24,7 @@ Se não der para escrever a hipótese de uma ideia, ela ainda não está madura 
 | 2 | Importar listas salvas do Google Maps | Aguardando a Fase 0 |
 | 3 | Territórios e áreas em disputa no mapa de países | Aguardando a Fatia 6 |
 | 4 | Editar e excluir uma visita | Aguardando |
+| 5 | Editar o perfil (nome, nome de usuário e cidade) | Aguardando |
 
 ## Ideias
 
@@ -74,6 +75,20 @@ Se não der para escrever a hipótese de uma ideia, ela ainda não está madura 
   - **Privacidade (9.3):** tornar "só eu" uma visita pública precisa valer na hora, inclusive nos números somados. Apagar precisa tirar a visita das contagens e do selo "primeiro a registrar".
   - **Métricas (P10):** trocar o lugar de uma visita antiga não pode virar atalho para colorir o mapa.
 - **Status:** aguardando.
+
+### 5. Editar o perfil
+
+- **Data:** 15/12/2026
+- **Ideia:** uma opção "Editar perfil" para corrigir o nome (um erro de digitação no cadastro, por exemplo) e, talvez, trocar o nome de usuário e a cidade de residência. O banco já deixa a dona editar o próprio perfil pela API (política `profiles_update_own`), mas o app não tem a tela: o cadastro acontece uma vez só. Pedido do Victor durante o teste da Fatia 4.2 na nuvem. A Fatia 8 já vai precisar de uma tela de edição para capa, bio e favoritos.
+- **Hipótese:** quem erra o nome no cadastro, ou muda de cidade, fica com o perfil errado ou cria outra conta, se não puder corrigir. O perfil público fica errado e, no caso da cidade, os números de morador × visitante também.
+- **Como validar:**
+  - Fase 0: contar quantos participantes pedem para trocar o nome, o nome de usuário ou a cidade.
+  - Fase 1: contar contas criadas e abandonadas logo depois do cadastro, sinal de quem errou e recomeçou.
+- **Custo e riscos:**
+  - **Nome:** custo baixo. O banco já permite; falta a tela, com as mesmas validações do cadastro. Corrigir um nome errado pode usar a exceção de "dados errados" da regra de promoção.
+  - **Nome de usuário:** aparece no endereço público do perfil. Trocar quebra links antigos e libera o nome antigo para outra pessoa, que poderia se passar pela anterior. Precisa de regra: intervalo mínimo entre trocas e o nome antigo reservado por um tempo.
+  - **Cidade de residência:** decide se cada visita é de morador ou de visitante (`is_resident`), o atraso de publicação e as abas do mapa. Trocar não pode reescrever as visitas antigas, e é dado privado (seção 9.3). É regra de produto, então precisa de decisão do Victor antes.
+- **Status:** aguardando. Lugar natural: a Fatia 8, junto com a tela de capa e bio.
 
 ## Como adicionar uma ideia
 
