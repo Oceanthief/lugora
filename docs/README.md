@@ -9,6 +9,7 @@
 | [agentes.md](agentes.md) | Os agentes do Claude Code: regras, catálogo e relatórios | Antes de pedir uma tarefa a um agente |
 | [auditorias/](auditorias/) | Auditorias completas do projeto, com o que já foi encaminhado | Ao planejar a próxima etapa |
 | [guia-de-inicio.md](guia-de-inicio.md) | Instalação, criação do repositório e ciclo de trabalho com o Claude Code | Na primeira vez e quando travar |
+| [guia-da-nuvem.md](guia-da-nuvem.md) | Passo a passo da homologação: Supabase, Resend, Vercel e captcha | Ao mexer na nuvem |
 | [prompts.md](prompts.md) | O que colar no Claude Code em cada momento de cada fatia | Em toda sessão |
 | [glossario.md](glossario.md) | Nomes do documento × nomes no código e no banco | Ao criar tabela, tipo ou evento |
 | [decisoes/](decisoes/README.md) | Decisões técnicas (ADRs) | Antes de mudar algo estrutural |

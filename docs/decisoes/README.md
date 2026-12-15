@@ -18,3 +18,4 @@ Para criar um novo, use a skill `/adr <título>` no Claude Code, ou copie `0000-
 | [0010](0010-busca-de-lugares-e-revisao.md) | Busca de lugares e revisão manual da deduplicação | aceita |
 | [0011](0011-publicacao-viagens-e-colunas-escondidas.md) | Publicação das visitas, viagens e colunas escondidas da API | aceita |
 | [0012](0012-protecao-da-api-antes-da-nuvem.md) | Proteção da API antes da nuvem | aceita |
+| [0013](0013-captcha-no-login.md) | Captcha no login por código (Cloudflare Turnstile) | aceita |
