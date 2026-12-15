@@ -2,6 +2,13 @@
 
 O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada curta por sessão, com links para PRs e documentos. O retrato de agora fica em [estado-do-projeto.md](estado-do-projeto.md).
 
+## 15/12/2026
+
+- [Auditoria completa](auditorias/2026-12-15.md): segurança, pontas soltas, a ideia e o design para retenção.
+- Achado principal de segurança: o login por código não tem captcha. Fica para a Fatia 4.2.
+- Ponta solta: o #21 entrou às 13h02 de 04/12, e dois commits enviados depois ficaram fora de qualquer PR. Eles vão no PR da branch `auditoria/2026-12-15`.
+- Nenhum commit entre 04/12 e 15/12. A Fatia 4 (#11) segue fora da `main`, e a Fase 0 não começou.
+
 ## 04/12/2026
 
 - Criada a primeira leva de agentes (PR #18): `implementador-banco`, `implementador-web`, `implementador-pipelines` e `revisor-de-pr`. O catálogo, com os planejados, está em [agentes.md](agentes.md).
