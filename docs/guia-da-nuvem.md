@@ -39,7 +39,7 @@ Se o comando pedir a senha do banco, quem roda é você, no seu terminal. O `db 
    - Host: `smtp.resend.com` · Porta: `465` · Usuário: `resend` · Senha: a chave do Resend
    - Remetente: `onboarding@resend.dev` · Nome: `Lugora`
 
-Sem domínio próprio, o Resend só entrega para o e-mail da sua conta. Para testar com outra pessoa, o Lugora precisa de um domínio (Fatia 10).
+Sem domínio próprio, o Resend só entrega para o e-mail da sua conta. Com outro endereço, a tela mostra "Não conseguimos enviar o código", e o log do Auth no Supabase mostra o erro 550 "You can only send testing emails to your own email address". Para testar com outra pessoa, o Lugora precisa de um domínio (Fatia 10).
 
 ## 4. Configuração do login (Claude)
 
@@ -47,29 +47,21 @@ O Claude roda `npx supabase config push`. Ele mostra a diferença antes de aplic
 
 ## 5. Testes do banco e carga dos dados (você)
 
-Os dois passos usam o endereço do banco na nuvem, que leva a senha. Por isso quem roda é você, no seu terminal. Para achar o endereço: no painel do Supabase, botão **Connect**, opção **Session pooler**. Troque `[YOUR-PASSWORD]` pela senha do banco.
+Os dois usam a senha do banco, então quem roda é você. O script `pipelines/preparar-nuvem.ps1` faz tudo: roda os testes do banco na nuvem e carrega países, cidades e lugares de JF.
 
-No PowerShell, com o Docker aberto, na raiz do repositório:
+1. Abra o Docker Desktop e espere ele ficar pronto.
+2. No VS Code, abra o terminal (menu **Terminal > New Terminal**) e cole:
 
-```powershell
-$env:LUGORA_DB_URL = Read-Host "Endereço do banco na nuvem"
-npx supabase test db --remote="$env:LUGORA_DB_URL"
-```
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File pipelines\preparar-nuvem.ps1
+   ```
 
-Responda `y` à confirmação. Os testes rodam antes da carga, com o banco vazio, como no CI, e cada um desfaz o que fez. O esperado é `Result: PASS`, com o mesmo número de testes do PC.
+3. Digite a senha do banco quando ele pedir. Ela não aparece enquanto você digita. Não lembra? No painel do Supabase, botão **Connect > Reset database password**.
+4. Espere o **Resumo** no fim (alguns minutos) e mande as linhas dele para o Claude.
 
-Por que não pelo Claude: sem a senha, o comando entra na nuvem com um usuário temporário que não tem as permissões do `postgres`, e os testes falham por falta de permissão. Com o endereço, eles entram como o `postgres`, igual ao PC.
+A senha não fica salva em arquivo nenhum, e o script troca a senha por `****` em tudo o que imprime.
 
-Depois, na mesma janela, a carga:
-
-```powershell
-cd pipelines/overture
-pip install -U -r requirements.txt
-python importar_divisoes.py
-python importar_lugares.py
-```
-
-O `Read-Host` não guarda o que você digita no histórico do terminal. A variável vale só para essa janela: o `.env` continua apontando para o banco local. Feche a janela no fim.
+Por que os testes não rodam pelo Claude: sem a senha, o `test db` entra na nuvem com um usuário temporário que não tem as permissões do `postgres`, e os testes falham por falta de permissão. Com a senha, eles entram como o `postgres`, igual ao PC.
 
 Os polígonos ocupam cerca de 285 MB, e o plano grátis permite 500 MB. Depois da carga, o Claude mede o tamanho do banco.
 

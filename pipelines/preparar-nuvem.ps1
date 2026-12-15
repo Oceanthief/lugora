@@ -1,0 +1,87 @@
+﻿# Prepara o banco da nuvem de homologação (Fatia 4.2, passo 5 do docs/guia-da-nuvem.md):
+#   1. roda os testes do banco (pgTAP) na nuvem, entrando como o postgres;
+#   2. carrega países, cidades e lugares de JF.
+#
+# Como rodar (no PowerShell, na raiz do repositório, com o Docker aberto):
+#   powershell -ExecutionPolicy Bypass -File pipelines\preparar-nuvem.ps1
+#
+# A senha do banco é digitada aqui, escondida. Ela não fica salva em arquivo nenhum e some quando
+# o script termina. Tudo o que o script imprime passa por um filtro que troca a senha por ****.
+
+$projeto = "jawfgzqqxoyrpyqtpfow"
+$servidor = "aws-1-sa-east-1.pooler.supabase.com"
+$raiz = Split-Path -Parent $PSScriptRoot
+$pipelines = Join-Path $raiz "pipelines\overture"
+
+function Write-Etapa($texto) {
+    Write-Host ""
+    Write-Host "=== $texto ===" -ForegroundColor Cyan
+}
+
+# Roda um comando e imprime a saída sem a senha. Devolve true se o comando terminou sem erro.
+function Invoke-SemSenha([scriptblock]$comando) {
+    & $comando 2>&1 | ForEach-Object {
+        $linha = "$_"
+        foreach ($segredo in $script:segredos) { $linha = $linha.Replace($segredo, "****") }
+        Write-Host $linha
+    }
+    return ($LASTEXITCODE -eq 0)
+}
+
+# Acentos certos na saída do Python e da CLI.
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$env:PYTHONIOENCODING = "utf-8"
+
+# O Docker roda os testes do banco. A CLI do Supabase às vezes não o acha sem esta pasta no PATH.
+$env:Path = "C:\Program Files\Docker\Docker\resources\bin;" + $env:Path
+docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "O Docker não está aberto. Abra o Docker Desktop, espere ele ficar pronto e rode de novo." -ForegroundColor Yellow
+    exit 1
+}
+
+Write-Host "Senha do banco da nuvem (lugora-homologacao)."
+Write-Host "Não lembra? No painel do Supabase: botão Connect > Reset database password."
+$senhaSegura = Read-Host "Digite a senha (ela não aparece enquanto você digita)" -AsSecureString
+$ponteiro = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($senhaSegura)
+$senha = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ponteiro)
+[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ponteiro)
+if (-not $senha) {
+    Write-Host "Senha vazia. Nada foi feito." -ForegroundColor Yellow
+    exit 1
+}
+
+# Símbolos na senha (@, #, /) quebrariam o endereço; por isso ela entra codificada.
+$senhaNoEndereco = [Uri]::EscapeDataString($senha)
+$script:segredos = @($senha, $senhaNoEndereco) | Select-Object -Unique
+$env:LUGORA_DB_URL = "postgresql://postgres.${projeto}:${senhaNoEndereco}@${servidor}:5432/postgres"
+
+Set-Location $raiz
+Write-Etapa "1/3 Testes do banco na nuvem (cada teste desfaz o que fez)"
+$testes = Invoke-SemSenha { npx supabase test db --remote="$env:LUGORA_DB_URL" --yes }
+
+Set-Location $pipelines
+Write-Etapa "2/3 Países e cidades"
+python -m pip install -q -U -r requirements.txt
+$divisoes = Invoke-SemSenha { python importar_divisoes.py }
+
+$lugares = $false
+if ($divisoes) {
+    Write-Etapa "3/3 Lugares de Juiz de Fora"
+    $lugares = Invoke-SemSenha { python importar_lugares.py }
+}
+
+Remove-Item Env:LUGORA_DB_URL
+$senha = $null
+$senhaNoEndereco = $null
+Set-Location $raiz
+
+function Format-Resultado($ok) { if ($ok) { "ok" } else { "FALHOU" } }
+Write-Etapa "Resumo (mande estas linhas para o Claude)"
+Write-Host "Testes do banco:   $(Format-Resultado $testes)"
+Write-Host "Países e cidades:  $(Format-Resultado $divisoes)"
+if ($divisoes) {
+    Write-Host "Lugares de JF:     $(Format-Resultado $lugares)"
+} else {
+    Write-Host "Lugares de JF:     não rodou (precisa das cidades)"
+}
