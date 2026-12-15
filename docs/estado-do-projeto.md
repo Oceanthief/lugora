@@ -10,14 +10,12 @@
 
 | Fatia | Estado |
 | --- | --- |
-| 0 a 3 | Concluídas, na `main`. |
-| 4. Registro rápido e mapa | **Concluída** na branch `fatia/04-registro-e-mapa` (PR #11). O cronômetro no celular passou para a Fatia 4.2. |
-| 4.1 Protótipos visuais (curta) | **Em andamento.** O PR #21 entrou na branch da Fatia 4 em 04/12, com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) entraram com o #22, em 15/12. |
+| 0 a 4 | Concluídas, na `main`. A Fatia 4 entrou em 15/12/2026 (PR #11). O cronômetro no celular passou para a Fatia 4.2. |
+| 4.1 Protótipos visuais (curta) | **Em andamento.** O PR #21 está na `main` desde 15/12 (com o #11), com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) entraram com o #22, em 15/12. |
 | 4.2 Nuvem de homologação (curta) | A fazer. Começa com o Victor criando a conta no Resend. |
 | 4.3 "Quero ir" de verdade (curta) | A fazer. |
 | 5 a 10 | A fazer. |
 
-As fatias 4.1, 4.2 e 4.3 estão descritas no roadmap da branch da Fatia 4, que chega à `main` com o merge do #11.
 
 **Verificação da Fatia 4 no PC (04/12/2026):**
 
@@ -41,13 +39,10 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 | PR | O que é | Estado | Próximo passo |
 | --- | --- | --- | --- |
-| #11 | Fatia 4. Já traz o #16, o #17 e a `main` atualizada | Pronto | Merge (Claude), depois do PR desta regra nova. O cronômetro passou para a Fatia 4.2 |
 | #12 | Dependabot: DuckDB nos pipelines | Pronto | Revisar |
 | #2, #5 | Dependabot: versões novas das GitHub Actions (checkout e setup-python) | Pronto | Revisar |
 
-Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main`, e o do #16 e do #21 na branch da Fatia 4. Em 15/12/2026, o do #22 (auditoria e os dois commits que tinham ficado fora do #21).
-
-**Merge que falta:** o #11 na `main`.
+Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main`, e o do #16 e do #21 na branch da Fatia 4. Em 15/12/2026, o do #22 (auditoria e os dois commits que tinham ficado fora do #21) e o do #23 (merge pelo Claude), na branch da Fatia 4. No mesmo dia, o Claude fez o merge do #11 na `main`, com o CI todo verde.
 
 Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e o #13 do Dependabot na `main`. A Fatia 4 recebeu a `main` de novo (antes do #13).
 
@@ -103,7 +98,7 @@ Três pontos estão fora da visão v0.5.1. O Victor aprovou os três, e eles vir
 
 ## Próximos passos, em ordem
 
-1. Claude: fazer o merge do #11. O cronômetro do registro passou para a Fatia 4.2, que tem HTTPS e GPS ([auditoria de 15/12](auditorias/2026-12-15.md)).
+1. PRs do Dependabot (#2, #5 e #12): o Claude revisa, conta ao Victor o que muda e faz o merge se o CI passar.
 2. **Fatia 4.1:**
    - Victor põe as fotos em `Imagens\lugora-prototipos`, com o nome do lugar no arquivo;
    - o Claude roda `npm run fotos:prototipos` e tira os prints de novo;
