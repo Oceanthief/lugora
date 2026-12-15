@@ -39,6 +39,15 @@ describe("generateDemo", () => {
     expect(demo.visits).toHaveLength(200);
   });
 
+  it("põe nas visitas do Victor os lugares de que ele tem foto", () => {
+    const victorPlaces = new Set(
+      demo.visits.filter((v) => v.userId === CURRENT_USER_ID).map((v) => placeById.get(v.placeId).name),
+    );
+    for (const name of ["Fundação Museu Mariano Procópio", "Praça Cívica da UFJF", "Via São Pedro"]) {
+      expect(victorPlaces.has(name), name).toBe(true);
+    }
+  });
+
   it("nunca põe Romântico em padaria ou livraria", () => {
     for (const visit of demo.visits) {
       if (["bakery", "bookstore"].includes(placeById.get(visit.placeId).category)) {

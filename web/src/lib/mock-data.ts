@@ -2,7 +2,7 @@
  * Dados do app enquanto não existe banco (Fatia 2 em diante): as telas
  * importam daqui, e depois passam a ler do Supabase.
  *
- * - Lugares: 100 lugares reais de Juiz de Fora, importados de
+ * - Lugares: 102 lugares reais de Juiz de Fora, importados de
  *   data/seed/lugares_jf_seed.csv para src/data/places.json pelo script
  *   `npm run seed:lugares`.
  * - Pessoas, quem segue quem e visitas: demonstração, gerada com semente fixa

@@ -1014,6 +1014,19 @@
     "postalCode": "36045-000"
   },
   {
+    "id": "e708c66f-d082-4cdd-9abb-4bb232799293",
+    "gersId": "e708c66f-d082-4cdd-9abb-4bb232799293",
+    "name": "Praça Cívica da UFJF",
+    "category": "plaza",
+    "cityId": "jf",
+    "location": [
+      -43.36854016,
+      -21.77476017
+    ],
+    "address": "Campus Universidade Federal de Juiz de Fora, Via Local",
+    "postalCode": "36037-000"
+  },
+  {
     "id": "77123902-939c-4226-a6e9-b6d9a7f8cc9b",
     "gersId": "77123902-939c-4226-a6e9-b6d9a7f8cc9b",
     "name": "Prost Pub",
@@ -1298,5 +1311,18 @@
     ],
     "address": "R. Padre Café, 394",
     "postalCode": "36016-450"
+  },
+  {
+    "id": "6607523f-a065-410e-b630-5453c7716f98",
+    "gersId": "6607523f-a065-410e-b630-5453c7716f98",
+    "name": "Via São Pedro",
+    "category": "sports_facility",
+    "cityId": "jf",
+    "location": [
+      -43.3762377,
+      -21.7709941
+    ],
+    "address": "Avenida Pedro Henrique Krambeck, 1916",
+    "postalCode": "36036-445"
   }
 ]

@@ -49,7 +49,7 @@ Abra http://localhost:3000. O login é por código de 6 dígitos, e os e-mails d
 
 O login, o cadastro e o perfil já usam o banco. As telas de mapa, feed, registro e "Quero ir" ainda rodam com dados de demonstração:
 
-- **Lugares reais:** 100 lugares de Juiz de Fora, da base aberta do [Overture Maps](https://overturemaps.org/). Foram escolhidos pelo script de curadoria `selecionar_lugares.py` (filtro de qualidade, categorias, exclusão de grandes redes e duplicatas) e tiveram os nomes revisados à mão. O resultado está em [`data/seed/lugares_jf_seed.csv`](data/seed/README.md).
+- **Lugares reais:** 102 lugares de Juiz de Fora, da base aberta do [Overture Maps](https://overturemaps.org/). Cem foram escolhidos pelo script de curadoria `selecionar_lugares.py` (filtro de qualidade, categorias, exclusão de grandes redes e duplicatas) e tiveram os nomes revisados à mão. Os outros dois (Praça Cívica da UFJF e Via São Pedro) foram escolhidos à mão. O resultado está em [`data/seed/lugares_jf_seed.csv`](data/seed/README.md).
 - **O resto é fictício:** usuários, quem segue quem, visitas, notas, tags e a lista "Quero ir" são gerados por script. Nessas telas, o usuário principal leva o nome do autor (Victor Ramos), mas as visitas dele também são de demonstração. **As notas não são avaliações reais desses estabelecimentos.**
 
 Para recriar os dados (em `web/`):

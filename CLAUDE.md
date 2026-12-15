@@ -45,7 +45,7 @@ Base: `docs/visao/09-privacidade-seguranca-e-lgpd.md`.
 - `web/`: app Next.js (App Router, TypeScript, Tailwind), mobile-first. Criado na Fatia 0.
 - `supabase/`: migrações SQL, seed com dados fictícios, testes pgTAP em `supabase/tests/`. Criado na Fatia 2.
 - `pipelines/overture/`: Python + DuckDB. Diagnóstico e importação da base de lugares.
-- `data/seed/`: CSV dos 100 lugares reais de JF usados pelo app até o banco chegar, e o backup dos dados fictícios.
+- `data/seed/`: CSV dos 102 lugares reais de JF usados pelo app até o banco chegar, e o backup dos dados fictícios.
 - `docs/`: visão, roadmap, decisões, glossário, design.
 
 ## Comandos
