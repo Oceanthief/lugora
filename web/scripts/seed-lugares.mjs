@@ -32,6 +32,8 @@ export const SEED_CATEGORIES = {
   Parque: "park",
   "Centro cultural": "cultural_center",
   Cinema: "cinema",
+  Praça: "plaza",
+  "Espaço esportivo": "sports_facility",
 };
 
 /** Cidades que o app conhece: cidade + UF + país do CSV → id da cidade. */

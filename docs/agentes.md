@@ -12,14 +12,14 @@ Este catálogo saiu da entrevista de 03/12/2026 (registrada em [estado-do-projet
   2. O implementador da área abre um PR.
   3. O `revisor-de-pr` revisa e aponta o que falta.
   4. O implementador corrige.
-  5. Você revisa e faz o merge.
+  5. A sessão principal do Claude faz o merge, com o CI verde (autorizado em 15/12/2026). Você pode revisar antes ou fazer o merge você mesmo.
   6. A memória do projeto é atualizada.
 
 ## Regras de todos os agentes
 
 1. **Comece pela memória.** Leia `docs/estado-do-projeto.md` antes de tudo, depois o `CLAUDE.md` e a regra da sua área em `.claude/rules/`.
 2. **Uma tarefa, uma branch, um PR.** Branch `agente/<área>-<assunto>` a partir da `main`. Se depender de uma branch sem merge, parta dela e avise no topo do PR que ele está empilhado.
-3. **Quem decide é o Victor.** Agente nunca faz merge, nunca aprova PR, nunca envia nada direto para a `main` e nunca usa `--force`.
+3. **Quem decide é o Victor.** O merge é da sessão principal do Claude ou do Victor. Agente nunca faz merge, nunca aprova PR, nunca envia nada direto para a `main` e nunca usa `--force`.
 4. **Escopo.** Só o que está no roadmap ou o que o Victor pediu.
    - Ideia nova: liste no PR, em "Ideias que surgiram". A sessão principal registra com a skill `ideia`.
    - Regra de produto nova: pare e pergunte. O documento de visão está congelado na v0.5.1.

@@ -23,7 +23,7 @@ App web instalável (PWA) para registrar lugares visitados, em viagem ou na pró
 6. Mostre evidência em vez de afirmar: a saída dos testes, o comando que rodou, um print da tela.
 7. O Victor está aprendendo e revisa cada mudança. Prefira soluções simples e padrão do ecossistema, justifique cada dependência nova e explique conceitos novos em poucas linhas.
 8. Git: uma branch por fatia (`fatia/NN-nome-curto`), commits pequenos com mensagem em português no imperativo ("Adiciona busca de lugares"). Nunca use `push --force` na `main`.
-9. Agentes: tarefas pequenas podem ir para os agentes de `.claude/agents/`. Cada um trabalha numa branch `agente/...` e entrega um PR; o Victor revisa e faz o merge.
+9. Agentes: tarefas pequenas podem ir para os agentes de `.claude/agents/`. Cada um trabalha numa branch `agente/...` e entrega um PR. O merge é feito pela sessão principal do Claude (autorizada pelo Victor em 15/12/2026) ou pelo Victor, sempre com o CI verde. Os agentes nunca fazem merge.
 10. No fim de cada sessão, acrescente uma entrada em `docs/diario.md` e atualize `docs/estado-do-projeto.md` se algo mudou (PR aberto ou fechado, decisão nova, próximo passo).
 
 ## Regras inegociáveis (privacidade e segurança)
@@ -45,7 +45,7 @@ Base: `docs/visao/09-privacidade-seguranca-e-lgpd.md`.
 - `web/`: app Next.js (App Router, TypeScript, Tailwind), mobile-first. Criado na Fatia 0.
 - `supabase/`: migrações SQL, seed com dados fictícios, testes pgTAP em `supabase/tests/`. Criado na Fatia 2.
 - `pipelines/overture/`: Python + DuckDB. Diagnóstico e importação da base de lugares.
-- `data/seed/`: CSV dos 100 lugares reais de JF usados pelo app até o banco chegar, e o backup dos dados fictícios.
+- `data/seed/`: CSV dos 102 lugares reais de JF usados pelo app até o banco chegar, e o backup dos dados fictícios.
 - `docs/`: visão, roadmap, decisões, glossário, design.
 
 ## Comandos
@@ -54,6 +54,7 @@ Atualize esta seção sempre que um comando mudar.
 
 - App: `cd web` e `npm run dev`, depois abrir http://localhost:3000. Use sempre `npm run dev`/`npm run build`, não `next dev` direto: eles copiam antes o worker do MapLibre para `public/` (ADR 0006); sem ele, o mapa fica em branco.
 - Qualidade (em `web/`): `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`
+- Testes de fluxo (em `web/`, com o banco no ar): `npm run build` e depois `npm run test:e2e`. O Playwright usa o app que já estiver em http://localhost:3000 ou sobe um sozinho, usa o Chrome instalado, cria contas `e2e-...@example.com` e as apaga no fim. Os lugares fictícios em que ele registra visitas ficam em `supabase/fixtures/e2e_places.sql`. Precisa do `docker` no terminal.
 - Mudou `globals.css` (tema do Tailwind) e as classes novas não aparecem no `npm run dev`? O cache do dev fica em disco: pare o servidor, apague `web/.next/dev` e suba de novo. O `npm run build` não tem esse problema.
 - Lugares (em `web/`): `npm run seed:lugares` importa `data/seed/lugares_jf_seed.csv` para `web/src/data/places.json` (idempotente). Não edite o JSON à mão.
 - Demonstração (em `web/`): `npm run seed:demo` gera usuários, quem segue quem, ~200 visitas e o "Quero ir" do Victor em `web/src/data/demo.json`, com semente fixa (42). Rode de novo se mudar os lugares; um teste avisa se o arquivo ficar desatualizado.
