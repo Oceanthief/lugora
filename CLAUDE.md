@@ -23,7 +23,7 @@ App web instalável (PWA) para registrar lugares visitados, em viagem ou na pró
 6. Mostre evidência em vez de afirmar: a saída dos testes, o comando que rodou, um print da tela.
 7. O Victor está aprendendo e revisa cada mudança. Prefira soluções simples e padrão do ecossistema, justifique cada dependência nova e explique conceitos novos em poucas linhas.
 8. Git: uma branch por fatia (`fatia/NN-nome-curto`), commits pequenos com mensagem em português no imperativo ("Adiciona busca de lugares"). Nunca use `push --force` na `main`.
-9. Agentes: tarefas pequenas podem ir para os agentes de `.claude/agents/`. Cada um trabalha numa branch `agente/...` e entrega um PR; o Victor revisa e faz o merge.
+9. Agentes: tarefas pequenas podem ir para os agentes de `.claude/agents/`. Cada um trabalha numa branch `agente/...` e entrega um PR. O merge é feito pela sessão principal do Claude (autorizada pelo Victor em 15/12/2026) ou pelo Victor, sempre com o CI verde. Os agentes nunca fazem merge.
 10. No fim de cada sessão, acrescente uma entrada em `docs/diario.md` e atualize `docs/estado-do-projeto.md` se algo mudou (PR aberto ou fechado, decisão nova, próximo passo).
 
 ## Regras inegociáveis (privacidade e segurança)

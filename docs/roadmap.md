@@ -218,7 +218,7 @@ As fatias curtas 4.1, 4.2 e 4.3 entraram na volta ao projeto, em 03/12/2026 (ver
 
 **Aceite:** testes de aceitação 1, 2, 3, 4 e 5 da seção 9.5, mais:
 
-- Dado um registro, quando cronometro do toque em Registrar até salvar, então leva menos de 20 segundos. (O teste de fluxo mede o tempo do app; o tempo de uma pessoa no celular fica registrado no PR #11.)
+- Dado um registro, quando cronometro do toque em Registrar até salvar, então leva menos de 20 segundos. (O teste de fluxo mede o tempo do app. O tempo de uma pessoa no celular passou para a Fatia 4.2, porque pela Wi-Fi o celular não tem GPS.)
 - Dadas duas visitas ao mesmo lugar, então o mapa conta 1 lugar distinto.
 
 **Fora do escopo:** fotos (Fatia 7), criar lugar (Fatia 5), feed (Fatia 9).
@@ -279,6 +279,8 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 - [ ] Variáveis da Vercel no ambiente Preview: o endereço e a chave publicável do projeto de homologação.
 - [ ] Limite de requisições na homologação: uma escrita além do limite recebe 429 (ADR 0012).
 - [ ] "Lugares perto de mim" no celular, pelo preview em HTTPS.
+- [ ] Você: cronometrar um registro no celular, do toque em Registrar até salvar (meta: menos de 20 segundos). Veio da Fatia 4.
+- [ ] Captcha no login por código (Cloudflare Turnstile, que o Supabase Auth aceita), para ninguém disparar códigos para e-mails de outras pessoas (auditoria de 15/12, S1).
 
 **Aceite:**
 
