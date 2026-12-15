@@ -1,7 +1,5 @@
 -- Critérios de aceite da Fatia 3, com os nomes reais do diagnóstico de Juiz de Fora.
 begin;
--- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
-create extension if not exists pgtap with schema extensions;
 select plan(37);
 
 -- Tudo some no rollback do fim: assim, o teste não depende de a base já estar carregada.

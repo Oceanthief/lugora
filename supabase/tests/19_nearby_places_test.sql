@@ -1,7 +1,5 @@
 -- "Lugares perto de mim": só com o consentimento de localização, só lugares para visitar, no raio.
 begin;
--- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
-create extension if not exists pgtap with schema extensions;
 select plan(9);
 
 -- A consentiu; B nunca respondeu; C consentiu e retirou depois.

@@ -1,8 +1,6 @@
 -- Viagens (seção 7.5): as visitas fora de casa aparecem quando a viagem encerra, pela pessoa
 -- ou sozinha, 3 dias depois do último registro fora da cidade de residência.
 begin;
--- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
-create extension if not exists pgtap with schema extensions;
 select plan(30);
 
 -- Começa sem as visitas e viagens de quem usou o app neste banco; o rollback do fim as devolve.

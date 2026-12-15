@@ -45,14 +45,26 @@ Sem domínio próprio, o Resend só entrega para o e-mail da sua conta. Para tes
 
 O Claude roda `npx supabase config push`. Ele mostra a diferença antes de aplicar, e o Claude confere que ela traz os templates de e-mail, a validade de 10 minutos, os limites e a confirmação de e-mail (ADR 0009), e que **não** mexe no SMTP nem no captcha. As duas seções estão comentadas no `config.toml` de propósito, para o `config push` não apagar o que você digitou no painel.
 
-## 5. Países, cidades e lugares (você)
+## 5. Testes do banco e carga dos dados (você)
 
-Os scripts de `pipelines/overture/` gravam no banco indicado em `LUGORA_DB_URL`. Para a nuvem, use o endereço do **Session pooler**: no painel do Supabase, botão **Connect**, troque `[YOUR-PASSWORD]` pela senha do banco.
+Os dois passos usam o endereço do banco na nuvem, que leva a senha. Por isso quem roda é você, no seu terminal. Para achar o endereço: no painel do Supabase, botão **Connect**, opção **Session pooler**. Troque `[YOUR-PASSWORD]` pela senha do banco.
 
-No PowerShell, na pasta `pipelines/overture/`:
+No PowerShell, com o Docker aberto, na raiz do repositório:
 
 ```powershell
 $env:LUGORA_DB_URL = Read-Host "Endereço do banco na nuvem"
+npx supabase test db --remote="$env:LUGORA_DB_URL"
+```
+
+Responda `y` à confirmação. Os testes rodam antes da carga, com o banco vazio, como no CI, e cada um desfaz o que fez. O esperado é `Result: PASS`, com o mesmo número de testes do PC.
+
+Por que não pelo Claude: sem a senha, o comando entra na nuvem com um usuário temporário que não tem as permissões do `postgres`, e os testes falham por falta de permissão. Com o endereço, eles entram como o `postgres`, igual ao PC.
+
+Depois, na mesma janela, a carga:
+
+```powershell
+cd pipelines/overture
+pip install -U -r requirements.txt
 python importar_divisoes.py
 python importar_lugares.py
 ```
@@ -83,7 +95,7 @@ Se ligar antes, o login trava: o Supabase passa a exigir um token que o app aind
 
 ## 8. Conferências (Claude)
 
-- `npx supabase test db --linked`: os testes pgTAP rodam no banco da nuvem. Cada teste desfaz o que fez.
+- O resultado dos testes do banco que você rodou no passo 5.
 - O limite de escritas (ADR 0012) está ligado na nuvem e responde 429.
 - Um pedido de código sem captcha é recusado (o Claude manda o pedido sem token e confere a recusa).
 

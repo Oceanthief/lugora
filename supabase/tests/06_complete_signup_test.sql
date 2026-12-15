@@ -1,7 +1,5 @@
 -- Critério de aceite da Fatia 2: sem a confirmação de 18+, o cadastro não conclui.
 begin;
--- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
-create extension if not exists pgtap with schema extensions;
 select plan(16);
 
 insert into auth.users (id, email) values

@@ -1,8 +1,6 @@
 -- O Lugora não usa senha (ADR 0009). Uma senha guardada deixaria alguém entrar na conta de
 -- outra pessoa, mesmo depois de a dona do e-mail confirmar com o código.
 begin;
--- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
-create extension if not exists pgtap with schema extensions;
 select plan(3);
 
 insert into auth.users (id, email, encrypted_password) values

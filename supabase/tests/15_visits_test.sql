@@ -1,7 +1,5 @@
 -- Visitas: os testes de aceitação 1 a 5 da seção 9.5 e as regras de publicação da seção 7.5.
 begin;
--- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
-create extension if not exists pgtap with schema extensions;
 select plan(49);
 
 -- Começa sem as visitas e viagens de quem usou o app neste banco; o rollback do fim as devolve.

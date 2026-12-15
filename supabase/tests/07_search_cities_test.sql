@@ -1,7 +1,5 @@
 -- Os nomes com "Zzteste" não existem de verdade, então o teste não depende do seed nem do pipeline.
 begin;
--- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
-create extension if not exists pgtap with schema extensions;
 select plan(15);
 
 insert into auth.users (id, email) values

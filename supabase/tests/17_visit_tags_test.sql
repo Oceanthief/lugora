@@ -1,7 +1,5 @@
 -- Etiquetas de cada visita (seção 7.8): até 3, só a dona põe, e quem vê a visita vê as etiquetas.
 begin;
--- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
-create extension if not exists pgtap with schema extensions;
 select plan(13);
 
 -- Começa sem as visitas e viagens de quem usou o app neste banco; o rollback do fim as devolve.

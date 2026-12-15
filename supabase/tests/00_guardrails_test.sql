@@ -1,7 +1,5 @@
 -- Regras que valem para o banco inteiro, inclusive para tabelas das próximas fatias.
 begin;
--- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
-create extension if not exists pgtap with schema extensions;
 select plan(10);
 
 select is_empty(
