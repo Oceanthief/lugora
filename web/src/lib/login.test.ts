@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  captchaTokenFrom,
   CODE_LENGTH,
   CODE_VALID_MINUTES,
   isValidCode,
@@ -48,6 +49,24 @@ describe("código", () => {
   });
 });
 
+describe("token do captcha", () => {
+  it("passa adiante o token do widget, sem espaços nas pontas", () => {
+    expect(captchaTokenFrom(" 0.abc-123 ")).toBe("0.abc-123");
+  });
+
+  it("não manda nada quando não há widget (PC e CI)", () => {
+    expect(captchaTokenFrom(null)).toBeUndefined();
+    expect(captchaTokenFrom("")).toBeUndefined();
+    expect(captchaTokenFrom("   ")).toBeUndefined();
+  });
+
+  it("recusa o que não é texto ou é grande demais para ser um token", () => {
+    expect(captchaTokenFrom(new File(["x"], "x.txt"))).toBeUndefined();
+    expect(captchaTokenFrom("a".repeat(2049))).toBeUndefined();
+    expect(captchaTokenFrom("a".repeat(2048))).toHaveLength(2048);
+  });
+});
+
 describe("erros do Supabase", () => {
   it("mostra o aviso de espera quando passa do limite", () => {
     expect(sendErrorFrom("over_email_send_rate_limit")).toBe("rateLimited");
@@ -56,6 +75,11 @@ describe("erros do Supabase", () => {
 
   it("trata código errado e vencido do mesmo jeito", () => {
     expect(verifyErrorFrom("otp_expired")).toBe("wrongCode");
+  });
+
+  it("avisa quando o captcha não passou, ao pedir e ao conferir o código", () => {
+    expect(sendErrorFrom("captcha_failed")).toBe("captchaFailed");
+    expect(verifyErrorFrom("captcha_failed")).toBe("captchaFailed");
   });
 
   it("cai numa mensagem genérica no resto", () => {

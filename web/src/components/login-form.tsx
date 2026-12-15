@@ -6,6 +6,7 @@
 import { useActionState } from "react";
 
 import { submitLogin } from "@/app/entrar/actions";
+import { Turnstile } from "@/components/turnstile";
 import { strings } from "@/content/pt-BR";
 import { CODE_LENGTH, CODE_VALID_MINUTES, initialLoginState, type LoginError } from "@/lib/login";
 
@@ -43,6 +44,7 @@ export function LoginForm() {
           />
           <FieldError error={state.error} />
         </div>
+        <Turnstile resetKey={state} />
         <button type="submit" name="intent" value="request" disabled={pending} className={submitClass}>
           {pending ? text.sending : text.sendCode}
         </button>
@@ -74,6 +76,7 @@ export function LoginForm() {
         />
         <FieldError error={state.error} />
       </div>
+      <Turnstile resetKey={state} />
       <button type="submit" name="intent" value="verify" disabled={pending} className={submitClass}>
         {pending ? text.verifying : text.verify}
       </button>
