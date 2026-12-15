@@ -12,7 +12,7 @@
 | --- | --- |
 | 0 a 4 | Concluídas, na `main`. A Fatia 4 entrou em 15/12/2026 (PR #11). O cronômetro no celular passou para a Fatia 4.2. |
 | 4.1 Protótipos visuais (curta) | **Pausada** desde 15/12/2026, enquanto a 4.2 anda. O PR #21 está na `main` desde 15/12 (com o #11), com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) entraram com o #22, em 15/12. |
-| 4.2 Nuvem de homologação (curta) | **Em andamento** desde 15/12/2026, no PR #26, que fica aberto até o fim da fatia. O captcha no login está pronto no código (ADR 0013). O passo a passo da nuvem, com quem faz cada passo, está no [guia da nuvem](guia-da-nuvem.md). |
+| 4.2 Nuvem de homologação (curta) | **Em andamento** desde 15/12/2026, no PR #26, que fica aberto até o fim da fatia. O captcha no login está pronto no código (ADR 0013). O passo a passo da nuvem, com quem faz cada passo, está no [guia da nuvem](guia-da-nuvem.md). Feitos em 15/12: projeto reativado, as duas migrações que faltavam, configuração do login (código de 6 dígitos, que na nuvem estava com 8) e as três variáveis do Preview na Vercel. O SMTP do Resend já estava cadastrado. O widget do Turnstile ("Lugora homologação") foi criado para o endereço do preview desta branch. Faltam: carga dos dados, captcha ligado no Supabase, testes do banco na nuvem e o teste no celular. |
 | 4.3 "Quero ir" de verdade (curta) | A fazer. |
 | 5 a 10 | A fazer. |
 

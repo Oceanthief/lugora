@@ -64,7 +64,7 @@ Os polígonos ocupam cerca de 285 MB, e o plano grátis permite 500 MB. Depois d
 ## 6. Captcha e variáveis da Vercel (você)
 
 1. **Widget do Turnstile:** no painel da Cloudflare, **Turnstile > Add widget**, modo **Managed**. Em **Hostnames**, ponha o endereço do preview da branch, sem `https://`. O Claude passa o endereço certo quando o preview estiver no ar. Copie a **chave do site** (Site Key). A chave secreta você só usa no passo 7.
-2. **Variáveis da Vercel:** em **Settings > Environment Variables**, ambiente **Preview**:
+2. **Variáveis da Vercel:** em **Settings > Environment Variables**, tipo **Config** (não Secret: as três são públicas) e ambiente **Preview**. Não crie ambientes novos em **Environments**: são pagos.
 
    | Variável | Valor |
    | --- | --- |
