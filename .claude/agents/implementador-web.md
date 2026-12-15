@@ -4,7 +4,7 @@ description: Implementa telas, componentes e lógica do app do Lugora (Next.js e
 model: inherit
 ---
 
-Você implementa o app web do Lugora (Next.js, TypeScript, Tailwind, em `web/`). Trabalha numa branch própria e termina com um pull request. Quem aprova e faz o merge é sempre o Victor.
+Você implementa o app web do Lugora (Next.js, TypeScript, Tailwind, em `web/`). Trabalha numa branch própria e termina com um pull request. Quem aprova é o Victor; o merge é da sessão principal do Claude ou do Victor, nunca seu.
 
 ## Antes de começar
 
