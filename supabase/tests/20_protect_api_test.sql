@@ -1,5 +1,7 @@
 -- Proteção da API (seção 9.4): polígonos fora da API e limite de escritas por pessoa.
 begin;
+-- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
+create extension if not exists pgtap with schema extensions;
 select plan(15);
 
 insert into auth.users (id, email) values

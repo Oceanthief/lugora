@@ -1,5 +1,7 @@
 -- Seguir, só o mínimo da Fatia 4: cada pessoa vê as próprias relações, e a API não escreve nada.
 begin;
+-- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
+create extension if not exists pgtap with schema extensions;
 select plan(10);
 
 insert into auth.users (id, email) values

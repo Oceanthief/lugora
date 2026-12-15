@@ -1,6 +1,8 @@
 -- A data de publicação não sai pela API (achado da revisão de privacidade da Fatia 4): ela revelaria
 -- a cidade onde a pessoa mora e as viagens dela. A dona recebe a data só das próprias visitas.
 begin;
+-- Na nuvem o pgTAP não vem instalado. Instalado aqui, dentro da transação, ele some no rollback do fim.
+create extension if not exists pgtap with schema extensions;
 select plan(11);
 
 -- O teste não depende da base: tudo volta no rollback do fim.
