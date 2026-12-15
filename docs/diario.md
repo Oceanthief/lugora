@@ -12,6 +12,10 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 - **A Fatia 4 entrou na `main`:** o Claude fez o merge do #11, com o CI todo verde. É o primeiro merge feito pelo Claude.
 - Dependabot em dia: o Claude revisou o #2, o #5 e o #12, pediu ao Dependabot para refazê-los em cima da `main` atual e fez os três merges com o CI verde. Não há PR aberto.
 - Pendente no PC do Victor: `pip install -U duckdb` no ambiente dos pipelines, para chegar à versão mínima nova (2.0.1).
+- **Fatia 4.2 começou** (PR #26, aberto até o fim da fatia). A 4.1 ficou pausada: só falta a parte do Victor.
+  - Captcha no login com o Cloudflare Turnstile ([ADR 0013](decisoes/0013-captcha-no-login.md)). Sem a chave do site, nada muda no PC nem no CI. Conferido no PC com a chave de teste da Cloudflare, em 390 px e 1280 px, nos temas claro e escuro.
+  - [Guia da nuvem](guia-da-nuvem.md) com os 9 passos da homologação e quem faz cada um. A ordem importa: o captcha só é ligado no Supabase depois que o widget aparece no preview.
+  - O projeto `lugora-homologacao` segue pausado. Próximo passo: o Victor reativá-lo no painel.
 
 ## 04/12/2026
 
