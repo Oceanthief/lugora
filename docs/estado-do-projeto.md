@@ -11,8 +11,8 @@
 | Fatia | Estado |
 | --- | --- |
 | 0 a 4 | Concluídas, na `main`. A Fatia 4 entrou em 15/12/2026 (PR #11). O cronômetro no celular passou para a Fatia 4.2. |
-| 4.1 Protótipos visuais (curta) | **Em andamento.** O PR #21 está na `main` desde 15/12 (com o #11), com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) entraram com o #22, em 15/12. |
-| 4.2 Nuvem de homologação (curta) | A fazer. Começa com o Victor criando a conta no Resend. |
+| 4.1 Protótipos visuais (curta) | **Pausada** desde 15/12/2026, enquanto a 4.2 anda. O PR #21 está na `main` desde 15/12 (com o #11), com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) entraram com o #22, em 15/12. |
+| 4.2 Nuvem de homologação (curta) | **Em andamento** desde 15/12/2026, no PR #26, que fica aberto até o fim da fatia. O captcha no login está pronto no código (ADR 0013). O passo a passo da nuvem, com quem faz cada passo, está no [guia da nuvem](guia-da-nuvem.md). |
 | 4.3 "Quero ir" de verdade (curta) | A fazer. |
 | 5 a 10 | A fazer. |
 
@@ -37,7 +37,9 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-Nenhum, em 15/12/2026.
+| PR | O quê | Estado |
+| --- | --- | --- |
+| #26 | Fatia 4.2: nuvem de homologação | Aberto até o fim da fatia. O endereço do preview dele é o que vai no widget do Turnstile |
 
 Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main`, e o do #16 e do #21 na branch da Fatia 4. Em 15/12/2026, o do #22 (auditoria e os dois commits que tinham ficado fora do #21) e o do #23 (merge pelo Claude), na branch da Fatia 4. No mesmo dia, o Claude fez o merge do #11 na `main`, com o CI todo verde. Depois, também na `main`, fez o merge do #24 (memória do projeto) e dos três PRs do Dependabot: #2 (`actions/checkout` v7), #5 (`actions/setup-python` v7) e #12 (DuckDB 2.0.1 ou mais nova). Antes, pediu ao Dependabot para refazer os três em cima da `main` atual, e o CI passou em todos. O CI da `main` passou depois dos merges.
 
@@ -51,7 +53,7 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 | --- | --- | --- |
 | PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória. Os protótipos (`/prototipos`) não precisam do banco |
 | Celular na mesma Wi-Fi | `http://IP-do-PC:3000` | Abre, mas sem GPS e sem instalar, porque não é HTTPS |
-| Preview da Vercel | https://lugora-git-fatia-04-registro-e-mapa-oceanthief.vercel.app | Protegido pelo login da Vercel. Entrar no Lugora ainda não funciona |
+| Preview da Vercel | https://lugora-git-fatia-042-nuvem-oceanthief.vercel.app | Branch da Fatia 4.2. Protegido pelo login da Vercel. Entrar no Lugora ainda não funciona: faltam os passos do guia da nuvem |
 | Supabase na nuvem | projeto `lugora-homologacao` | **Pausado** (o plano grátis pausa depois de 7 dias sem uso). Tem as migrações até a Fatia 4. O login espera o e-mail próprio |
 
 ## Decisões da entrevista de 03/12/2026
@@ -95,12 +97,12 @@ Três pontos estão fora da visão v0.5.1. O Victor aprovou os três, e eles vir
 
 ## Próximos passos, em ordem
 
-1. **Fatia 4.1:**
+1. **Fatia 4.2**, pelo [guia da nuvem](guia-da-nuvem.md). Primeiro passo: o Victor reativa o `lugora-homologacao` no painel do Supabase.
+2. **Fatia 4.1** (o que falta é do Victor e pode andar junto):
    - Victor põe as fotos em `Imagens\lugora-prototipos`, com o nome do lugar no arquivo;
    - o Claude roda `npm run fotos:prototipos` e tira os prints de novo;
    - o Victor escolhe A ou B de cada tela. Os três pontos fora da visão foram aprovados em 04/12 (veja "Decisões dos protótipos");
    - a escolha vai para `docs/design/identidade.md` e a página `/prototipos` sai do app.
-2. Fatia 4.2 (nuvem), com o captcha no login (achado S1 da auditoria de 15/12).
 3. Fatia 4.3 ("Quero ir").
 4. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
 5. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
