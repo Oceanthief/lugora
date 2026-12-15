@@ -59,7 +59,7 @@ Os dois usam a senha do banco, então quem roda é você. O script `pipelines/pr
 3. Digite a senha do banco quando ele pedir. Ela não aparece enquanto você digita. Não lembra? No painel do Supabase, botão **Connect > Reset database password**.
 4. Espere o **Resumo** no fim (alguns minutos) e mande as linhas dele para o Claude.
 
-A senha não fica salva em arquivo nenhum, e o script troca a senha por `****` em tudo o que imprime.
+A senha vai só na variável `PGPASSWORD` do próprio script, que a CLI do Supabase e o DuckDB leem: fica fora do endereço do banco e da linha de comando, não é salva em arquivo nenhum e é apagada no fim. A conexão exige criptografia (`sslmode=require`), e o script troca a senha por `****` em tudo o que imprime.
 
 Por que os testes não rodam pelo Claude: sem a senha, o `test db` entra na nuvem com um usuário temporário que não tem as permissões do `postgres`, e os testes falham por falta de permissão. Com a senha, eles entram como o `postgres`, igual ao PC.
 

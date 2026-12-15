@@ -5,13 +5,16 @@
 # Como rodar (no PowerShell, na raiz do repositório, com o Docker aberto):
 #   powershell -ExecutionPolicy Bypass -File pipelines\preparar-nuvem.ps1
 #
-# A senha do banco é digitada aqui, escondida. Ela não fica salva em arquivo nenhum e some quando
-# o script termina. Tudo o que o script imprime passa por um filtro que troca a senha por ****.
+# A senha do banco é digitada aqui, escondida. Ela vai só na variável PGPASSWORD deste processo,
+# que a CLI do Supabase e o DuckDB leem: fica fora do endereço do banco e da linha de comando, não
+# é salva em arquivo nenhum e é apagada no fim. A conexão exige criptografia (sslmode=require).
+# Por garantia, tudo o que o script imprime passa por um filtro que troca a senha por ****.
 
 $projeto = "jawfgzqqxoyrpyqtpfow"
 $servidor = "aws-1-sa-east-1.pooler.supabase.com"
 $raiz = Split-Path -Parent $PSScriptRoot
 $pipelines = Join-Path $raiz "pipelines\overture"
+$script:segredos = @()
 
 function Write-Etapa($texto) {
     Write-Host ""
@@ -40,6 +43,16 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+# Os pacotes dos pipelines são instalados antes de a senha existir neste processo.
+Write-Etapa "Preparando os pacotes do Python"
+Set-Location $pipelines
+python -m pip install -q -r requirements.txt
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Não consegui instalar os pacotes do Python. Nada foi feito na nuvem." -ForegroundColor Yellow
+    exit 1
+}
+
+Write-Host ""
 Write-Host "Senha do banco da nuvem (lugora-homologacao)."
 Write-Host "Não lembra? No painel do Supabase: botão Connect > Reset database password."
 $senhaSegura = Read-Host "Digite a senha (ela não aparece enquanto você digita)" -AsSecureString
@@ -51,30 +64,34 @@ if (-not $senha) {
     exit 1
 }
 
-# Símbolos na senha (@, #, /) quebrariam o endereço; por isso ela entra codificada.
-$senhaNoEndereco = [Uri]::EscapeDataString($senha)
-$script:segredos = @($senha, $senhaNoEndereco) | Select-Object -Unique
-$env:LUGORA_DB_URL = "postgresql://postgres.${projeto}:${senhaNoEndereco}@${servidor}:5432/postgres"
-
-Set-Location $raiz
-Write-Etapa "1/3 Testes do banco na nuvem (cada teste desfaz o que fez)"
-$testes = Invoke-SemSenha { npx supabase test db --remote="$env:LUGORA_DB_URL" --yes }
-
-Set-Location $pipelines
-Write-Etapa "2/3 Países e cidades"
-python -m pip install -q -U -r requirements.txt
-$divisoes = Invoke-SemSenha { python importar_divisoes.py }
-
+$testes = $false
+$divisoes = $false
 $lugares = $false
-if ($divisoes) {
-    Write-Etapa "3/3 Lugares de Juiz de Fora"
-    $lugares = Invoke-SemSenha { python importar_lugares.py }
-}
+try {
+    $script:segredos = @($senha, [Uri]::EscapeDataString($senha)) | Select-Object -Unique
+    $env:PGPASSWORD = $senha
+    $env:LUGORA_DB_URL = "postgresql://postgres.${projeto}@${servidor}:5432/postgres?sslmode=require"
 
-Remove-Item Env:LUGORA_DB_URL
-$senha = $null
-$senhaNoEndereco = $null
-Set-Location $raiz
+    Set-Location $raiz
+    Write-Etapa "1/3 Testes do banco na nuvem (cada teste desfaz o que fez)"
+    $testes = Invoke-SemSenha { npx supabase test db --remote="$env:LUGORA_DB_URL" --yes }
+
+    Set-Location $pipelines
+    Write-Etapa "2/3 Países e cidades"
+    $divisoes = Invoke-SemSenha { python importar_divisoes.py }
+
+    if ($divisoes) {
+        Write-Etapa "3/3 Lugares de Juiz de Fora"
+        $lugares = Invoke-SemSenha { python importar_lugares.py }
+    }
+}
+finally {
+    Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
+    Remove-Item Env:LUGORA_DB_URL -ErrorAction SilentlyContinue
+    $senha = $null
+    $script:segredos = @()
+    Set-Location $raiz
+}
 
 function Format-Resultado($ok) { if ($ok) { "ok" } else { "FALHOU" } }
 Write-Etapa "Resumo (mande estas linhas para o Claude)"
