@@ -24,11 +24,20 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 
 export type PinStyle = "photos" | "pills";
 
-/** A: positron e fiord (mais calmos, a foto aparece). B: liberty, o de hoje, e dark. */
+/** A escolha do Victor (16/12/2026): as pílulas da B sobre o mapa da A, positron no claro e fiord no escuro. */
 const STYLES = {
   photos: { light: PROTOTYPE_MAP_STYLES.positron, dark: PROTOTYPE_MAP_STYLES.fiord },
-  pills: { light: PROTOTYPE_MAP_STYLES.liberty, dark: PROTOTYPE_MAP_STYLES.dark },
+  pills: { light: PROTOTYPE_MAP_STYLES.positron, dark: PROTOTYPE_MAP_STYLES.fiord },
 } as const;
+
+const FIORD_PLACE_LAYERS = [
+  "place_suburb",
+  "place_village",
+  "place_other",
+  "place_town",
+  "place_city",
+  "place_city_large",
+];
 
 /** Caixa de cada pino grande na tela, em px: dois pinos grandes nunca se cobrem. */
 const PIN_BOX = { photos: { width: 76, height: 92 }, pills: { width: 84, height: 44 } } as const;
@@ -111,6 +120,13 @@ export function PrototypeMap({ places, pinStyle }: { places: readonly ProtoPlace
       const resize = () => setBig(pinSizes(instance, places, pinStyle));
       resize();
       instance.on("moveend", resize);
+      instance.on("style.load", () => {
+        // No fiord, o nome do bairro é azul sobre azul (2,4:1). Com a cor do texto do tema, 6,9:1.
+        // O positron usa outros nomes de camada, então nada muda nele.
+        for (const id of FIORD_PLACE_LAYERS) {
+          if (instance.getLayer(id)) instance.setPaintProperty(id, "text-color", getComputedStyle(container).color);
+        }
+      });
       setPinElements(elements);
     });
 

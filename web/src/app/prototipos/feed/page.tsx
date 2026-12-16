@@ -42,6 +42,33 @@ function FeedA() {
           {feed(10).map((entry, index) => (
             <li key={entry.visit.id}>
               <FeedCard entry={entry} eager={index === 0} />
+              {/* No celular, o "Em alta" entra depois da segunda visita. No computador, ele fica ao lado. */}
+              {index === 1 ? (
+                <div className="-mx-4 pb-3 lg:hidden">
+                  <Row id="em-alta-a-cel" title={feedText.trending} note={feedText.trendingNote}>
+                    {trending(8).map(({ place, people, photo }, position) => (
+                      <li key={place.id} className="w-36 shrink-0 snap-start">
+                        <div className="relative">
+                          <PlacePhoto
+                            photo={photo}
+                            category={place.category}
+                            name={place.name}
+                            decorative
+                            sizes="144px"
+                            className="aspect-square w-full rounded-2xl"
+                            iconClassName="size-9"
+                          />
+                          <span className="absolute top-2 left-2 flex size-8 items-center justify-center rounded-full bg-surface text-sm font-bold tabular-nums">
+                            {position + 1}
+                          </span>
+                        </div>
+                        <h3 className="mt-2 line-clamp-2 text-sm leading-tight font-semibold">{place.name}</h3>
+                        <p className="text-xs text-ink-muted">{feedText.people(people)}</p>
+                      </li>
+                    ))}
+                  </Row>
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>
