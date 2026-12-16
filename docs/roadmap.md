@@ -25,7 +25,7 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 2 | Banco local e contas | Entrar, fazer o cadastro e ver o próprio perfil | G | 0 | concluída |
 | 3 | Base de lugares de JF e busca | Buscar "poleiro" e ver as duas unidades, sem duplicatas | M | 2 | concluída |
 | 4 | Registro rápido e mapa | Registrar uma visita e ver o ponto no mapa | G | 3 | concluída |
-| 4.1 | Protótipos visuais (curta) | Mapa, perfil e feed com fotos, nos temas claro e escuro, para escolher antes de implementar | P | 4 | em andamento |
+| 4.1 | Protótipos visuais (curta) | Mapa, perfil e feed com fotos, nos temas claro e escuro, para escolher antes de implementar | P | 4 | concluída |
 | 4.2 | Nuvem de homologação (curta) | Entrar pelo celular com o código do e-mail e registrar com "Perto de você" | P | 4 | concluída |
 | 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | concluída |
 | 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | a fazer |
@@ -229,7 +229,7 @@ As fatias curtas 4.1, 4.2 e 4.3 entraram na volta ao projeto, em 03/12/2026 (ver
 
 ### Fatia 4.1: Protótipos visuais (curta)
 
-**Status:** em andamento, à espera das suas fotos e da sua escolha (ficou pausada durante as Fatias 4.2 e 4.3) · **Tamanho:** P
+**Status:** concluída em 16/12/2026 (PR #21 e PR #28) · **Tamanho:** P
 
 **Objetivo:** ver o Lugora com cara de app pronto antes de implementar as telas das Fatias 7 a 9. Nada aqui vai para o banco.
 
@@ -244,9 +244,18 @@ As fatias curtas 4.1, 4.2 e 4.3 entraram na volta ao projeto, em 03/12/2026 (ver
 - [x] Feed com carrosséis: amigos recentes, em alta na cidade e seus últimos lugares, só com dados fictícios.
 - [x] Telas no computador que aproveitem a largura (hoje são uma coluna de celular no meio da tela).
 - [x] Carregamento no formato do conteúdo (hoje aparece só "Carregando seu perfil...").
-- [ ] Fotos com licença que permite o uso, com crédito, ou fotos suas. Decidido em 04/12/2026: fotos do Victor, de lugares de JF, reduzidas e sem metadados (`npm run fotos:prototipos`). Falta pôr as fotos na pasta.
+- [x] Fotos nos protótipos. As que o Victor reuniu são de outros autores, então serviram só para a comparação, no PC: não entraram no repositório nem no site. Para publicar telas com foto (README, portfólio), ainda faltam fotos próprias ou com licença.
+- [x] Escolher uma direção para cada tela, registrar e tirar a página do app.
 
-Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) de cada tela.
+**Escolhido em 16/12/2026.** Os detalhes estão em [identidade.md](design/identidade.md#direções-das-próximas-telas):
+
+| Tela | Escolha | Entra na |
+| --- | --- | --- |
+| Mapa | Pílulas com a nota (B) sobre o mapa calmo da A, escuro no tema escuro, com os nomes dos bairros mais claros | Fatia 6 |
+| Perfil | Capa, favoritos e diário em lista (A) | Fatia 8 |
+| Feed | Lista do mais recente (A), com o "Em alta" também no celular | Fatia 9 |
+
+A página temporária `/prototipos` saiu do app e fica no histórico do git (commit `ded2e3a`).
 
 **Decidido em 04/12/2026.** Três pontos dos protótipos estão fora da visão v0.5.1, e o Victor aprovou os três:
 
@@ -365,6 +374,7 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 - [ ] Migração de `marked_cities`. Tela "Já estive" no cadastro e no perfil.
 - [ ] Mapa de países (polígonos) com camada 1 (amplitude) e camada 2 (profundidade).
 - [ ] Estatísticas básicas: países, cidades e lugares distintos.
+- [ ] Visual do mapa escolhido na Fatia 4.1: pílulas com ícone e nota, mapa escuro no tema escuro, nomes de bairro legíveis e a lista à esquerda no computador. Inclui refazer as cores fixas do mapa (`mapColors`) e conferir o contraste nos dois temas. [Detalhes](design/identidade.md#mapa-fatia-6).
 
 **Aceite:**
 
@@ -390,7 +400,7 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 **Tarefas:**
 
 - [ ] Bucket no Supabase Storage, com política de acesso por pasta do usuário.
-- [ ] Rota no servidor do app que lê os metadados (só para sugerir data e lugar), recodifica em WebP sem metadados, gera a miniatura e envia com a sessão do usuário. Sem `service_role`.
+- [ ] Rota no servidor do app que lê os metadados (só para sugerir data e lugar), recodifica em WebP sem metadados, gera a miniatura e envia com a sessão do usuário. Sem `service_role`. O script da Fatia 4.1 já recodifica com o `sharp` e confere os metadados; serve de ponto de partida (`web/scripts/fotos-prototipos.mjs`, commit `ded2e3a`).
 - [ ] Até 3 fotos por visita, até 10 MB cada. Texto alternativo opcional.
 - [ ] Campo `show_in_gallery` (consentimento por foto), já pensando na galeria da Fase 2.
 - [ ] Tela "Completar depois".
@@ -419,6 +429,7 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 - [ ] Configurações: visibilidade padrão, mostrar cidade, consentimentos, incluindo retirar o de localização, que a busca usa desde a Fatia 3 (seção 9.1).
 - [ ] Exportar meus dados (JSON) e excluir conta, incluindo as fotos no armazenamento.
 - [ ] Funções de agregados que aplicam a regra "só o que quem vê pode ver", fora do schema `public` (ADR 0005).
+- [ ] Visual do perfil escolhido na Fatia 4.1: topo com capa, favoritos, e as abas Diário (lista por mês), Listas e Quero ir. A aba Quero ir só aparece para a dona, porque a lista é privada. [Detalhes](design/identidade.md#perfil-fatia-8).
 - [ ] Capa, bio e quatro lugares favoritos (decisão de 04/12/2026, Fatia 4.1). Quem vê o perfil de outra pessoa só vê os favoritos que vêm de visitas que pode ver.
 - [ ] Editar o nome do perfil, com as mesmas validações do cadastro (ideia 5, decisão de 15/12/2026). O nome de usuário e a cidade de residência não mudam depois do cadastro.
 
@@ -447,6 +458,7 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 - [ ] Migrações de `follows` e `content_reports`, com RLS.
 - [ ] Seguir é unilateral; perfil privado exige aprovação; bloquear e denunciar.
 - [ ] Feed cronológico (view com `security_invoker`).
+- [ ] Visual do feed escolhido na Fatia 4.1: lista do mais recente, com a foto grande quando houver. O "Em alta" fica numa fileira depois da segunda visita no celular e numa coluna à direita no computador. [Detalhes](design/identidade.md#feed-fatia-9).
 - [ ] "Em alta na cidade" (decisão de 04/12/2026, Fatia 4.1): os lugares com mais pessoas diferentes nas últimas 4 semanas. Conta só visitas públicas e já publicadas. As visitas de quem você segue continuam em ordem de data.
 
 **Aceite:** testes de aceitação 1 e 3 da seção 9.5 aplicados ao feed, mais:

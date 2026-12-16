@@ -4,6 +4,10 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 
 ## 16/12/2026
 
+- **Fatia 4.1 concluída** (PR #28, merge pelo Claude com o CI verde): o Victor viu as duas versões de cada tela com fotos e seguiu as três sugestões do Claude.
+  - Mapa: pílulas com a nota sobre o mapa calmo, escuro no tema escuro (Fatia 6). Perfil: capa, favoritos e diário em lista (Fatia 8). Feed: lista do mais recente, com o "Em alta" também no celular (Fatia 9). Os detalhes estão em [identidade.md](design/identidade.md#direções-das-próximas-telas).
+  - Fotos: as que estavam na pasta são de outros autores (TripAdvisor, UFJF e Prefeitura). Serviram só para a comparação, no PC, e não foram para o repositório nem para o site.
+  - A página `/prototipos`, o script das fotos e o `sharp` saíram do app. Tudo fica no commit `ded2e3a`.
 - **Fatia 4.3 concluída** (PR #27, merge pelo Claude com o CI verde): a aba Quero ir usa dados reais. Salva um lugar pela busca, com o link de onde você viu, mostra a lista e tira dela.
   - Banco: `lists` e `list_items`, só para a dona. Mudança em relação ao plano: só entra lugar que aparece na busca.
   - Testes: 370 de banco (25 novos), 370 de lógica (36 novos) e 7 de fluxo (1 novo).

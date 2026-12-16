@@ -77,6 +77,8 @@ Meta: 4,5:1 para texto (seção 13). Todos os pares passam e são testados.
 
 ### Pontos no mapa
 
+Como é hoje. O desenho novo entra na Fatia 6 (veja "Direções das próximas telas").
+
 O mapa base (OpenFreeMap Liberty) é sempre claro. Por isso os pontos usam cores fixas, que não mudam com o tema do app: `mapColors` em `design-tokens.ts`.
 
 | Peça | Cor | Contraste |
@@ -129,6 +131,53 @@ Evite rótulos em caixa alta e realce de uma palavra só num título.
 A barra flutua, então toda tela reserva espaço embaixo (o `main` do layout já faz isso). O mapa é a exceção: ele ocupa a tela inteira, por baixo da barra.
 
 **Texto do próprio mapa** (como a atribuição): usa a cor fixa `mapColors.labelText`, porque o mapa base é sempre claro. No tema escuro, o texto claro do app sumiria sobre ele.
+
+## Direções das próximas telas
+
+Escolhidas pelo Victor em 16/12/2026, na Fatia 4.1, entre duas versões de cada tela. Ainda não estão no app: cada uma entra na fatia indicada. Os protótipos saíram do app e ficam no histórico do git (`web/src/app/prototipos/`, commit `ded2e3a`), para consultar com `git show ded2e3a:web/src/app/prototipos/feed/page.tsx`, por exemplo.
+
+### Mapa (Fatia 6)
+
+Os pinos da versão B sobre o mapa da versão A.
+
+- **Pino:** pílula `bg-accent text-on-accent` com o ícone da categoria e a nota, e contorno claro (`surface` no tema claro, `ink` no escuro).
+- **Sem sobreposição:** os lugares de nota maior ganham a pílula. Quem cairia por cima de uma delas vira um ponto pequeno, com área de toque de 44 px.
+- **Mapa base:** acompanha o tema do app, com os estilos do OpenFreeMap `positron` (claro) e `fiord` (escuro).
+- **Nomes dos bairros no `fiord`:** usam a cor `ink`. A cor original do estilo é azul sobre azul e quase não se lê.
+- **Lugar escolhido:** cartão com a foto, o nome, a nota e a data. No celular, embaixo; no computador, à direita.
+- **Lista dos lugares:** sempre à esquerda no computador; no celular, atrás do botão "Ver lista".
+
+| Par | Contraste |
+| --- | --- |
+| Pílula sobre o `positron` | 4,7:1 |
+| Pílula sobre o `fiord` | 4,0:1 |
+| Nome do bairro no `fiord`, cor original | 2,4:1 |
+| Nome do bairro no `fiord`, com `ink` | 6,9:1 |
+
+Com o mapa escuro, as cores fixas de `mapColors` e a regra "o mapa base é sempre claro" deixam de valer. A Fatia 6 refaz as duas, junto com os círculos das cidades e a legenda.
+
+### Perfil (Fatia 8)
+
+Versão A, capa e diário.
+
+- **Topo:** capa, avatar, nome, bio e os três números (lugares, visitas e cidades).
+- **Favoritos:** quatro lugares lado a lado, em retratos 3:4 com a nota.
+- **Abas:** Diário, Listas e Quero ir. O diário é uma lista separada por mês, com o dia em destaque, a miniatura, o nome e a nota.
+- **No computador:** o topo vira uma coluna fixa à esquerda, e os favoritos e as abas ficam à direita.
+
+### Feed (Fatia 9)
+
+Versão A, a lista do mais recente.
+
+- **Visita com foto:** a foto vem grande, em 4:3. **Sem foto:** o ícone da categoria fica ao lado do nome.
+- **"Em alta" no celular:** fileira que rola para o lado, depois da segunda visita.
+- **"Em alta" no computador:** coluna à direita, com os seus últimos lugares embaixo.
+
+### Em todas as telas
+
+- A barra de navegação fica embaixo também no computador.
+- O carregamento tem o formato do conteúdo (blocos no lugar da foto, do nome e da nota), e não um texto.
+- Lugar sem foto mostra o ícone da categoria sobre `bg-glow`.
 
 ## Exemplo
 
