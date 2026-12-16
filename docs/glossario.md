@@ -63,7 +63,7 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | status (lugar) | `status` | `active`, `pending`, `closed`, `merged` |
 | mesclado_em_id | `merged_into_id` | |
 | verificado / verificado_por | `is_verified` / `verified_by` | `is_verified` não é coluna: as buscas o calculam (`status` diferente de `pending`, ou com confirmação). `verified_by` vale `gps`, `trusted_user` ou `import` e não sai pela API (ADR 0014) |
-| confirmação da segunda pessoa | `place_confirmations` | só aparece quando a visita dela pode aparecer (`effective_at`) (ADR 0014) |
+| confirmação da segunda pessoa | `place_confirmations` | só aparece quando a visita dela e a de quem criou podem aparecer (`effective_at`) (ADR 0014) |
 | visível a partir de (lugar) | `visible_at` | quando o lugar criado pelo app aparece para os outros; não sai pela API (ADR 0014) |
 | criado_por (lugar) | `created_by` | não sai pela API: diria quem estava onde (ADR 0014) |
 | origem_criacao | `origin` | `overture`, `user` |

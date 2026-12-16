@@ -210,8 +210,8 @@ end;
 $$;
 
 -- 6. O lugar criado pelo app acompanha as visitas dele: aparece para os outros quando a primeira
--- visita puder aparecer, e é confirmado quando puder aparecer a primeira visita de uma segunda
--- pessoa (D6). Vale também para a visita "só eu": passado o prazo, ela não diz quem foi.
+-- visita puder aparecer, e é confirmado quando puderem aparecer a visita de quem criou e a de uma
+-- segunda pessoa (D6). Vale também para a visita "só eu": passado o prazo, ela não diz quem foi.
 -- Roda de novo quando a publicação muda: viagem que continua ou acaba, e "Publicar agora".
 --
 -- Roda com as permissões do dono porque a API não altera lugares nem lê publish_at. É segura porque
@@ -248,11 +248,17 @@ begin
 
   if v_status = 'pending' then
     insert into public.place_confirmations as confirmation (place_id, effective_at)
-    select new.place_id, min(visit.publish_at)
+    -- O mais tarde dos dois: se a segunda pessoa publica antes, o lugar já confirmado diria que mais
+    -- alguém esteve lá. Sem a visita de quem criou (conta apagada), greatest ignora o nulo.
+    select
+      new.place_id,
+      greatest(
+        min(visit.publish_at) filter (where visit.user_id is distinct from v_created_by),
+        min(visit.publish_at) filter (where visit.user_id = v_created_by)
+      )
     from public.visits as visit
     where visit.place_id = new.place_id
-      and visit.user_id is distinct from v_created_by
-    having count(*) > 0
+    having count(*) filter (where visit.user_id is distinct from v_created_by) > 0
     on conflict (place_id) do update
       set effective_at = excluded.effective_at
       where confirmation.effective_at > now();
@@ -736,6 +742,12 @@ begin
   return query
     select visit.id, visit.visibility, visit.publish_on, v_place_id, v_verified_by is not null
     from public.create_visit(v_place_id, p_visited_on, p_rating, p_tag_ids, p_visibility) as visit;
+exception
+  -- Nota fora da regra, data vazia e afins: o Postgres manda a linha recusada inteira na mensagem, com
+  -- o id do lugar. Quem errasse de propósito descobriria, sem gravar nada, um lugar que ainda não
+  -- apareceu. O código do erro continua o mesmo; os detalhes não saem.
+  when integrity_constraint_violation then
+    raise exception 'invalid_visit' using errcode = sqlstate;
 end;
 $$;
 

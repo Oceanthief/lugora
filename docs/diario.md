@@ -7,9 +7,9 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 - **Fatia 5 começou**, com o plano aprovado pelo Victor, em duas entregas: criar lugar e informar problema.
   - **Entrega 1 pronta no PC** (PR #29): o botão "Não achei o lugar" na tela Registrar cria o lugar junto com a visita. Antes, o app pergunta "Você quis dizer…?" se houver nome parecido a até 150 m. As decisões estão no [ADR 0014](decisoes/0014-criacao-de-lugares.md).
   - Regra mudada com o aval do Victor: um lugar que nunca teve visita só fecha com 2 avisos de pessoas diferentes.
-  - Testes, depois de recriar o banco do zero: 437 de banco (67 novos), 388 de lógica (35 novos) e 10 de fluxo (3 novos).
+  - Testes, depois de recriar o banco do zero: 441 de banco (71 novos), 388 de lógica (35 novos) e 10 de fluxo (3 novos).
   - O limite de semelhança dos nomes (0,4) foi medido com 600 lugares reais de JF: pega de 92% a 100% das variações de nome e pergunta à toa em 11,5% dos casos.
-  - Privacidade: a revisão da sessão principal não achou nada, mas a revisão automática depois do push achou dois vazamentos, reproduzidos no banco local. O lugar novo aparecia antes da visita, e o selo sumia na hora em que outra pessoa registrava. Com o aval do Victor, os dois passaram a seguir o prazo de publicação das visitas.
+  - Privacidade: a revisão da sessão principal não achou nada, mas a revisão automática depois do push achou dois vazamentos, reproduzidos no banco local. O lugar novo aparecia antes da visita, e o selo sumia na hora em que outra pessoa registrava. Com o aval do Victor, os dois passaram a seguir o prazo de publicação das visitas. Uma terceira rodada achou mais um: uma nota inválida devolvia, na mensagem de erro, o id de um lugar escondido. Corrigido antes de ir para a nuvem.
   - A regra nova deixou a busca lenta logo depois de uma carga (15 s, sem as estatísticas da tabela). Corrigido na própria função: 0,13 s no mesmo caso.
   - A nuvem ainda não foi tocada: falta o Victor aprovar o SQL.
 - **Fatia 4.1 concluída** (PR #28, merge pelo Claude com o CI verde): o Victor viu as duas versões de cada tela com fotos e seguiu as três sugestões do Claude.

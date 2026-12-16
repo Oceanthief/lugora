@@ -1,7 +1,7 @@
 -- Criar um lugar que não existe na base (D4 e D6): quem pode, o que o banco decide sozinho, a
 -- verificação e os limites.
 begin;
-select plan(61);
+select plan(65);
 
 -- A consentiu com a localização; B nunca respondeu; C consentiu e retirou; D não concluiu o cadastro.
 insert into auth.users (id, email) values
@@ -43,6 +43,19 @@ update public.tags set is_active = false where id = 'with_family';
 
 create temporary table fx (label text primary key, id uuid, visibility text, publish_on date, place_id uuid, is_verified boolean);
 grant select, insert on fx to authenticated;
+
+-- O que o banco conta num erro: a API manda esse texto para quem chamou.
+create function pg_temp.error_detail(p_sql text) returns text language plpgsql as $$
+declare
+  v_detail text;
+begin
+  execute p_sql;
+  return 'sem erro';
+exception when others then
+  get stacked diagnostics v_detail = pg_exception_detail;
+  return v_detail;
+end;
+$$;
 
 -- "Você quis dizer…?"
 set local role authenticated;
@@ -104,6 +117,17 @@ insert into public.lists (kind) values ('want_to_go');
 select throws_ok(
   $$ insert into public.list_items (list_id, place_id) select list.id, fx.place_id from public.lists as list, fx where fx.label = 'a_pendente' $$,
   '42501', null, 'nem no "Quero ir"'
+);
+
+-- Errar de propósito não revela o lugar: a linha recusada traria o id dele
+set local request.jwt.claims = '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated"}';
+select is(
+  pg_temp.error_detail($$ select public.create_visit_at_new_place('Bar Teste', 'bar', 0.3, 0.3, current_date, 4.3) $$),
+  '', 'uma nota inválida não devolve os detalhes da linha'
+);
+select is(
+  pg_temp.error_detail($$ select public.create_visit_at_new_place('Bar Teste', 'bar', 0.3, 0.3, current_date, null) $$),
+  '', 'nem uma nota vazia'
 );
 
 -- Amigos juntos no lugar novo: o mesmo nome entra no mesmo lugar, e a resposta é a de um lugar novo
@@ -176,12 +200,28 @@ select is(
   'se a viagem continua, o lugar espera junto'
 );
 set local role authenticated;
+
+-- A segunda pessoa publica antes de quem criou: o lugar aparece, mas ainda não diz que houve outra visita
+set local request.jwt.claims = '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated"}';
+insert into fx select 'b_viagem', * from public.create_visit_at_new_place('Pousada Nova', 'hotel', 0.5, 1.5, current_date, 4);
+select lives_ok($$ select public.publish_visit_now((select id from fx where label = 'b_viagem')) $$, 'a segunda pessoa publica primeiro');
+set local request.jwt.claims = '{"sub":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","role":"authenticated"}';
+select results_eq(
+  $$ select is_verified from public.search_places('pousada nova') where name = 'Pousada Nova' $$,
+  $$ values (false) $$,
+  'o lugar aparece ainda não verificado: a confirmação espera também a visita de quem criou'
+);
+set local request.jwt.claims = '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
 select lives_ok(
   $$ select public.close_trip((select id from public.trips where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')) $$,
   'a pessoa encerra a viagem'
 );
 set local request.jwt.claims = '{"sub":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","role":"authenticated"}';
-select isnt_empty($$ select 1 from public.search_places('pousada nova') where name = 'Pousada Nova' $$, 'e o lugar aparece para os outros');
+select results_eq(
+  $$ select is_verified from public.search_places('pousada nova') where name = 'Pousada Nova' $$,
+  $$ values (true) $$,
+  'com as duas visitas publicadas, o lugar fica verificado'
+);
 
 -- O GPS
 set local request.jwt.claims = '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
