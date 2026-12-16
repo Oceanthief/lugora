@@ -40,6 +40,38 @@ describe("computeProfileStats", () => {
     expect(stats.travelVisits).toBe(2);
   });
 
+  it("a cidade marcada conta em cidades e países, mas não em lugares e visitas", () => {
+    const stats = computeProfileStats(
+      [{ city: juizDeFora, visitCount: 2, awayVisitCount: 0 }],
+      [
+        { id: "lisboa", countryCode: "PT", isTerritory: false },
+        { id: "porto", countryCode: "PT", isTerritory: false },
+      ],
+    );
+    expect(stats).toEqual({
+      countryCodes: ["BR", "PT"],
+      cityIds: ["jf", "lisboa", "porto"],
+      places: 1,
+      visits: 2,
+      travelVisits: 0,
+    });
+  });
+
+  it("a cidade marcada que também tem visita conta uma vez só", () => {
+    const stats = computeProfileStats(
+      [{ city: juizDeFora, visitCount: 1, awayVisitCount: 0 }],
+      [{ id: "jf", countryCode: "BR", isTerritory: false }],
+    );
+    expect(stats.cityIds).toEqual(["jf"]);
+    expect(stats.countryCodes).toEqual(["BR"]);
+  });
+
+  it("a cidade de um território conta como cidade, mas ainda não como país", () => {
+    const stats = computeProfileStats([], [{ id: "san-juan", countryCode: "PR", isTerritory: true }]);
+    expect(stats.cityIds).toEqual(["san-juan"]);
+    expect(stats.countryCodes).toEqual([]);
+  });
+
   it("sem visitas, tudo zera", () => {
     expect(computeProfileStats([])).toEqual({ countryCodes: [], cityIds: [], places: 0, visits: 0, travelVisits: 0 });
   });

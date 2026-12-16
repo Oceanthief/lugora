@@ -52,6 +52,11 @@ describe("contraste dos tokens (seção 13: texto com pelo menos 4,5:1)", () => 
   it("mapa: o contorno do círculo se destaca da faixa mais clara (3:1, elemento gráfico)", () => {
     expect(contrastRatio(mapColors.levelStroke, mapColors.levels[0])).toBeGreaterThanOrEqual(3);
   });
+
+  it("mapa: a cidade de Já estive é mais clara que a faixa 1, e o contorno a destaca", () => {
+    expect(contrastRatio(mapColors.marked, "#000000")).toBeGreaterThan(contrastRatio(mapColors.levels[0], "#000000"));
+    expect(contrastRatio(mapColors.levelStroke, mapColors.marked)).toBeGreaterThanOrEqual(3);
+  });
 });
 
 describe("faixas do mapa (seção 7.4: sequenciais e seguras para daltônicos)", () => {

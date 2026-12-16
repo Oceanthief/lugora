@@ -5,6 +5,7 @@ import {
   isLevelList,
   levelFor,
   levelRanges,
+  markedCitiesInTab,
   placesInTab,
   summarizeCities,
 } from "./map-levels";
@@ -99,5 +100,20 @@ describe("placesInTab", () => {
 
   it("Viagens mostra as visitas fora da cidade de residência", () => {
     expect(placesInTab(places, "trips").map((place) => place.id)).toEqual(["fora"]);
+  });
+});
+
+describe("markedCitiesInTab", () => {
+  const marked = [{ id: "jf" }, { id: "lisboa" }, { id: "porto" }];
+  const idsIn = (tab: "home" | "trips", places: { city: typeof lisboa }[] = []) =>
+    markedCitiesInTab(marked, places, "jf", tab).map((city) => city.id);
+
+  it("a cidade onde a pessoa mora fica em Minha cidade, e as outras em Viagens", () => {
+    expect(idsIn("home")).toEqual(["jf"]);
+    expect(idsIn("trips")).toEqual(["lisboa", "porto"]);
+  });
+
+  it("a cidade que já tem lugar registrado aparece só com a cor da faixa", () => {
+    expect(idsIn("trips", [{ city: lisboa }])).toEqual(["porto"]);
   });
 });

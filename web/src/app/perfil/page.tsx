@@ -7,6 +7,7 @@ import { SignInPrompt } from "@/components/sign-in-prompt";
 import { SignOutButton } from "@/components/sign-out-button";
 import { strings } from "@/content/pt-BR";
 import { computeProfileStats, describeTravel, type TravelSummary } from "@/lib/stats";
+import { getMyMarkedCities } from "@/lib/supabase/marked-cities";
 import { getMyProfile } from "@/lib/supabase/profile";
 import { getCurrentUser } from "@/lib/supabase/session";
 import { getMyVisitedPlaces } from "@/lib/supabase/visits";
@@ -44,7 +45,9 @@ async function ProfileContent() {
 
   // Só as visitas da própria pessoa: é ela quem está vendo, então todas contam,
   // inclusive as "só eu" e as que ainda não apareceram para os outros (seção 9.3).
-  const stats = computeProfileStats(await getMyVisitedPlaces());
+  // As cidades marcadas em "Já estive" também são só dela.
+  const [places, markedCities] = await Promise.all([getMyVisitedPlaces(), getMyMarkedCities()]);
+  const stats = computeProfileStats(places, markedCities);
 
   const numbers = [
     { label: text.countries, value: stats.countryCodes.length },
@@ -82,6 +85,19 @@ async function ProfileContent() {
           </div>
         ))}
       </dl>
+
+      <div className="mt-3 rounded-card bg-surface p-4">
+        <h2 className="font-semibold">{text.markedTitle}</h2>
+        <p className="mt-1 text-sm text-ink-muted">
+          {markedCities.length > 0 ? text.markedCount(markedCities.length) : text.markedEmpty}
+        </p>
+        <Link
+          href="/perfil/ja-estive"
+          className={`mt-3 flex min-h-11 items-center justify-center rounded-control border border-line px-4 text-sm font-semibold ${focusRing}`}
+        >
+          {markedCities.length > 0 ? text.markedEdit : text.markedAdd}
+        </Link>
+      </div>
 
       <div className="mt-3 rounded-card bg-glow p-4 text-on-glow">
         <h2 className="font-semibold">{text.travelerTitle}</h2>

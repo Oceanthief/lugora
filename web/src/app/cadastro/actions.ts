@@ -49,10 +49,12 @@ export async function completeSignup(_previous: SignupState, formData: FormData)
     const failure = signupFailureFrom(error);
     if (failure.kind === "field") return { errors: failure.errors, draft };
     if (failure.kind === "failed") return { errors: {}, failed: true, draft };
-    // failure.kind === "alreadySignedUp": segue para o perfil.
+    // Já tinha concluído o cadastro, em outra aba.
+    redirect("/perfil");
   }
 
-  redirect("/perfil");
+  // O último passo, que dá para pular: marcar as cidades em que já esteve.
+  redirect("/cadastro/ja-estive");
 }
 
 export type CitySearchResult = { cities: CityOption[]; failed: boolean };

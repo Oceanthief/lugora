@@ -14,16 +14,25 @@ import { categoryIconPaths, otherCategoryIconPaths } from "@/lib/category-icons"
 import { categoryLabel } from "@/lib/category-label";
 import { mapColors } from "@/lib/design-tokens";
 import { formatRating, formatVisitDate } from "@/lib/format";
-import { boundsOf, JUIZ_DE_FORA, MAP_STYLE_URL, MAP_WORKER_URL, type MapCamera } from "@/lib/map-config";
+import { boundsOf, busiestStretch, JUIZ_DE_FORA, MAP_STYLE_URL, MAP_WORKER_URL, type MapCamera } from "@/lib/map-config";
 import type { CitySummary, MapTab } from "@/lib/map-levels";
+import { cityPlace, type MarkedCity } from "@/lib/marked-cities";
 import type { MyVisitedPlace } from "@/lib/visited-places";
 
 const text = strings.map;
 
 const PLACES_SOURCE = "visited-places";
 const CITIES_SOURCE = "visited-cities";
+const MARKED_SOURCE = "marked-cities";
 /** De longe, o mapa mostra as cidades pela faixa; a partir deste zoom, os lugares. */
 const PLACES_ZOOM = 9;
+/** O mais perto que o mapa chega sozinho: de um lugar, as ruas; de uma cidade marcada, a região. */
+const PLACE_MAX_ZOOM = 15;
+const CITY_MAX_ZOOM = 7;
+/** Margem dos lados ao enquadrar, em px. */
+const SIDE_PADDING = 48;
+/** No zoom 0, o mundo inteiro (360 graus) ocupa 512 px. O mapa não afasta além da altura da tela. */
+const WORLD_SIZE = 512;
 /** Tamanho do ícone da categoria na tela, em px. */
 const ICON_SIZE = 14;
 /** Desenha o ícone com o dobro de pixels, para ficar nítido no celular. */
@@ -35,10 +44,12 @@ type MapLibre = typeof import("maplibre-gl");
 export function VisitMap({
   places,
   cities,
+  markedCities,
   tab,
 }: {
   places: readonly MyVisitedPlace[];
   cities: readonly CitySummary[];
+  markedCities: readonly MarkedCity[];
   tab: MapTab;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -99,11 +110,12 @@ export function VisitMap({
 
     (map.getSource(PLACES_SOURCE) as GeoJSONSource | undefined)?.setData(placesGeoJson(places));
     (map.getSource(CITIES_SOURCE) as GeoJSONSource | undefined)?.setData(citiesGeoJson(cities));
+    (map.getSource(MARKED_SOURCE) as GeoJSONSource | undefined)?.setData(markedGeoJson(markedCities));
 
     // Por cima de cada ponto e de cada cidade fica um botão invisível de 44 px:
     // é ele que recebe o toque e o foco do teclado e abre o balão. A ordem
     // importa: addTo() desliga o teclado de um balão ligado antes.
-    const markers: { marker: Marker; kind: "place" | "city" }[] = [
+    const markers: { marker: Marker; kind: "place" | "city" | "marked" }[] = [
       ...places.map((place) => ({
         kind: "place" as const,
         marker: new lib.Marker({ element: markerElement(placeLabel(place)) })
@@ -118,26 +130,39 @@ export function VisitMap({
           .addTo(map)
           .setPopup(new lib.Popup({ offset: 20 }).setDOMContent(cityPopup(city))),
       })),
+      ...markedCities.map((city) => ({
+        kind: "marked" as const,
+        marker: new lib.Marker({ element: markerElement(text.markedLabel(`${city.name}, ${cityPlace(city)}`)) })
+          .setLngLat(city.location)
+          .addTo(map)
+          .setPopup(new lib.Popup({ offset: 14 }).setDOMContent(markedPopup(city))),
+      })),
     ];
 
-    // Só os botões do que está desenhado ficam na tela e na ordem do teclado.
+    // Só os botões do que está desenhado ficam na tela e na ordem do teclado. A cidade marcada não
+    // tem lugares para mostrar de perto, então o ponto dela fica em qualquer zoom.
     const showByZoom = () => {
       const showPlaces = map.getZoom() >= PLACES_ZOOM;
       for (const { marker, kind } of markers) {
-        marker.getElement().style.display = (kind === "place") === showPlaces ? "" : "none";
+        const visible = kind === "marked" || (kind === "place") === showPlaces;
+        marker.getElement().style.display = visible ? "" : "none";
       }
     };
     showByZoom();
     map.on("zoom", showByZoom);
 
     if (framedTabRef.current !== tab) {
-      framedTabRef.current = tab;
-      const bounds = boundsOf(places.map((place) => place.location));
+      const { clientWidth, clientHeight } = map.getContainer();
+      const widestView = (360 * (clientWidth - 2 * SIDE_PADDING)) / Math.max(WORLD_SIZE, clientHeight);
+      const points = [...places, ...markedCities].map((item) => item.location);
+      const bounds = boundsOf(busiestStretch(points, widestView));
+      // Aba ainda vazia: o primeiro lugar ou a primeira cidade que chegar é que enquadra.
       if (bounds) {
+        framedTabRef.current = tab;
         map.fitBounds(bounds, {
           // Em cima, a margem cobre as abas; embaixo, os cartões (viagem e legenda) e a barra que flutua.
-          padding: { top: 96, right: 48, bottom: Math.round(Math.min(340, map.getContainer().clientHeight * 0.45)), left: 48 },
-          maxZoom: 15,
+          padding: { top: 96, right: SIDE_PADDING, bottom: Math.round(Math.min(340, clientHeight * 0.45)), left: SIDE_PADDING },
+          maxZoom: places.length > 0 ? PLACE_MAX_ZOOM : CITY_MAX_ZOOM,
           duration: 0,
         });
       }
@@ -147,7 +172,7 @@ export function VisitMap({
       map.off("zoom", showByZoom);
       for (const { marker } of markers) marker.remove();
     };
-  }, [loaded, places, cities, tab]);
+  }, [loaded, places, cities, markedCities, tab]);
 
   // O texto do próprio mapa (atribuição) usa a cor fixa do mapa, que é sempre
   // claro: no tema escuro, o texto claro do app sumiria sobre ele.
@@ -189,6 +214,17 @@ function citiesGeoJson(cities: readonly CitySummary[]): GeoJSON.FeatureCollectio
   };
 }
 
+function markedGeoJson(cities: readonly MarkedCity[]): GeoJSON.FeatureCollection {
+  return {
+    type: "FeatureCollection",
+    features: cities.map((city) => ({
+      type: "Feature",
+      geometry: { type: "Point", coordinates: city.location },
+      properties: {},
+    })),
+  };
+}
+
 /** Cor de cada faixa, para as expressões do MapLibre: ["match", nível, 1, cor1, 2, cor2, 3, cor3, cor4]. */
 function byLevel(colors: readonly string[]): ExpressionSpecification {
   return ["match", ["get", "level"], 1, colors[0], 2, colors[1], 3, colors[2], colors[3]];
@@ -197,7 +233,8 @@ function byLevel(colors: readonly string[]): ExpressionSpecification {
 /**
  * As camadas, desenhadas dentro do mapa, abaixo dos nomes de ruas e bairros:
  * de longe, um círculo por cidade, na cor da faixa (seção 7.4); de perto, os
- * lugares, com o ícone da categoria e a nota.
+ * lugares, com o ícone da categoria e a nota. As cidades só marcadas em "Já
+ * estive" são pontos menores, mais claros e sem número, em qualquer zoom.
  */
 function addLayers(map: MapLibreMap) {
   for (const [category, paths] of Object.entries(categoryIconPaths)) {
@@ -208,11 +245,26 @@ function addLayers(map: MapLibreMap) {
   const empty: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
   map.addSource(PLACES_SOURCE, { type: "geojson", data: empty });
   map.addSource(CITIES_SOURCE, { type: "geojson", data: empty });
+  map.addSource(MARKED_SOURCE, { type: "geojson", data: empty });
 
   // Primeira camada de texto do estilo: dela para cima ficam os nomes de
   // ruas, bairros e cidades, que assim aparecem por cima dos pontos.
   const firstLabelLayer = map.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
 
+  map.addLayer(
+    {
+      id: "marked-dots",
+      type: "circle",
+      source: MARKED_SOURCE,
+      paint: {
+        "circle-radius": 8,
+        "circle-color": mapColors.marked,
+        "circle-stroke-width": 1.5,
+        "circle-stroke-color": mapColors.levelStroke,
+      },
+    },
+    firstLabelLayer,
+  );
   map.addLayer(
     {
       id: "city-dots",
@@ -379,5 +431,13 @@ function cityPopup(city: CitySummary): HTMLElement {
   return lines(
     { text: cityName(city), className: "text-base font-semibold leading-tight" },
     { text: text.places(city.places), className: "mt-2 font-semibold text-accent" },
+  );
+}
+
+function markedPopup(city: MarkedCity): HTMLElement {
+  return lines(
+    { text: city.name, className: "text-base font-semibold leading-tight" },
+    { text: cityPlace(city), className: "text-ink-muted" },
+    { text: text.marked, className: "mt-2 font-semibold text-accent" },
   );
 }

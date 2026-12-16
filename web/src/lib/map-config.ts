@@ -35,3 +35,19 @@ export function boundsOf(
     [Math.max(...lngs), Math.max(...lats)],
   ];
 }
+
+/**
+ * Os pontos que cabem juntos numa tela de `maxSpan` graus de longitude, escolhendo o trecho do mundo
+ * com mais pontos. No celular, o mapa não afasta o bastante para mostrar, por exemplo, Nova York e
+ * Tóquio ao mesmo tempo: enquadrar as duas deixaria as duas fora da tela.
+ */
+export function busiestStretch<T extends readonly [lng: number, lat: number]>(locations: readonly T[], maxSpan: number): T[] {
+  const sorted = [...locations].sort((a, b) => a[0] - b[0]);
+  let best: T[] = [];
+  let end = 0;
+  sorted.forEach((first, start) => {
+    while (end < sorted.length && sorted[end][0] - first[0] <= maxSpan) end += 1;
+    if (end - start > best.length) best = sorted.slice(start, end);
+  });
+  return best;
+}

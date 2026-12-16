@@ -1,12 +1,13 @@
+import type { MarkedCity } from "./marked-cities";
 import type { MyVisitedPlace } from "./visited-places";
 
 /** Visitas mínimas para mostrar o eixo Onde (parâmetro, seção 7.12). */
 export const MIN_VISITS_FOR_TRAVEL_SHARE = 10;
 
 export type ProfileStats = {
-  /** Códigos dos países visitados, em ordem alfabética. */
+  /** Códigos dos países visitados ou com cidade marcada, em ordem alfabética. */
   countryCodes: string[];
-  /** Ids das cidades visitadas, em ordem alfabética. */
+  /** Ids das cidades visitadas ou marcadas em "Já estive", em ordem alfabética. */
   cityIds: string[];
   /** Lugares distintos: visitar de novo não conta duas vezes (seção 7.4). */
   places: number;
@@ -19,9 +20,13 @@ export type ProfileStats = {
  * Estatísticas do próprio perfil, a partir dos lugares do próprio mapa (uma
  * linha por lugar). "Em viagem" usa `is_resident`, gravado no momento de cada
  * visita: assim, quem se muda não vê as visitas à cidade antiga virarem viagens.
+ *
+ * Uma cidade marcada em "Já estive" conta em cidades e países, mas não em lugares
+ * nem em visitas: a pessoa só disse que esteve lá.
  */
 export function computeProfileStats(
   places: readonly Pick<MyVisitedPlace, "city" | "visitCount" | "awayVisitCount">[],
+  markedCities: readonly Pick<MarkedCity, "id" | "countryCode" | "isTerritory">[] = [],
 ): ProfileStats {
   const cityIds = new Set<string>();
   const countryCodes = new Set<string>();
@@ -33,6 +38,11 @@ export function computeProfileStats(
     countryCodes.add(place.city.countryCode);
     visits += place.visitCount;
     travelVisits += place.awayVisitCount;
+  }
+
+  for (const city of markedCities) {
+    cityIds.add(city.id);
+    if (!city.isTerritory) countryCodes.add(city.countryCode);
   }
 
   return {

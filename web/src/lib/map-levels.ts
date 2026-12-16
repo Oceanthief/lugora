@@ -5,6 +5,7 @@
  * map-levels.test.ts.
  */
 
+import type { MarkedCity } from "./marked-cities";
 import type { LngLat, MyVisitedPlace } from "./visited-places";
 
 /** Onde começa cada nível, em lugares distintos. O valor que vale vem do banco (`map_city_levels`). */
@@ -77,4 +78,18 @@ export type MapTab = "home" | "trips";
  */
 export function placesInTab<T extends Pick<MyVisitedPlace, "isResident">>(places: readonly T[], tab: MapTab): T[] {
   return places.filter((place) => place.isResident === (tab === "home"));
+}
+
+/**
+ * As cidades de "Já estive" que entram em cada aba. A que já tem lugar registrado fica de fora: ela
+ * aparece com a cor da faixa. A cidade onde a pessoa mora vai para Minha cidade; o resto, para Viagens.
+ */
+export function markedCitiesInTab<T extends Pick<MarkedCity, "id">>(
+  markedCities: readonly T[],
+  places: readonly Pick<MyVisitedPlace, "city">[],
+  homeCityId: string | null,
+  tab: MapTab,
+): T[] {
+  const withPlaces = new Set(places.map((place) => place.city.id));
+  return markedCities.filter((city) => !withPlaces.has(city.id) && (city.id === homeCityId) === (tab === "home"));
 }
