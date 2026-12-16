@@ -1,0 +1,50 @@
+# 0014. Criação e fechamento de lugares pelo app
+
+- **Status:** aceita (Fatia 5)
+- **Data:** 2026-12-16
+
+## Contexto
+
+A D4 e a D6 (seção 7.2) deixam qualquer pessoa criar um lugar que não existe na base. Faltava decidir como fazer isso sem abrir a tabela `places` para escrita pela API, sem criar duplicatas e sem revelar quem estava onde.
+
+## Opções consideradas
+
+**Como gravar:**
+
+1. **Liberar `insert` em `places`, com RLS e gatilhos:** padrão do projeto para visitas. Contra: quem chama a API direto cria lugar sem visita, que a D6 reserva a usuários de confiança.
+2. **Uma função que cria o lugar e a visita juntos:** se a visita falha, o lugar também não fica. Contra: precisa das permissões do dono do banco (`security definer`), porque a API não escreve em `places`.
+
+**Como achar nomes parecidos:** a semelhança entre os nomes inteiros (`similarity`) ou a do melhor trecho (`word_similarity`, que a busca usa). As duas foram medidas com 600 lugares reais de JF e os vizinhos deles a até 150 m (127 em média).
+
+## Decisão
+
+**Gravar:** opção 2, em `create_visit_at_new_place`. Ela usa sempre `auth.uid()`, exige o cadastro completo e decide sozinha a cidade (pelo ponto), a origem, a verificação e as marcas de visitável e sensível (pela categoria). A visita passa por `create_visit`, com as mesmas regras.
+
+**"Você quis dizer…?":** `similarity` a partir de 0,4, a até 150 m do ponto marcado.
+
+| Medida | `similarity` ≥ 0,4 | `similarity` ≥ 0,5 | `word_similarity` ≥ 0,6 |
+| --- | --- | --- | --- |
+| Pergunta sem precisar | 11,5% | 5,7% | 9,0% |
+| Acha o nome com erro de digitação | 97,9% | 91,9% | 76,3% |
+| Acha o nome sem a primeira palavra | 94,7% | 82,0% | 100% |
+
+Uma pergunta a mais custa um toque. Uma duplicata divide as visitas e as notas em dois lugares. Nome igual a até 50 m é recusado pelo banco.
+
+**Quem criou não sai pela API,** nem como o lugar foi verificado, nem a hora da criação ou da mudança. Juntas, essas colunas diriam quem estava em que lugar e quando, antes de a visita aparecer (seção 7.5).
+
+**Não verificado:** é o `status` `pending`. Não há uma coluna `is_verified`, para não existir a mesma informação em dois lugares; as funções de busca devolvem esse campo calculado.
+
+**Verificação pelo GPS:** a posição do aparelho vai só para a conta de distância (até 100 m), exige o consentimento de localização e não fica guardada. O app não a manda quando a margem de erro passa de 100 m.
+
+**Usuário de confiança:** 10 ou mais lugares próprios verificados pelo GPS ou por uma segunda visita, e nenhum que já existia (mesclado).
+
+**Fechamento (mudança na D2, aprovada pelo Victor em 16/12/2026):** a visão fecha o lugar com 1 sinalização se não houver visita nos últimos 6 meses. Com o app novo, quase nenhum dos 19.419 lugares tem visita, e uma pessoa sozinha fecharia quase qualquer um. Por isso, lugar que nunca teve visita no Lugora precisa de 2 sinalizações, de pessoas diferentes. A regra de 1 sinalização vale só para o lugar que já teve visita, mas nenhuma nos últimos 6 meses. Entra na Entrega 2.
+
+## Consequências
+
+- Um lugar novo aparece na busca na hora, antes da visita de quem o criou. Dá para ver que alguém criou aquele lugar, mas não quem nem quando.
+- O aparelho pode mentir a posição. A segunda visita, as sinalizações (Entrega 2) e o limite de 5 por dia existem para isso.
+- Uma pessoa com duas contas consegue verificar o próprio lugar. Sem uma tela de moderação, o risco fica aceito até o beta.
+- Só dá para criar lugares no Brasil, porque `cities` só tem cidades brasileiras. A Fatia 6 decide a lista mundial.
+- A atualização mensal do Overture (Fatia 10) precisa anexar o GERS ao lugar criado por usuário, em vez de duplicar (D6).
+- Se a pessoa exclui a conta, o lugar fica, sem ligação com ela.

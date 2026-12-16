@@ -28,7 +28,7 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 4.1 | Protótipos visuais (curta) | Mapa, perfil e feed com fotos, nos temas claro e escuro, para escolher antes de implementar | P | 4 | concluída |
 | 4.2 | Nuvem de homologação (curta) | Entrar pelo celular com o código do e-mail e registrar com "Perto de você" | P | 4 | concluída |
 | 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | concluída |
-| 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | a fazer |
+| 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | em andamento |
 | 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | a fazer |
 | 7 | Fotos | Foto salva sem metadados e "completar depois" | M | 4 | a fazer |
 | 8 | Perfil, estatísticas e privacidade | O próprio perfil e o perfil visto por outra pessoa | G | 6, 7 | a fazer |
@@ -330,7 +330,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 5: Lugares novos e sinalizações
 
-**Status:** a fazer · **Tamanho:** M
+**Status:** em andamento desde 16/12/2026, em duas entregas · **Tamanho:** M
 
 **Objetivo:** quando o lugar não existe na base, criar sem duplicar; quando fechou, o próprio usuário avisar.
 
@@ -340,10 +340,16 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Tarefas:**
 
-- [ ] Criar lugar dentro do registro, com checagem de duplicata num raio de 150 m (D4) e limite de 5 por dia.
-- [ ] Verificação (D6): GPS a até 100 m, segunda visita de outra pessoa ou usuário de confiança.
+**Entrega 1, criar lugar** ([ADR 0014](decisoes/0014-criacao-de-lugares.md)):
+
+- [x] Criar lugar dentro do registro, com checagem de duplicata num raio de 150 m (D4) e limite de 5 por dia. Migração `20261216125309_create_places_from_app`. O lugar nasce junto com a visita.
+- [x] Verificação (D6): GPS a até 100 m, segunda visita de outra pessoa ou usuário de confiança.
+- [x] Testes: 48 de banco, 35 de lógica e 3 de fluxo.
+
+**Entrega 2, sinalizações:**
+
 - [ ] Migração de `place_flags`. Sinalizações: fechou de vez, fechou temporariamente, mudou de endereço, categoria errada, duplicado.
-- [ ] Regras de fechamento (D2) e de correção de categoria (D3). Só sinaliza quem tem pelo menos 3 visitas.
+- [ ] Regras de fechamento (D2) e de correção de categoria (D3). Mudança aprovada pelo Victor em 16/12/2026: lugar que nunca teve visita no Lugora só fecha com 2 sinalizações de pessoas diferentes. O fechamento com 1 só vale para lugar que já teve visita, mas nenhuma nos últimos 6 meses. Só sinaliza quem tem pelo menos 3 visitas.
 - [ ] Testes de cada regra.
 
 **Aceite:**
