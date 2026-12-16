@@ -468,10 +468,11 @@ UPSERT = f"""
 
 
 # Lugar com a categoria corrigida pelas pessoas (D3): as marcas "para visitar" e "sensível" vieram da
-# correção, e a base não as troca de volta. Roda antes da comparação, para não contar como mudança.
+# correção, e a base não as troca de volta. A proteção de sensível (D5) só liga: se a base passar a
+# marcar o lugar, ela vale. Roda antes da comparação, para não contar como mudança.
 KEEP_CORRECTIONS = f"""
     update {STAGING_SCHEMA}.places as s
-    set is_visitable = p.is_visitable, is_sensitive = p.is_sensitive
+    set is_visitable = p.is_visitable, is_sensitive = p.is_sensitive or s.is_sensitive
     from public.places as p
     where p.gers_id = s.gers_id
       and p.category_override is not null
