@@ -106,7 +106,7 @@ select throws_ok(
   '42501', null, 'nem no "Quero ir"'
 );
 
--- Amigos juntos no lugar novo: o mesmo nome entra no mesmo lugar, sem contar que alguém já o criou
+-- Amigos juntos no lugar novo: o mesmo nome entra no mesmo lugar, e a resposta é a de um lugar novo
 set local request.jwt.claims = '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated"}';
 insert into fx select 'b_junto', * from public.create_visit_at_new_place('bar teste', 'health_care', 0.3, 0.3002, current_date, 3);
 select is((select place_id from fx where label = 'b_junto'), (select place_id from fx where label = 'a_pendente'), 'a visita entra no lugar que já existe');

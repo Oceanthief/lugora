@@ -537,8 +537,10 @@ grant execute on function public.similar_places(text, double precision, double p
 -- visitável e sensível; e a visita passa pelas mesmas regras de create_visit. O teste 00_guardrails
 -- lista as funções assim.
 --
--- Se outra pessoa já criou o mesmo lugar e ele ainda não apareceu, a visita entra nele, sem avisar:
--- amigos que vão juntos a um lugar novo não criam dois, e a resposta não conta que alguém já esteve lá.
+-- Se outra pessoa já criou o mesmo lugar e ele ainda não apareceu, a visita entra nele: amigos que vão
+-- juntos a um lugar novo não criam dois. A resposta é a de um lugar novo, mas quem entra pode notar
+-- depois que o nome, a categoria ou o ponto são de outra pessoa. Não fica sabendo de quem. O risco
+-- está no ADR 0014: é preciso acertar o nome e o ponto, e cada erro gasta um dos 5 lugares do dia.
 --
 -- p_device_*: onde a pessoa está, só para conferir se ela está no lugar. Exige o consentimento de
 -- localização, e nada guarda essa posição (seção 9.1). O aparelho pode mentir: a segunda visita e as

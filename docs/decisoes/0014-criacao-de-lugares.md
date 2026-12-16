@@ -37,7 +37,7 @@ Uma pergunta a mais custa um toque. Uma duplicata divide as visitas e as notas e
 - **O lugar** aparece para os outros quando a primeira visita a ele pode aparecer (`places.visible_at`). Quem tem visita no lugar o vê na hora. Vale também para a visita "só eu": passado o prazo, o lugar aparece, sem dizer de quem é.
 - **A confirmação da segunda pessoa** fica em `place_confirmations`, e o RLS só mostra a linha quando a visita dela pode aparecer. É uma tabela à parte porque a hora não pode sair pela API e porque, assim, nada precisa rodar na hora certa (a mesma ideia do fim da viagem, no [ADR 0011](0011-publicacao-viagens-e-colunas-escondidas.md)).
 - **O gatilho `sync_new_place`** refaz as duas contas quando uma visita entra ou muda de hora (viagem que continua ou acaba, e "Publicar agora"). O que já apareceu não some.
-- **Amigos no mesmo lugar novo:** se a pessoa cria um lugar de mesmo nome, a até 50 m de um que ainda não apareceu para ela, a visita entra no que já existe. A resposta é a de um lugar novo, sem contar que alguém já esteve lá.
+- **Amigos no mesmo lugar novo:** se a pessoa cria um lugar de mesmo nome, a até 50 m de um que ainda não apareceu para ela, a visita entra no que já existe. A resposta é a de um lugar novo.
 
 **Não verificado:** é o `status` `pending` sem confirmação visível. Não há uma coluna `is_verified`; as funções de busca devolvem esse campo calculado.
 
@@ -50,7 +50,8 @@ Uma pergunta a mais custa um toque. Uma duplicata divide as visitas e as notas e
 ## Consequências
 
 - Dois amigos que escrevem nomes diferentes para o mesmo lugar novo, antes do prazo, criam dois lugares: "Você quis dizer…?" não mostra o que ainda não apareceu. O aviso de "duplicado" (Entrega 2) existe para isso.
-- **Riscos que continuam:** com a visita pública, quem a vê num lugar não verificado deduz que aquela pessoa o criou. E quem consulta a API a cada minuto estima a hora do registro em casa, porque o prazo é de 24 horas: é o risco já aceito no [ADR 0011](0011-publicacao-viagens-e-colunas-escondidas.md). Quem cria com o GPS um lugar que outra pessoa já tinha criado vê o selo por um tempo, e pode deduzir que não foi a primeira.
+- **Riscos que continuam:** com a visita pública, quem a vê num lugar não verificado deduz que aquela pessoa o criou. E quem consulta a API a cada minuto estima a hora do registro em casa, porque o prazo é de 24 horas: é o risco já aceito no [ADR 0011](0011-publicacao-viagens-e-colunas-escondidas.md).
+- **Quem entra num lugar que ainda não tinha aparecido pode notar que não foi a primeira pessoa:** depois de salvar, o nome, a categoria e o ponto são os de quem criou, e o selo pode aparecer mesmo com o GPS. Fica sabendo que alguém registrou ali há pouco tempo, não quem. Para usar isso de propósito, é preciso acertar o nome exato de um lugar que não está na base, a até 50 m. Cada erro cria um lugar e gasta um dos 5 do dia. A alternativa, criar sempre outro lugar, duplicaria justamente o caso mais comum: amigos juntos num lugar novo. Revisar no portão do beta.
 - O aparelho pode mentir a posição. A segunda visita, as sinalizações (Entrega 2) e o limite de 5 por dia existem para isso.
 - Uma pessoa com duas contas consegue verificar o próprio lugar. Sem uma tela de moderação, o risco fica aceito até o beta.
 - Só dá para criar lugares no Brasil, porque `cities` só tem cidades brasileiras. A Fatia 6 decide a lista mundial.
