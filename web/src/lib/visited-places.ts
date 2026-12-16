@@ -29,6 +29,8 @@ export type MyVisitedPlace = {
   visitCount: number;
   /** Visitas a este lugar feitas em viagem, fora da cidade de residência. */
   awayVisitCount: number;
+  /** Fechou de vez: continua no mapa, com o selo "Fechado" (D2). */
+  isClosed: boolean;
 };
 
 /** Os tipos gerados pelo Supabase não enxergam os nulos de uma função que devolve uma tabela. */
@@ -49,6 +51,7 @@ export function toMyVisitedPlace(row: {
   last_visited_on: string;
   visit_count: number;
   away_visit_count: number;
+  is_closed: boolean;
 }): MyVisitedPlace {
   return {
     id: row.place_id,
@@ -67,5 +70,6 @@ export function toMyVisitedPlace(row: {
     lastVisitedOn: row.last_visited_on,
     visitCount: row.visit_count,
     awayVisitCount: row.away_visit_count,
+    isClosed: row.is_closed,
   };
 }

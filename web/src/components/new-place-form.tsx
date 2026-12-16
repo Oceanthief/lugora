@@ -6,10 +6,11 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { similarPlaces } from "@/app/registrar/actions";
+import { CategoryOptions } from "@/components/category-options";
 import { PlaceOption } from "@/components/place-option";
 import { PlacePicker, type PickedView, type PlacePickerHandle } from "@/components/place-picker";
 import { strings } from "@/content/pt-BR";
-import { isNewPlaceCategory, newPlaceCategoryGroups, type NewPlaceCategoryGroup } from "@/lib/categories";
+import { isNewPlaceCategory } from "@/lib/categories";
 import { JUIZ_DE_FORA, type MapCamera } from "@/lib/map-config";
 import {
   cleanPlaceName,
@@ -218,16 +219,7 @@ export function NewPlaceForm({
         aria-describedby={errors.category ? "new-place-category-error" : undefined}
         className={fieldClass}
       >
-        <option value="">{text.categoryPlaceholder}</option>
-        {(Object.keys(newPlaceCategoryGroups) as NewPlaceCategoryGroup[]).map((group) => (
-          <optgroup key={group} label={text.categoryGroups[group]}>
-            {newPlaceCategoryGroups[group].map((option) => (
-              <option key={option} value={option}>
-                {strings.categories[option]}
-              </option>
-            ))}
-          </optgroup>
-        ))}
+        <CategoryOptions />
       </select>
       <FieldError id="new-place-category-error" error={errors.category} />
 
