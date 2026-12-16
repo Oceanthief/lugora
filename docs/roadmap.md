@@ -28,7 +28,7 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 4.1 | Protótipos visuais (curta) | Mapa, perfil e feed com fotos, nos temas claro e escuro, para escolher antes de implementar | P | 4 | concluída |
 | 4.2 | Nuvem de homologação (curta) | Entrar pelo celular com o código do e-mail e registrar com "Perto de você" | P | 4 | concluída |
 | 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | concluída |
-| 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | em andamento |
+| 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | concluída |
 | 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | a fazer |
 | 7 | Fotos | Foto salva sem metadados e "completar depois" | M | 4 | a fazer |
 | 8 | Perfil, estatísticas e privacidade | O próprio perfil e o perfil visto por outra pessoa | G | 6, 7 | a fazer |
@@ -330,7 +330,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 5: Lugares novos e sinalizações
 
-**Status:** em andamento desde 16/12/2026, em duas entregas · **Tamanho:** M
+**Status:** concluída em 16/12/2026, em duas entregas (PR #29 e PR #30) · **Tamanho:** M
 
 **Objetivo:** quando o lugar não existe na base, criar sem duplicar; quando fechou, o próprio usuário avisar.
 
@@ -353,6 +353,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 - [x] Regras de fechamento (D2) e de correção de categoria (D3). Mudança aprovada pelo Victor em 16/12/2026: lugar que nunca teve visita no Lugora só fecha com 2 sinalizações de pessoas diferentes. O fechamento com 1 só vale para lugar que já teve visita, mas nenhuma nos últimos 6 meses. Só sinaliza quem tem pelo menos 3 visitas.
 - [x] "Informar problema" em Registrar, abaixo do lugar escolhido, e no Quero ir. Selo "Fechado" no Quero ir, na lista e no balão do mapa.
 - [x] Testes de cada regra: 66 de banco, 13 de lógica, 1 da importação e 1 de fluxo, com duas pessoas.
+- [x] Conferido pelo Victor no celular, pelo preview, e na nuvem, só com leitura: um lugar criado, a terceira visita e um aviso enviado.
 
 **Aceite:**
 
