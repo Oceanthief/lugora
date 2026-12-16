@@ -47,19 +47,20 @@ select is(
    from pg_catalog.pg_proc as p
    join pg_catalog.pg_namespace as n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosecdef),
-  'complete_signup, limit_api_writes, my_visit_publish_on, my_visited_places',
-  'no public, só o cadastro, o limite de escritas, a data de publicação e o mapa da própria pessoa têm as permissões do dono'
+  'complete_signup, create_visit_at_new_place, limit_api_writes, my_visit_publish_on, my_visited_places',
+  'no public, só o cadastro, a criação de lugar, o limite de escritas, a data de publicação e o mapa da própria pessoa têm as permissões do dono'
 );
 
 -- No schema private, que a API não expõe, ficam só funções de gatilho, que ninguém chama direto.
--- Elas mexem na viagem e nas visitas da própria pessoa, colunas que a API não lê (Fatia 4).
+-- Elas mexem na viagem e nas visitas da própria pessoa, colunas que a API não lê (Fatia 4), e
+-- verificam o lugar que recebe a segunda visita (Fatia 5).
 select is(
   (select string_agg(p.proname::text, ', ' order by p.proname)
    from pg_catalog.pg_proc as p
    join pg_catalog.pg_namespace as n on n.oid = p.pronamespace
    where n.nspname = 'private' and p.prosecdef),
-  'prepare_visit, sync_trip_visits',
-  'no schema private, só os gatilhos de visita e de viagem têm as permissões do dono'
+  'prepare_visit, sync_trip_visits, verify_place_on_visit',
+  'no schema private, só os gatilhos de visita, de viagem e de verificação têm as permissões do dono'
 );
 
 select is_empty(

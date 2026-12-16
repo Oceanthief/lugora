@@ -187,14 +187,14 @@ isOneToOne: false
                   ]
                 },"places": {
                   Row: {
-                    "address": string | null,"category": string | null,"category_override": string | null,"city_id": string,"confidence": number | null,"created_at": string,"gers_id": string | null,"id": string,"is_sensitive": boolean,"is_visitable": boolean,"location": unknown,"merged_gers_ids": (string)[],"merged_into_id": string | null,"name": string,"origin": string,"other_names": string | null,"overture_category": string | null,"postal_code": string | null,"search_name": string | null,"sources": (string)[],"status": string,"updated_at": string
+                    "address": string | null,"category": string | null,"category_override": string | null,"city_id": string,"confidence": number | null,"created_at": string,"created_by": string | null,"gers_id": string | null,"id": string,"is_sensitive": boolean,"is_visitable": boolean,"location": unknown,"merged_gers_ids": (string)[],"merged_into_id": string | null,"name": string,"origin": string,"other_names": string | null,"overture_category": string | null,"postal_code": string | null,"search_name": string | null,"sources": (string)[],"status": string,"updated_at": string,"verified_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"category"?: string | null,"category_override"?: string | null,"city_id": string,"confidence"?: number | null,"created_at"?: string,"gers_id"?: string | null,"id"?: string,"is_sensitive"?: boolean,"is_visitable": boolean,"location": unknown,"merged_gers_ids"?: (string)[],"merged_into_id"?: string | null,"name": string,"origin"?: string,"other_names"?: string | null,"overture_category"?: string | null,"postal_code"?: string | null,"search_name"?: never,"sources"?: (string)[],"status"?: string,"updated_at"?: string
+                    "address"?: string | null,"category"?: string | null,"category_override"?: string | null,"city_id": string,"confidence"?: number | null,"created_at"?: string,"created_by"?: string | null,"gers_id"?: string | null,"id"?: string,"is_sensitive"?: boolean,"is_visitable": boolean,"location": unknown,"merged_gers_ids"?: (string)[],"merged_into_id"?: string | null,"name": string,"origin"?: string,"other_names"?: string | null,"overture_category"?: string | null,"postal_code"?: string | null,"search_name"?: never,"sources"?: (string)[],"status"?: string,"updated_at"?: string,"verified_by"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"category"?: string | null,"category_override"?: string | null,"city_id"?: string,"confidence"?: number | null,"created_at"?: string,"gers_id"?: string | null,"id"?: string,"is_sensitive"?: boolean,"is_visitable"?: boolean,"location"?: unknown,"merged_gers_ids"?: (string)[],"merged_into_id"?: string | null,"name"?: string,"origin"?: string,"other_names"?: string | null,"overture_category"?: string | null,"postal_code"?: string | null,"search_name"?: never,"sources"?: (string)[],"status"?: string,"updated_at"?: string
+                    "address"?: string | null,"category"?: string | null,"category_override"?: string | null,"city_id"?: string,"confidence"?: number | null,"created_at"?: string,"created_by"?: string | null,"gers_id"?: string | null,"id"?: string,"is_sensitive"?: boolean,"is_visitable"?: boolean,"location"?: unknown,"merged_gers_ids"?: (string)[],"merged_into_id"?: string | null,"name"?: string,"origin"?: string,"other_names"?: string | null,"overture_category"?: string | null,"postal_code"?: string | null,"search_name"?: never,"sources"?: (string)[],"status"?: string,"updated_at"?: string,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -202,6 +202,12 @@ isOneToOne: false
       columns: ["city_id"]
 isOneToOne: false
       referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "places_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "places_merged_into_id_fkey"
@@ -354,6 +360,11 @@ isOneToOne: false
               "id": string,"publish_on": string,"visibility": string
             }[]
                            },
+"create_visit_at_new_place":
+{ Args: { "p_category": string,"p_device_latitude"?: number,"p_device_longitude"?: number,"p_latitude": number,"p_longitude": number,"p_name": string,"p_rating": number,"p_tag_ids"?: (string)[],"p_visibility"?: string,"p_visited_on": string }; Returns: {
+              "id": string,"is_verified": boolean,"place_id": string,"publish_on": string,"visibility": string
+            }[]
+                           },
 "limit_api_writes":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -367,7 +378,7 @@ isOneToOne: false
                            },
 "nearby_places":
 { Args: { "p_latitude": number,"p_longitude": number }; Returns: {
-              "address": string,"category": string,"distance_meters": number,"id": string,"is_sensitive": boolean,"is_visitable": boolean,"name": string
+              "address": string,"category": string,"distance_meters": number,"id": string,"is_sensitive": boolean,"is_verified": boolean,"is_visitable": boolean,"name": string
             }[]
                            },
 "publish_visit_now":
@@ -380,7 +391,12 @@ isOneToOne: false
                            },
 "search_places":
 { Args: { "p_latitude"?: number,"p_longitude"?: number,"p_query": string }; Returns: {
-              "address": string,"category": string,"distance_meters": number,"id": string,"is_sensitive": boolean,"is_visitable": boolean,"name": string
+              "address": string,"category": string,"distance_meters": number,"id": string,"is_sensitive": boolean,"is_verified": boolean,"is_visitable": boolean,"name": string
+            }[]
+                           },
+"similar_places":
+{ Args: { "p_latitude": number,"p_longitude": number,"p_name": string }; Returns: {
+              "address": string,"category": string,"distance_meters": number,"id": string,"is_sensitive": boolean,"is_verified": boolean,"is_visitable": boolean,"name": string
             }[]
                            }
           }

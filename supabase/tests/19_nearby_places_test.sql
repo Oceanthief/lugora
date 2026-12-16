@@ -31,12 +31,12 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
 
 select results_eq(
-  $$ select name from public.nearby_places(0.5, 0.5) $$,
-  $$ values ('Café a 55 m'), ('Bar a 111 m') $$,
-  'traz só os lugares para visitar no raio, do mais perto para o mais longe'
+  $$ select name, is_verified from public.nearby_places(0.5, 0.5) $$,
+  $$ values ('Bar pendente a 30 m', false), ('Café a 55 m', true), ('Bar a 111 m', true) $$,
+  'traz só os lugares para visitar no raio, do mais perto para o mais longe, e diz qual não foi verificado'
 );
 select ok(
-  (select distance_meters between 50 and 60 from public.nearby_places(0.5, 0.5) limit 1),
+  (select distance_meters between 50 and 60 from public.nearby_places(0.5, 0.5) where name = 'Café a 55 m'),
   'a distância vem em metros'
 );
 select is_empty($$ select id from public.nearby_places(999, 999) $$, 'uma posição impossível não traz nada, sem erro');
@@ -55,14 +55,14 @@ update public.app_parameters set value = '2000' where key = 'nearby_places_radiu
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
-select is((select count(*)::int from public.nearby_places(0.5, 0.5)), 3, 'um raio maior traz o parque');
+select is((select count(*)::int from public.nearby_places(0.5, 0.5)), 4, 'um raio maior traz o parque');
 
 reset role;
 update public.app_parameters set value = '1' where key = 'nearby_places_limit';
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
-select results_eq($$ select name from public.nearby_places(0.5, 0.5) $$, $$ values ('Café a 55 m') $$, 'o limite também');
+select results_eq($$ select name from public.nearby_places(0.5, 0.5) $$, $$ values ('Bar pendente a 30 m') $$, 'o limite também');
 
 select is_empty(
   $$ select 1 from information_schema.routines where routine_schema = 'public' and routine_name = 'nearby_places' and security_type = 'DEFINER' $$,

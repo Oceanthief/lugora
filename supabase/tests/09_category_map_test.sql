@@ -5,7 +5,7 @@ insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@example.com');
 
 -- O conteúdo da tabela (D3 e D5)
-select is((select count(*)::int from public.category_map where is_visitable), 36, 'os 36 tipos visitáveis da D3 estão na tabela');
+select is((select count(*)::int from public.category_map where is_visitable), 41, 'os 36 tipos visitáveis da D3 e as 5 categorias próprias do app estão na tabela');
 select is((select count(*)::int from public.category_map where is_sensitive), 29, 'os 16 tipos sensíveis da D5 e os 13 do ADR 0010 estão na tabela');
 select is(
   (select count(*)::int from public.category_map where category_group = 'health' and is_sensitive),
