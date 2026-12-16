@@ -185,16 +185,36 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"places": {
+                },"place_confirmations": {
                   Row: {
-                    "address": string | null,"category": string | null,"category_override": string | null,"city_id": string,"confidence": number | null,"created_at": string,"created_by": string | null,"gers_id": string | null,"id": string,"is_sensitive": boolean,"is_visitable": boolean,"location": unknown,"merged_gers_ids": (string)[],"merged_into_id": string | null,"name": string,"origin": string,"other_names": string | null,"overture_category": string | null,"postal_code": string | null,"search_name": string | null,"sources": (string)[],"status": string,"updated_at": string,"verified_by": string | null
+                    "effective_at": string,"place_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"category"?: string | null,"category_override"?: string | null,"city_id": string,"confidence"?: number | null,"created_at"?: string,"created_by"?: string | null,"gers_id"?: string | null,"id"?: string,"is_sensitive"?: boolean,"is_visitable": boolean,"location": unknown,"merged_gers_ids"?: (string)[],"merged_into_id"?: string | null,"name": string,"origin"?: string,"other_names"?: string | null,"overture_category"?: string | null,"postal_code"?: string | null,"search_name"?: never,"sources"?: (string)[],"status"?: string,"updated_at"?: string,"verified_by"?: string | null
+                    "effective_at": string,"place_id": string
                   }
                   Update: {
-                    "address"?: string | null,"category"?: string | null,"category_override"?: string | null,"city_id"?: string,"confidence"?: number | null,"created_at"?: string,"created_by"?: string | null,"gers_id"?: string | null,"id"?: string,"is_sensitive"?: boolean,"is_visitable"?: boolean,"location"?: unknown,"merged_gers_ids"?: (string)[],"merged_into_id"?: string | null,"name"?: string,"origin"?: string,"other_names"?: string | null,"overture_category"?: string | null,"postal_code"?: string | null,"search_name"?: never,"sources"?: (string)[],"status"?: string,"updated_at"?: string,"verified_by"?: string | null
+                    "effective_at"?: string,"place_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "place_confirmations_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: true
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"places": {
+                  Row: {
+                    "address": string | null,"category": string | null,"category_override": string | null,"city_id": string,"confidence": number | null,"created_at": string,"created_by": string | null,"gers_id": string | null,"id": string,"is_sensitive": boolean,"is_visitable": boolean,"location": unknown,"merged_gers_ids": (string)[],"merged_into_id": string | null,"name": string,"origin": string,"other_names": string | null,"overture_category": string | null,"postal_code": string | null,"search_name": string | null,"sources": (string)[],"status": string,"updated_at": string,"verified_by": string | null,"visible_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"category"?: string | null,"category_override"?: string | null,"city_id": string,"confidence"?: number | null,"created_at"?: string,"created_by"?: string | null,"gers_id"?: string | null,"id"?: string,"is_sensitive"?: boolean,"is_visitable": boolean,"location": unknown,"merged_gers_ids"?: (string)[],"merged_into_id"?: string | null,"name": string,"origin"?: string,"other_names"?: string | null,"overture_category"?: string | null,"postal_code"?: string | null,"search_name"?: never,"sources"?: (string)[],"status"?: string,"updated_at"?: string,"verified_by"?: string | null,"visible_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"category"?: string | null,"category_override"?: string | null,"city_id"?: string,"confidence"?: number | null,"created_at"?: string,"created_by"?: string | null,"gers_id"?: string | null,"id"?: string,"is_sensitive"?: boolean,"is_visitable"?: boolean,"location"?: unknown,"merged_gers_ids"?: (string)[],"merged_into_id"?: string | null,"name"?: string,"origin"?: string,"other_names"?: string | null,"overture_category"?: string | null,"postal_code"?: string | null,"search_name"?: never,"sources"?: (string)[],"status"?: string,"updated_at"?: string,"verified_by"?: string | null,"visible_at"?: string
                   }
                   Relationships: [
                     {

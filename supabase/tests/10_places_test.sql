@@ -1,5 +1,5 @@
 begin;
-select plan(20);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@example.com');
@@ -55,6 +55,7 @@ select isnt_empty($$ select id from public.places where gers_id = 'test-pending'
 -- Quem criou, como foi verificado e a hora diriam quem estava em que lugar, e quando.
 select throws_ok($$ select created_by from public.places $$, '42501', null, 'quem criou o lugar não sai pela API');
 select throws_ok($$ select verified_by from public.places $$, '42501', null, 'como o lugar foi verificado não sai pela API');
+select throws_ok($$ select visible_at from public.places $$, '42501', null, 'quando o lugar apareceu não sai pela API');
 select throws_ok($$ select created_at from public.places $$, '42501', null, 'a hora da criação não sai pela API');
 select throws_ok($$ select updated_at from public.places $$, '42501', null, 'a hora da última mudança não sai pela API');
 select is_empty($$ select id from public.places where gers_id = 'test-merged' $$, 'lugar mesclado não aparece');

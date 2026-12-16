@@ -1,7 +1,7 @@
 -- Criar um lugar que não existe na base (D4 e D6): quem pode, o que o banco decide sozinho, a
 -- verificação e os limites.
 begin;
-select plan(43);
+select plan(61);
 
 -- A consentiu com a localização; B nunca respondeu; C consentiu e retirou; D não concluiu o cadastro.
 insert into auth.users (id, email) values
@@ -84,28 +84,104 @@ select results_eq(
 );
 set local role authenticated;
 
--- A verificação (D6)
+-- Antes do prazo da visita: só quem já foi ao lugar o vê (seção 7.5)
 select lives_ok(
   $$ select public.create_visit((select place_id from fx where label = 'a_pendente'), current_date, 4) $$,
   'quem criou pode voltar ao lugar não verificado'
 );
-select is((select status from public.places where id = (select place_id from fx where label = 'a_pendente')), 'pending', 'a segunda visita de quem criou não verifica o lugar');
+select results_eq(
+  $$ select is_verified from public.search_places('bar teste') where id = (select place_id from fx where label = 'a_pendente') $$,
+  $$ values (false) $$,
+  'quem criou vê o lugar na hora, e a segunda visita dela não o verifica'
+);
 
 set local request.jwt.claims = '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated"}';
+select is_empty($$ select 1 from public.places where name = 'Bar Teste' $$, 'para os outros, o lugar ainda não existe');
+select is_empty($$ select 1 from public.search_places('bar teste') where name = 'Bar Teste' $$, 'nem na busca');
+select is_empty($$ select 1 from public.similar_places('Bar Teste', 0.3, 0.3) $$, 'nem em "Você quis dizer…?"');
+set local request.jwt.claims = '{"sub":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","role":"authenticated"}';
+insert into public.lists (kind) values ('want_to_go');
+select throws_ok(
+  $$ insert into public.list_items (list_id, place_id) select list.id, fx.place_id from public.lists as list, fx where fx.label = 'a_pendente' $$,
+  '42501', null, 'nem no "Quero ir"'
+);
+
+-- Amigos juntos no lugar novo: o mesmo nome entra no mesmo lugar, sem contar que alguém já o criou
+set local request.jwt.claims = '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated"}';
+insert into fx select 'b_junto', * from public.create_visit_at_new_place('bar teste', 'health_care', 0.3, 0.3002, current_date, 3);
+select is((select place_id from fx where label = 'b_junto'), (select place_id from fx where label = 'a_pendente'), 'a visita entra no lugar que já existe');
+select results_eq(
+  $$ select visibility, is_verified from fx where label = 'b_junto' $$,
+  $$ values ('private', false) $$,
+  'a resposta é a mesma de um lugar novo, e vale a proteção da categoria que a pessoa escolheu'
+);
+select results_eq(
+  $$ select name, is_verified from public.search_places('bar teste') where id = (select place_id from fx where label = 'a_pendente') $$,
+  $$ values ('Bar Teste', false) $$,
+  'quem registrou visita passa a ver o lugar, ainda não verificado'
+);
+select throws_ok(
+  $$ select public.create_visit_at_new_place('Bar Teste', 'bar', 0.3, 0.3, current_date, 3) $$,
+  'P0001', 'place_already_exists', 'quem já vê o lugar é mandado para a busca'
+);
+set local request.jwt.claims = '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
+select results_eq(
+  $$ select is_verified from public.search_places('bar teste') where id = (select place_id from fx where label = 'a_pendente') $$,
+  $$ values (false) $$,
+  'o selo não some na hora: quem criou não descobre que outra pessoa registrou'
+);
+select is_empty($$ select 1 from public.place_confirmations $$, 'nem pela tabela de confirmações');
+select throws_ok($$ select effective_at from public.place_confirmations $$, '42501', null, 'a hora da confirmação não sai pela API');
+select throws_ok(
+  $$ insert into public.place_confirmations (place_id, effective_at) select place_id, now() from fx where label = 'a_pendente' $$,
+  '42501', null, 'ninguém confirma um lugar pela API'
+);
+select throws_ok($$ update public.place_confirmations set effective_at = now() $$, '42501', null, 'nem antecipa a confirmação');
+select throws_ok($$ delete from public.place_confirmations $$, '42501', null, 'nem apaga');
+
+-- "Publicar agora": o lugar aparece junto com a visita
+select lives_ok($$ select public.publish_visit_now((select id from fx where label = 'a_pendente')) $$, 'quem criou publica a visita');
+set local request.jwt.claims = '{"sub":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","role":"authenticated"}';
 select results_eq(
   $$ select is_verified from public.search_places('bar teste') where id = (select place_id from fx where label = 'a_pendente') $$,
   $$ values (false) $$,
   'aceite: outra pessoa acha o lugar, com o selo de não verificado'
 );
-select is_empty($$ select 1 from public.visits where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$, 'ver o lugar não revela a visita de quem criou, que ainda não apareceu');
-select lives_ok(
-  $$ select public.create_visit((select place_id from fx where label = 'a_pendente'), current_date, 3, '{}', 'private') $$,
-  'a segunda pessoa registra visita no lugar não verificado'
-);
-select is((select status from public.places where id = (select place_id from fx where label = 'a_pendente')), 'active', 'a visita da segunda pessoa verifica o lugar');
+select isnt_empty($$ select 1 from public.visits where id = (select id from fx where label = 'a_pendente') $$, 'a visita e o lugar aparecem juntos');
+
+-- O prazo da visita da segunda pessoa passa (aqui, o banco antecipa a hora): o lugar fica verificado
 reset role;
-select is((select verified_by from public.places where id = (select place_id from fx where label = 'a_pendente')), 'second_visit', 'o banco guarda como foi verificado');
+update public.visits set publish_at = now() - interval '1 second' where id = (select id from fx where label = 'b_junto');
 set local role authenticated;
+select results_eq(
+  $$ select is_verified from public.search_places('bar teste') where id = (select place_id from fx where label = 'a_pendente') $$,
+  $$ values (true) $$,
+  'passado o prazo da visita da segunda pessoa, mesmo "só eu", o lugar fica verificado (D6)'
+);
+select is_empty($$ select 1 from public.visits where id = (select id from fx where label = 'b_junto') $$, 'e a visita "só eu" continua escondida');
+
+-- Numa viagem: o lugar espera a viagem acabar, mesmo quando ela continua
+set local request.jwt.claims = '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
+insert into fx select 'a_viagem', * from public.create_visit_at_new_place('Pousada Nova', 'hotel', 0.5, 1.5, current_date, 4);
+reset role;
+select is(
+  (select visible_at from public.places where id = (select place_id from fx where label = 'a_viagem')),
+  (select closes_at from public.trips where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  'na viagem, o lugar aparece quando ela acaba'
+);
+update public.trips set closes_at = now() + interval '9 days' where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+select is(
+  (select visible_at from public.places where id = (select place_id from fx where label = 'a_viagem')),
+  now() + interval '9 days',
+  'se a viagem continua, o lugar espera junto'
+);
+set local role authenticated;
+select lives_ok(
+  $$ select public.close_trip((select id from public.trips where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')) $$,
+  'a pessoa encerra a viagem'
+);
+set local request.jwt.claims = '{"sub":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","role":"authenticated"}';
+select isnt_empty($$ select 1 from public.search_places('pousada nova') where name = 'Pousada Nova' $$, 'e o lugar aparece para os outros');
 
 -- O GPS
 set local request.jwt.claims = '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';

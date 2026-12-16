@@ -27,7 +27,9 @@ export async function getMyWantToGo(): Promise<WantToGoEntry[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("list_items")
-    .select("id, source_url, created_at, lists!inner(kind), places(id, name, category, category_override, status, cities(name))")
+    .select(
+      "id, source_url, created_at, lists!inner(kind), places(id, name, category, category_override, status, cities(name), place_confirmations(place_id))",
+    )
     .eq("lists.kind", WANT_TO_GO)
     .order("created_at", { ascending: false });
   if (error) throw new Error("Não conseguimos carregar o Quero ir.", { cause: error });
@@ -44,7 +46,8 @@ export async function getMyWantToGo(): Promise<WantToGoEntry[]> {
           id: place.id,
           name: place.name,
           category: place.category_override ?? place.category,
-          isVerified: place.status !== "pending",
+          // A mesma conta das buscas (D6): a confirmação só vem do banco quando já pode aparecer.
+          isVerified: place.status !== "pending" || place.place_confirmations !== null,
         },
         cityName: place.cities.name,
         sourceUrl: row.source_url,

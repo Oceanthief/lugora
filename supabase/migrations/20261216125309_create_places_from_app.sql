@@ -1,6 +1,7 @@
 -- Fatia 5, Entrega 1: criar um lugar que não existe na base (D4 e D6 da seção 7.2).
 -- Qualquer pessoa cria, junto com a primeira visita. O lugar nasce verificado se ela estiver nele;
--- se não, fica "não verificado" até uma segunda pessoa registrar visita.
+-- se não, fica "não verificado" até uma segunda pessoa registrar visita. O lugar e a confirmação só
+-- aparecem para os outros junto com as visitas (seção 7.5), para não dizerem antes quem estava onde.
 
 -- 1. Parâmetros.
 insert into public.app_parameters (key, value, description) values
@@ -44,26 +45,57 @@ insert into public.category_map (overture_category, category, category_group, is
   ('lugora:brewery', 'brewery', 'food_and_drink', true, false),
   ('lugora:dessert_shop', 'dessert_shop', 'food_and_drink', true, false);
 
--- 3. Quem criou e como foi verificado. Lugar não verificado é o de status "pending". Se a pessoa
--- apaga a conta, o lugar fica, sem dizer quem o criou.
+-- 3. Quem criou, como foi verificado e quando aparece para os outros. Lugar não verificado é o de
+-- status "pending". Se a pessoa apaga a conta, o lugar fica, sem dizer quem o criou.
 alter table public.places
   add column created_by uuid references public.profiles (id) on delete set null,
-  add column verified_by text check (verified_by in ('gps', 'second_visit', 'trusted_user', 'import')),
+  add column verified_by text check (verified_by in ('gps', 'trusted_user', 'import')),
+  -- A hora em que a primeira visita ao lugar pode aparecer. Os lugares da base sempre apareceram.
+  add column visible_at timestamptz not null default '-infinity',
   add constraint places_created_by_only_user check (created_by is null or origin = 'user'),
   add constraint places_pending_not_verified check (status <> 'pending' or verified_by is null);
 
 create index places_created_by_idx on public.places (created_by) where created_by is not null;
 
+-- A segunda pessoa confirma o lugar não verificado (D6). Fica numa tabela à parte porque a
+-- confirmação só vale a partir de uma hora, e essa hora não pode sair pela API: a linha aparece
+-- quando a hora passa, sem nada precisar rodar (como o fim da viagem, no ADR 0011).
+create table public.place_confirmations (
+  place_id uuid primary key references public.places (id) on delete cascade,
+  effective_at timestamptz not null
+);
+
+alter table public.place_confirmations enable row level security;
+
+create policy place_confirmations_select_effective on public.place_confirmations
+  for select to authenticated
+  using (effective_at <= now());
+
+-- Sem insert, update e delete: só o gatilho do item 6 escreve aqui.
+revoke all on table public.place_confirmations from anon, authenticated;
+grant select (place_id) on table public.place_confirmations to authenticated;
+
 -- 4. Quem vê. Os lugares não verificados passam a aparecer para quem está logado, com o selo na
--- tela (D6). Os mesclados continuam de fora.
+-- tela (D6). Os mesclados continuam de fora. O lugar que ainda não apareceu só é visto por quem já
+-- registrou visita nele.
 drop policy places_select_authenticated on public.places;
 create policy places_select_authenticated on public.places
   for select to authenticated
-  using (status in ('active', 'pending', 'closed'));
+  using (
+    status in ('active', 'pending', 'closed')
+    and (
+      visible_at <= now()
+      or exists (
+        select 1 from public.visits as visit
+        where visit.place_id = places.id
+          and visit.user_id = (select auth.uid())
+      )
+    )
+  );
 
 -- O RLS escolhe as linhas; as permissões abaixo escolhem as colunas. Ninguém lê pela API quem criou
--- o lugar, como foi verificado, nem a hora da criação ou da mudança: juntas, elas diriam quem estava
--- em que lugar e quando, antes de a visita aparecer (seção 7.5). Continua sem escrita pela API.
+-- o lugar, como foi verificado, quando ele aparece, nem a hora da criação ou da mudança: juntas, elas
+-- diriam quem estava em que lugar e quando (seção 7.5). Continua sem escrita pela API.
 revoke all on table public.places from anon, authenticated;
 grant select (
   id, name, other_names, search_name, location, address, postal_code, city_id, overture_category,
@@ -110,7 +142,7 @@ begin
     raise exception 'signup_required';
   end if;
 
-  -- Os mesmos lugares que a pessoa enxerga: ativos, não verificados (D6) e fechados (D2).
+  -- Ativos, não verificados (D6) e fechados (D2).
   select place.city_id, coalesce(place.category_override, place.category), place.is_sensitive
   into v_place_city_id, v_place_category, v_place_is_sensitive
   from public.places as place
@@ -177,31 +209,64 @@ begin
 end;
 $$;
 
--- 6. A segunda pessoa que registra visita verifica o lugar (D6).
--- Roda com as permissões do dono porque a API não altera lugares. É segura porque é de gatilho (não
--- pode ser chamada direto), não recebe nada e só passa de "não verificado" para ativo o lugar da
--- visita que acabou de entrar.
-create function private.verify_place_on_visit()
+-- 6. O lugar criado pelo app acompanha as visitas dele: aparece para os outros quando a primeira
+-- visita puder aparecer, e é confirmado quando puder aparecer a primeira visita de uma segunda
+-- pessoa (D6). Vale também para a visita "só eu": passado o prazo, ela não diz quem foi.
+-- Roda de novo quando a publicação muda: viagem que continua ou acaba, e "Publicar agora".
+--
+-- Roda com as permissões do dono porque a API não altera lugares nem lê publish_at. É segura porque
+-- é de gatilho (não pode ser chamada direto), não recebe nada e só mexe no lugar da visita que
+-- acabou de mudar. O que já apareceu, ou já foi confirmado, não volta atrás.
+create function private.sync_new_place()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  v_created_by uuid;
+  v_status text;
 begin
+  -- "for update": duas visitas ao mesmo tempo entram em fila, e a segunda conta com a primeira.
+  select place.created_by, place.status
+  into v_created_by, v_status
+  from public.places as place
+  where place.id = new.place_id
+    and place.origin = 'user'
+  for update;
+
+  if not found then
+    return null;
+  end if;
+
   update public.places
-  set status = 'active', verified_by = 'second_visit'
+  set visible_at = (
+    select min(visit.publish_at) from public.visits as visit where visit.place_id = new.place_id
+  )
   where id = new.place_id
-    and status = 'pending'
-    and created_by is distinct from new.user_id;
+    and visible_at > now();
+
+  if v_status = 'pending' then
+    insert into public.place_confirmations as confirmation (place_id, effective_at)
+    select new.place_id, min(visit.publish_at)
+    from public.visits as visit
+    where visit.place_id = new.place_id
+      and visit.user_id is distinct from v_created_by
+    having count(*) > 0
+    on conflict (place_id) do update
+      set effective_at = excluded.effective_at
+      where confirmation.effective_at > now();
+  end if;
+
   return null;
 end;
 $$;
 
-revoke execute on function private.verify_place_on_visit() from public;
+revoke execute on function private.sync_new_place() from public;
 
-create trigger visits_verify_place
-  after insert on public.visits
-  for each row execute function private.verify_place_on_visit();
+create trigger visits_sync_new_place
+  after insert or update of publish_at on public.visits
+  for each row execute function private.sync_new_place();
 
 -- 7. A busca e o "perto de mim" trazem os lugares não verificados e dizem quais são. O resto das
 -- duas funções não muda. Uma coluna nova no resultado obriga a recriá-las, com as permissões.
@@ -258,7 +323,9 @@ as $$
     where place.status in ('active', 'pending')
       and char_length(search.term) >= 2
   ),
-  best as (
+  -- "materialized": a maior nota é calculada uma vez só. Sem isso, e sem estatísticas da tabela (logo
+  -- depois de uma carga), o banco a recalcula para cada um dos 19 mil lugares, e a busca leva 15 s.
+  best as materialized (
     select max(scored.similarity) as similarity from scored
   ),
   -- Se algum nome contém a palavra digitada, só esses aparecem. Sem isso, "poleiro" traria
@@ -271,7 +338,8 @@ as $$
       coalesce(place.category_override, place.category) as category,
       place.is_visitable,
       place.is_sensitive,
-      place.status = 'active' as is_verified,
+      place.status <> 'pending'
+        or exists (select 1 from public.place_confirmations as confirmation where confirmation.place_id = place.id) as is_verified,
       place.confidence,
       place.search_name,
       scored.similarity,
@@ -355,7 +423,8 @@ as $$
     coalesce(place.category_override, place.category),
     place.is_visitable,
     place.is_sensitive,
-    place.status = 'active' as is_verified,
+    place.status <> 'pending'
+      or exists (select 1 from public.place_confirmations as confirmation where confirmation.place_id = place.id) as is_verified,
     extensions.ST_Distance(place.location, origin.point)::double precision as distance_meters
   from public.places as place
   cross join origin
@@ -416,7 +485,8 @@ as $$
       coalesce(place.category_override, place.category) as category,
       place.is_visitable,
       place.is_sensitive,
-      place.status = 'active' as is_verified,
+      place.status <> 'pending'
+        or exists (select 1 from public.place_confirmations as confirmation where confirmation.place_id = place.id) as is_verified,
       extensions.ST_Distance(place.location, wanted.point)::double precision as distance_meters
     from public.places as place
     cross join wanted
@@ -467,6 +537,9 @@ grant execute on function public.similar_places(text, double precision, double p
 -- visitável e sensível; e a visita passa pelas mesmas regras de create_visit. O teste 00_guardrails
 -- lista as funções assim.
 --
+-- Se outra pessoa já criou o mesmo lugar e ele ainda não apareceu, a visita entra nele, sem avisar:
+-- amigos que vão juntos a um lugar novo não criam dois, e a resposta não conta que alguém já esteve lá.
+--
 -- p_device_*: onde a pessoa está, só para conferir se ela está no lugar. Exige o consentimento de
 -- localização, e nada guarda essa posição (seção 9.1). O aparelho pode mentir: a segunda visita e as
 -- sinalizações existem para isso.
@@ -496,6 +569,7 @@ declare
   v_is_sensitive boolean;
   v_verified_by text;
   v_place_id uuid;
+  v_place_is_known boolean;
 begin
   -- Só quem concluiu o cadastro. "for update" põe em fila os pedidos da mesma pessoa: dois toques em
   -- "Salvar" não criam dois lugares nem passam do limite do dia.
@@ -556,22 +630,33 @@ begin
     raise exception 'too_many_new_places';
   end if;
 
-  -- Mesmo nome quase no mesmo ponto é o mesmo lugar (D4).
-  if exists (
-    select 1
-    from public.places as place
-    where place.status in ('active', 'pending')
-      and private.normalize_search_text(place.name) = private.normalize_search_text(v_name)
-      and extensions.ST_DWithin(
-        place.location,
-        v_point,
-        (
-          select (parameter.value #>> '{}')::double precision
-          from public.app_parameters as parameter
-          where parameter.key = 'place_same_name_radius_meters'
-        )
+  -- Mesmo nome quase no mesmo ponto é o mesmo lugar (D4). Se a pessoa já o vê, o banco recusa e ela
+  -- escolhe na busca. Se ele ainda não apareceu para ela, a visita entra nele, mais abaixo.
+  select
+    place.id,
+    place.visible_at <= now()
+      or exists (
+        select 1 from public.visits as visit
+        where visit.place_id = place.id
+          and visit.user_id = v_user_id
       )
-  ) then
+  into v_place_id, v_place_is_known
+  from public.places as place
+  where place.status in ('active', 'pending')
+    and private.normalize_search_text(place.name) = private.normalize_search_text(v_name)
+    and extensions.ST_DWithin(
+      place.location,
+      v_point,
+      (
+        select (parameter.value #>> '{}')::double precision
+        from public.app_parameters as parameter
+        where parameter.key = 'place_same_name_radius_meters'
+      )
+    )
+  order by 2 desc, extensions.ST_Distance(place.location, v_point), place.id
+  limit 1;
+
+  if v_place_is_known then
     raise exception 'place_already_exists';
   end if;
 
@@ -609,12 +694,19 @@ begin
     v_verified_by := 'gps';
   elsif (
     -- Usuário de confiança (D6): lugares verificados em número suficiente, e nenhum que já existia.
-    select count(*) filter (where place.status = 'active' and place.verified_by in ('gps', 'second_visit'))
-        >= (
-          select (parameter.value #>> '{}')::int
-          from public.app_parameters as parameter
-          where parameter.key = 'trusted_user_min_places'
-        )
+    select
+      count(*) filter (
+        where (place.status = 'active' and place.verified_by = 'gps')
+          or exists (
+            select 1 from public.place_confirmations as confirmation
+            where confirmation.place_id = place.id
+              and confirmation.effective_at <= now()
+          )
+      ) >= (
+        select (parameter.value #>> '{}')::int
+        from public.app_parameters as parameter
+        where parameter.key = 'trusted_user_min_places'
+      )
       and count(*) filter (where place.status = 'merged') = 0
     from public.places as place
     where place.created_by = v_user_id
@@ -622,15 +714,22 @@ begin
     v_verified_by := 'trusted_user';
   end if;
 
-  insert into public.places as place (
-    name, location, city_id, category, is_visitable, is_sensitive, origin, status, created_by, verified_by
-  )
-  values (
-    v_name, v_point, v_city_id, p_category, v_is_visitable, v_is_sensitive, 'user',
-    case when v_verified_by is null then 'pending' else 'active' end,
-    v_user_id, v_verified_by
-  )
-  returning place.id into v_place_id;
+  if v_place_id is null then
+    -- "infinity": o gatilho da visita, logo abaixo, põe a hora em que o lugar aparece.
+    insert into public.places as place (
+      name, location, city_id, category, is_visitable, is_sensitive, origin, status, created_by,
+      verified_by, visible_at
+    )
+    values (
+      v_name, v_point, v_city_id, p_category, v_is_visitable, v_is_sensitive, 'user',
+      case when v_verified_by is null then 'pending' else 'active' end,
+      v_user_id, v_verified_by, 'infinity'
+    )
+    returning place.id into v_place_id;
+  elsif v_is_sensitive then
+    -- A outra pessoa pode ter escolhido uma categoria comum. Vale a proteção que esta pessoa viu (D5).
+    p_visibility := coalesce(p_visibility, 'private');
+  end if;
 
   return query
     select visit.id, visit.visibility, visit.publish_on, v_place_id, v_verified_by is not null

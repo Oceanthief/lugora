@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { chooseChip, goTo, newAccount, placeField, signOut, visible } from "./helpers";
+import { brDate, chooseChip, goTo, newAccount, placeField, signOut, visible } from "./helpers";
 
 /** Nomes únicos, e diferentes dos lugares de e2e_places.sql: os outros testes procuram aqueles pelo nome. */
 const unique = (name: string) => `${name} E2E ${Math.random().toString(36).slice(2, 7)}`;
@@ -17,6 +17,13 @@ async function openNewPlace(page: Page, name: string, category: string) {
   // O nome digitado na busca já vem preenchido.
   await expect(newPlaceForm(page).getByLabel("Nome do lugar")).toHaveValue(name);
   await newPlaceForm(page).getByLabel("Categoria").selectOption({ label: category });
+}
+
+/** O lugar novo e a confirmação dele só aparecem para os outros quando a visita aparece. */
+async function publishNow(page: Page) {
+  await savedPanel(page).getByRole("button", { name: "Publicar agora" }).click();
+  await savedPanel(page).getByRole("button", { name: "Sim, publicar agora" }).click();
+  await expect(savedPanel(page)).toContainText("Já aparece para os outros.");
 }
 
 async function saveVisit(page: Page) {
@@ -67,7 +74,7 @@ test.describe("lugar novo, com o GPS no lugar", () => {
   });
 });
 
-test("sem GPS, o lugar fica não verificado até outra pessoa registrar visita", async ({ page }) => {
+test("sem GPS, o lugar aparece com a visita e fica não verificado até a visita de outra pessoa", async ({ page }) => {
   const name = unique("Doceria Inventada");
   await newAccount(page, "lugarmapa");
   await openNewPlace(page, name, "Doceria");
@@ -86,6 +93,9 @@ test("sem GPS, o lugar fica não verificado até outra pessoa registrar visita",
   await expect(visible(page.getByText("Lugar novo, Doceria"))).toBeVisible();
   await saveVisit(page);
   await expect(savedPanel(page)).toContainText("Ele aparece como “não verificado”");
+  await expect(savedPanel(page)).toContainText(`Os outros veem o lugar a partir de ${brDate(1)}`);
+  await publishNow(page);
+  await expect(savedPanel(page)).not.toContainText("Os outros veem o lugar a partir de");
   await signOut(page);
 
   // Aceite: outra pessoa acha o lugar, com o selo.
@@ -94,13 +104,28 @@ test("sem GPS, o lugar fica não verificado até outra pessoa registrar visita",
   await placeField(page).fill(name);
   const option = visible(page.getByRole("button", { name: new RegExp(name) }));
   await expect(option).toContainText("Não verificado");
+
+  // O Quero ir lê o selo por outro caminho: confere lá também.
+  await goTo(page, "/quero-ir");
+  const addForm = visible(page.getByRole("form", { name: "Adicionar lugar" }));
+  await addForm.getByLabel("Lugar", { exact: true }).fill(name);
+  await addForm.getByRole("button", { name: new RegExp(name) }).first().click();
+  await addForm.getByRole("button", { name: "Salvar no Quero ir" }).click();
+  const wanted = visible(page.getByRole("list", { name: "Sua lista" })).getByRole("listitem").filter({ hasText: name });
+  await expect(wanted).toContainText("Não verificado");
+
+  await goTo(page, "/registrar");
+  await placeField(page).fill(name);
   await option.click();
   await saveVisit(page);
-  await expect(savedPanel(page)).toBeVisible();
 
-  // A segunda pessoa confirmou o lugar: o selo some.
+  // A visita da segunda pessoa apareceu: o lugar está confirmado, e o selo some.
+  await publishNow(page);
   await savedPanel(page).getByRole("button", { name: "Registrar outra visita" }).click();
   await placeField(page).fill(name);
   await expect(option).toBeVisible();
   await expect(option).not.toContainText("Não verificado");
+  await goTo(page, "/quero-ir");
+  await expect(wanted).toBeVisible();
+  await expect(wanted).not.toContainText("Não verificado");
 });

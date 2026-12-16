@@ -155,7 +155,7 @@ export const strings = {
       open: "Não achei o lugar",
       title: "Lugar novo",
       publicNote:
-        "Ele vai aparecer para todo mundo no Lugora, sem dizer quem criou. Não crie casas nem outros endereços particulares.",
+        "Primeiro, só você vê o lugar. Depois, ele aparece para todo mundo no Lugora, sem dizer quem criou. Não crie casas nem outros endereços particulares.",
       name: "Nome do lugar",
       category: "Categoria",
       categoryPlaceholder: "Escolha a categoria",
@@ -240,6 +240,8 @@ export const strings = {
       newPlaceVerified: (name: string) => `Lugar criado: ${name}.`,
       newPlaceUnverified: (name: string) =>
         `Lugar criado: ${name}. Ele aparece como “não verificado” até outra pessoa registrar uma visita nele.`,
+      newPlaceVisibleOn: (date: string) => `Os outros veem o lugar a partir de ${date}, sem dizer quem criou.`,
+      newPlaceVisibleAfterTrip: "Os outros veem o lugar quando a viagem acabar, sem dizer quem criou.",
       visibility: {
         public: "Pública: aparece para todo mundo no Lugora.",
         followers: "Seguidores: só quem segue você vê.",
@@ -409,7 +411,7 @@ export const strings = {
           "Sua resposta a cada consentimento, com a versão desta política.",
           "As visitas que você registrar, com a visibilidade que você escolher.",
           "Os lugares da sua lista Quero ir, com o link de onde você viu, se você colar um. Só você vê.",
-          "Os lugares que você criar. Eles aparecem para todo mundo, sem dizer que foi você. Se você excluir a conta, eles continuam, sem ligação com você.",
+          "Os lugares que você criar. Passado o prazo de publicação da visita, mesmo que ela seja “só eu”, eles aparecem para todo mundo, sem dizer que foi você. Se você excluir a conta, eles continuam, sem ligação com você.",
         ],
       },
       {

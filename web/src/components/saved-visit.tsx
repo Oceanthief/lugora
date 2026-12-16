@@ -67,9 +67,17 @@ export function SavedVisitPanel({
         {text.title}
       </h2>
       {visit.newPlace ? (
-        <p className="mt-2">
-          {visit.newPlace.isVerified ? text.newPlaceVerified(visit.newPlace.name) : text.newPlaceUnverified(visit.newPlace.name)}
-        </p>
+        <>
+          <p className="mt-2">
+            {visit.newPlace.isVerified ? text.newPlaceVerified(visit.newPlace.name) : text.newPlaceUnverified(visit.newPlace.name)}
+          </p>
+          {/* O lugar aparece junto com a visita, e também quando ela é "só eu". */}
+          {published ? null : (
+            <p className="mt-2 text-ink-muted">
+              {visit.tripId ? text.newPlaceVisibleAfterTrip : text.newPlaceVisibleOn(formatVisitDate(publishOn))}
+            </p>
+          )}
+        </>
       ) : null}
       <p className="mt-2">{text.visibility[visit.visibility]}</p>
 

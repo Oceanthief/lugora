@@ -32,17 +32,25 @@ Uma pergunta a mais custa um toque. Uma duplicata divide as visitas e as notas e
 
 **Quem criou não sai pela API,** nem como o lugar foi verificado, nem a hora da criação ou da mudança. Juntas, essas colunas diriam quem estava em que lugar e quando, antes de a visita aparecer (seção 7.5).
 
-**Não verificado:** é o `status` `pending`. Não há uma coluna `is_verified`, para não existir a mesma informação em dois lugares; as funções de busca devolvem esse campo calculado.
+**Esconder as colunas não basta** (achado da revisão automática de segurança, aprovado pelo Victor em 16/12/2026). Na primeira versão, o lugar aparecia na hora e o selo sumia assim que a segunda pessoa registrava visita. Quem consultasse a API várias vezes anotaria a hora em que o lugar surgiu. Quando a visita aparecesse, saberia quem a fez e a que horas, porque só quem criou visitou um lugar ainda não verificado. Agora os dois seguem o prazo de publicação das visitas:
+
+- **O lugar** aparece para os outros quando a primeira visita a ele pode aparecer (`places.visible_at`). Quem tem visita no lugar o vê na hora. Vale também para a visita "só eu": passado o prazo, o lugar aparece, sem dizer de quem é.
+- **A confirmação da segunda pessoa** fica em `place_confirmations`, e o RLS só mostra a linha quando a visita dela pode aparecer. É uma tabela à parte porque a hora não pode sair pela API e porque, assim, nada precisa rodar na hora certa (a mesma ideia do fim da viagem, no [ADR 0011](0011-publicacao-viagens-e-colunas-escondidas.md)).
+- **O gatilho `sync_new_place`** refaz as duas contas quando uma visita entra ou muda de hora (viagem que continua ou acaba, e "Publicar agora"). O que já apareceu não some.
+- **Amigos no mesmo lugar novo:** se a pessoa cria um lugar de mesmo nome, a até 50 m de um que ainda não apareceu para ela, a visita entra no que já existe. A resposta é a de um lugar novo, sem contar que alguém já esteve lá.
+
+**Não verificado:** é o `status` `pending` sem confirmação visível. Não há uma coluna `is_verified`; as funções de busca devolvem esse campo calculado.
 
 **Verificação pelo GPS:** a posição do aparelho vai só para a conta de distância (até 100 m), exige o consentimento de localização e não fica guardada. O app não a manda quando a margem de erro passa de 100 m.
 
-**Usuário de confiança:** 10 ou mais lugares próprios verificados pelo GPS ou por uma segunda visita, e nenhum que já existia (mesclado).
+**Usuário de confiança:** 10 ou mais lugares próprios verificados pelo GPS ou confirmados por uma segunda pessoa, e nenhum que já existia (mesclado).
 
 **Fechamento (mudança na D2, aprovada pelo Victor em 16/12/2026):** a visão fecha o lugar com 1 sinalização se não houver visita nos últimos 6 meses. Com o app novo, quase nenhum dos 19.419 lugares tem visita, e uma pessoa sozinha fecharia quase qualquer um. Por isso, lugar que nunca teve visita no Lugora precisa de 2 sinalizações, de pessoas diferentes. A regra de 1 sinalização vale só para o lugar que já teve visita, mas nenhuma nos últimos 6 meses. Entra na Entrega 2.
 
 ## Consequências
 
-- Um lugar novo aparece na busca na hora, antes da visita de quem o criou. Dá para ver que alguém criou aquele lugar, mas não quem nem quando.
+- Dois amigos que escrevem nomes diferentes para o mesmo lugar novo, antes do prazo, criam dois lugares: "Você quis dizer…?" não mostra o que ainda não apareceu. O aviso de "duplicado" (Entrega 2) existe para isso.
+- **Riscos que continuam:** com a visita pública, quem a vê num lugar não verificado deduz que aquela pessoa o criou. E quem consulta a API a cada minuto estima a hora do registro em casa, porque o prazo é de 24 horas: é o risco já aceito no [ADR 0011](0011-publicacao-viagens-e-colunas-escondidas.md). Quem cria com o GPS um lugar que outra pessoa já tinha criado vê o selo por um tempo, e pode deduzir que não foi a primeira.
 - O aparelho pode mentir a posição. A segunda visita, as sinalizações (Entrega 2) e o limite de 5 por dia existem para isso.
 - Uma pessoa com duas contas consegue verificar o próprio lugar. Sem uma tela de moderação, o risco fica aceito até o beta.
 - Só dá para criar lugares no Brasil, porque `cities` só tem cidades brasileiras. A Fatia 6 decide a lista mundial.

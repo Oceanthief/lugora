@@ -344,7 +344,8 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 - [x] Criar lugar dentro do registro, com checagem de duplicata num raio de 150 m (D4) e limite de 5 por dia. Migração `20261216125309_create_places_from_app`. O lugar nasce junto com a visita.
 - [x] Verificação (D6): GPS a até 100 m, segunda visita de outra pessoa ou usuário de confiança.
-- [x] Testes: 48 de banco, 35 de lógica e 3 de fluxo.
+- [x] O lugar novo e a confirmação da segunda pessoa só aparecem para os outros no prazo de publicação das visitas (aprovado pelo Victor em 16/12/2026).
+- [x] Testes: 67 de banco, 35 de lógica e 3 de fluxo.
 
 **Entrega 2, sinalizações:**
 
