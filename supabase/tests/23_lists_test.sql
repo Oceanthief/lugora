@@ -25,9 +25,9 @@ insert into public.places (id, name, location, city_id, is_visitable, gers_id) v
   ('88888888-0000-4000-8000-000000000001', 'Lanchonete de Teste', 'SRID=4326;POINT(0.5 0.5)', '99999999-0000-4000-8000-000000000001', true, 'test-snack'),
   ('88888888-0000-4000-8000-000000000002', 'Praça de Teste', 'SRID=4326;POINT(0.4 0.4)', '99999999-0000-4000-8000-000000000001', true, 'test-plaza');
 
--- Um lugar pendente (Fatia 5): a busca não o mostra, e a lista também não pode aceitá-lo.
+-- Um lugar mesclado: a busca não o mostra, e a lista também não pode aceitá-lo.
 insert into public.places (id, name, location, city_id, is_visitable, status, gers_id) values
-  ('88888888-0000-4000-8000-000000000003', 'Bar Pendente de Teste', 'SRID=4326;POINT(0.3 0.3)', '99999999-0000-4000-8000-000000000001', true, 'pending', 'test-pending');
+  ('88888888-0000-4000-8000-000000000003', 'Bar Mesclado de Teste', 'SRID=4326;POINT(0.3 0.3)', '99999999-0000-4000-8000-000000000001', true, 'merged', 'test-merged');
 
 create temporary table fx (label text primary key, id uuid);
 grant select, insert on fx to authenticated;
@@ -84,7 +84,7 @@ select throws_ok(
 select throws_ok(
   $$ insert into public.list_items (list_id, place_id) values ((select id from fx where label = 'lista_a'), '88888888-0000-4000-8000-000000000003') $$,
   '42501', null,
-  'lugar pendente, que a busca não mostra, não entra na lista'
+  'lugar mesclado, que a busca não mostra, não entra na lista'
 );
 
 -- O link "onde eu vi": só https, sem espaço e com tamanho limitado

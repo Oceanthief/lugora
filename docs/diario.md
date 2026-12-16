@@ -4,6 +4,15 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 
 ## 16/12/2026
 
+- **Fatia 5 começou**, com o plano aprovado pelo Victor, em duas entregas: criar lugar e informar problema.
+  - **Entrega 1 concluída** (PR #29, merge pelo Claude com o CI verde): o botão "Não achei o lugar" na tela Registrar cria o lugar junto com a visita. Antes, o app pergunta "Você quis dizer…?" se houver nome parecido a até 150 m. As decisões estão no [ADR 0014](decisoes/0014-criacao-de-lugares.md).
+  - Regra mudada com o aval do Victor: um lugar que nunca teve visita só fecha com 2 avisos de pessoas diferentes.
+  - Testes, depois de recriar o banco do zero: 441 de banco (71 novos), 388 de lógica (35 novos) e 10 de fluxo (3 novos).
+  - O limite de semelhança dos nomes (0,4) foi medido com 600 lugares reais de JF: pega de 92% a 100% das variações de nome e pergunta à toa em 11,5% dos casos.
+  - Privacidade: a revisão da sessão principal não achou nada, mas a revisão automática depois do push achou dois vazamentos, reproduzidos no banco local. O lugar novo aparecia antes da visita, e o selo sumia na hora em que outra pessoa registrava. Com o aval do Victor, os dois passaram a seguir o prazo de publicação das visitas. Uma terceira rodada achou mais um: uma nota inválida devolvia, na mensagem de erro, o id de um lugar escondido. Corrigido antes de ir para a nuvem.
+  - A regra nova deixou a busca lenta logo depois de uma carga (15 s, sem as estatísticas da tabela). Corrigido na própria função: 0,13 s no mesmo caso.
+  - Nuvem: o Victor aprovou o SQL final, e o Claude aplicou a migração `create_places_from_app`. Conferido só com leitura: sem login, nada; com login, ninguém escreve em `places` nem lê quem criou ou a que horas. Os 19.419 lugares continuam lá (316 MB de 500 MB).
+  - O Victor criou um lugar pelo celular, no preview, e funcionou.
 - **Fatia 4.1 concluída** (PR #28, merge pelo Claude com o CI verde): o Victor viu as duas versões de cada tela com fotos e seguiu as três sugestões do Claude.
   - Mapa: pílulas com a nota sobre o mapa calmo, escuro no tema escuro (Fatia 6). Perfil: capa, favoritos e diário em lista (Fatia 8). Feed: lista do mais recente, com o "Em alta" também no celular (Fatia 9). Os detalhes estão em [identidade.md](design/identidade.md#direções-das-próximas-telas).
   - Fotos: as que estavam na pasta são de outros autores (TripAdvisor, UFJF e Prefeitura). Serviram só para a comparação, no PC, e não foram para o repositório nem para o site.

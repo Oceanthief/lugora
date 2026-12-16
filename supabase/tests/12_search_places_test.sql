@@ -1,6 +1,6 @@
 -- Critérios de aceite da Fatia 3, com os nomes reais do diagnóstico de Juiz de Fora.
 begin;
-select plan(37);
+select plan(38);
 
 -- Tudo some no rollback do fim: assim, o teste não depende de a base já estar carregada.
 -- As visitas saem antes, porque apontam para os lugares.
@@ -159,7 +159,12 @@ select results_eq(
 );
 
 -- O que não deve aparecer
-select is_empty($$ select id from public.search_places('lugar') where name in ('Lugar Fechado', 'Lugar Pendente', 'Lugar Mesclado') $$, 'lugar fechado, pendente ou mesclado não aparece');
+select is_empty($$ select id from public.search_places('lugar') where name in ('Lugar Fechado', 'Lugar Mesclado') $$, 'lugar fechado ou mesclado não aparece');
+select results_eq(
+  $$ select name, is_verified from public.search_places('lugar pendente') union all select name, is_verified from public.search_places('viva gula') $$,
+  $$ values ('Lugar Pendente', false), ('Viva Gula', true) $$,
+  'lugar não verificado aparece, e a busca diz qual é'
+);
 select is((select count(*)::int from public.search_places('limite')), 10, 'devolve no máximo 10 lugares');
 select is_empty($$ select id from public.search_places('a') $$, 'uma letra só não busca');
 select is_empty($$ select id from public.search_places('%%') $$, '% não funciona como curinga');

@@ -1,3 +1,4 @@
+import { parseNewPlace, type NewPlace } from "./new-place";
 import { occasions, type Occasion } from "./occasions";
 
 /**
@@ -22,7 +23,10 @@ export function isVisibility(value: unknown): value is Visibility {
 
 /** O que a pessoa preencheu no registro rápido, antes de salvar. */
 export type VisitDraft = {
+  /** Vazio quando o lugar é novo. */
   placeId: string;
+  /** O lugar que não existe na base: nasce junto com a visita (D6). */
+  newPlace: NewPlace | null;
   /** AAAA-MM-DD. */
   visitedOn: string;
   rating: number | null;
@@ -37,6 +41,10 @@ export type VisitDraft = {
 export type VisitDraftError =
   | "placeRequired"
   | "placeUnavailable"
+  | "newPlaceInvalid"
+  | "newPlaceExists"
+  | "newPlaceOutside"
+  | "tooManyNewPlaces"
   | "dateRequired"
   | "dateInFuture"
   | "ratingRequired"
@@ -57,7 +65,7 @@ export function validateVisitDraft(
 ): VisitDraftErrors {
   const errors: VisitDraftErrors = {};
 
-  if (!draft.placeId) errors.placeId = "placeRequired";
+  if (!draft.placeId && !draft.newPlace) errors.placeId = "placeRequired";
 
   if (!draft.visitedOn) errors.visitedOn = "dateRequired";
   // Datas AAAA-MM-DD podem ser comparadas como texto.
@@ -105,6 +113,16 @@ export function visitErrorsFromDatabase(message: string | undefined): VisitDraft
     case "place_not_found":
     case "place_not_visitable":
       return { placeId: "placeUnavailable" };
+    case "invalid_place_name":
+    case "invalid_place_category":
+    case "invalid_place_position":
+      return { placeId: "newPlaceInvalid" };
+    case "place_already_exists":
+      return { placeId: "newPlaceExists" };
+    case "place_outside_cities":
+      return { placeId: "newPlaceOutside" };
+    case "too_many_new_places":
+      return { placeId: "tooManyNewPlaces" };
     case "visited_on_in_future":
       return { visitedOn: "dateInFuture" };
     case "too_many_tags":
@@ -130,7 +148,11 @@ export function parseVisitDraft(input: unknown): VisitDraft | null {
   if (typeof input !== "object" || input === null) return null;
   const raw = input as Record<string, unknown>;
 
-  if (!isUuid(raw.placeId)) return null;
+  // Ou um lugar da base, ou um lugar novo: nunca os dois.
+  const newPlace = raw.newPlace === null ? null : parseNewPlace(raw.newPlace);
+  if (raw.newPlace !== null && !newPlace) return null;
+  const placeId = newPlace ? "" : raw.placeId;
+  if (newPlace ? raw.placeId !== "" : !isUuid(placeId)) return null;
   if (typeof raw.visitedOn !== "string" || !ISO_DATE.test(raw.visitedOn)) return null;
   if (typeof raw.rating !== "number") return null;
   if (!Array.isArray(raw.occasions)) return null;
@@ -138,7 +160,8 @@ export function parseVisitDraft(input: unknown): VisitDraft | null {
   if (raw.visibility !== null && !isVisibility(raw.visibility)) return null;
 
   return {
-    placeId: raw.placeId,
+    placeId: placeId as string,
+    newPlace,
     visitedOn: raw.visitedOn,
     rating: raw.rating,
     occasions: [...new Set(raw.occasions as Occasion[])],

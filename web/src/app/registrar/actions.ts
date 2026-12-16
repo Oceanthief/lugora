@@ -65,6 +65,31 @@ export async function nearbyPlaces(position: Position, screenUserId: string): Pr
   return { places: (data ?? []).map(toPlaceResult), failed: Boolean(error) };
 }
 
+/**
+ * "Você quis dizer…?" (D4): os lugares de nome parecido em volta do ponto
+ * marcado para o lugar novo. É a posição do lugar, não a da pessoa.
+ */
+export async function similarPlaces(
+  name: string,
+  position: Position,
+  screenUserId: string,
+): Promise<PlaceSearchResult> {
+  if (typeof name !== "string" || typeof position !== "object" || position === null || !isValidPosition(position)) {
+    return { places: [], failed: true };
+  }
+
+  const session = await signedUpUser(screenUserId);
+  if (!("user" in session)) return { places: [], failed: true, ...session };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("similar_places", {
+    p_name: name,
+    p_latitude: position.latitude,
+    p_longitude: position.longitude,
+  });
+  return { places: (data ?? []).map(toPlaceResult), failed: Boolean(error) };
+}
+
 export type SavedVisit = {
   id: string;
   visibility: Visibility;
@@ -72,6 +97,8 @@ export type SavedVisit = {
   publishOn: string;
   /** Visita fora da cidade de residência: aparece quando a viagem acaba. */
   tripId: string | null;
+  /** Só quando a visita criou o lugar. */
+  newPlace: { name: string; isVerified: boolean } | null;
 };
 
 export type SaveVisitResult =
@@ -92,14 +119,27 @@ export async function saveVisit(input: unknown, screenUserId: string): Promise<S
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("create_visit", {
-    p_place_id: draft.placeId,
+  const visit = {
     p_visited_on: draft.visitedOn,
     p_rating: draft.rating,
     p_tag_ids: [...draft.occasions],
     // Sem escolha, o banco aplica o padrão: lugar sensível nasce "só eu".
     ...(draft.visibility ? { p_visibility: draft.visibility } : {}),
-  });
+  };
+  const { newPlace } = draft;
+  // O lugar novo e a visita entram juntos: se um falha, o outro também não fica.
+  const { data, error } = newPlace
+    ? await supabase.rpc("create_visit_at_new_place", {
+        ...visit,
+        p_name: newPlace.name,
+        p_category: newPlace.category,
+        p_latitude: newPlace.position.latitude,
+        p_longitude: newPlace.position.longitude,
+        ...(newPlace.device
+          ? { p_device_latitude: newPlace.device.latitude, p_device_longitude: newPlace.device.longitude }
+          : {}),
+      })
+    : await supabase.rpc("create_visit", { ...visit, p_place_id: draft.placeId });
 
   const row = data?.[0];
   if (error || !row || !isVisibility(row.visibility)) {
@@ -107,10 +147,13 @@ export async function saveVisit(input: unknown, screenUserId: string): Promise<S
     return fieldErrors ? { ok: false, errors: fieldErrors } : { ok: false, errors: {}, failed: true };
   }
 
+  // As duas funções devolvem a visita; só a do lugar novo traz também o lugar.
+  const created = newPlace ? (row as typeof row & { place_id: string; is_verified: boolean }) : null;
+
   // A API não diz se a visita entrou numa viagem (is_resident e trip_id não saem). A regra é a do
   // banco: fora da cidade de residência, ela entra na viagem aberta.
   const [{ data: place }, { data: home }, openTrip] = await Promise.all([
-    supabase.from("places").select("city_id").eq("id", draft.placeId).maybeSingle(),
+    supabase.from("places").select("city_id").eq("id", created?.place_id ?? draft.placeId).maybeSingle(),
     supabase.from("profiles_private").select("home_city_id").eq("user_id", session.user.id).maybeSingle(),
     getOpenTrip(),
   ]);
@@ -126,6 +169,7 @@ export async function saveVisit(input: unknown, screenUserId: string): Promise<S
       visibility: row.visibility,
       publishOn: row.publish_on,
       tripId: away ? (openTrip?.id ?? null) : null,
+      newPlace: newPlace && created ? { name: newPlace.name, isVerified: created.is_verified } : null,
     },
   };
 }

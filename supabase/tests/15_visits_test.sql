@@ -44,7 +44,7 @@ insert into public.places (id, name, location, city_id, category, is_visitable, 
   ('88888888-0000-4000-8000-000000000001', 'Lanchonete de Teste', 'SRID=4326;POINT(0.5 0.5)', '99999999-0000-4000-8000-000000000001', null, true, false, 'active', 'test-snack'),
   ('88888888-0000-4000-8000-000000000002', 'Hospital de Teste', 'SRID=4326;POINT(0.5 0.5)', '99999999-0000-4000-8000-000000000001', 'hospital', false, true, 'active', 'test-hospital'),
   ('88888888-0000-4000-8000-000000000003', 'Condomínio de Teste', 'SRID=4326;POINT(0.5 0.5)', '99999999-0000-4000-8000-000000000001', 'residential', false, false, 'active', 'test-condo'),
-  ('88888888-0000-4000-8000-000000000004', 'Lugar Pendente', 'SRID=4326;POINT(0.5 0.5)', '99999999-0000-4000-8000-000000000001', 'bar', true, false, 'pending', 'test-pending'),
+  ('88888888-0000-4000-8000-000000000004', 'Lugar Mesclado', 'SRID=4326;POINT(0.5 0.5)', '99999999-0000-4000-8000-000000000001', 'bar', true, false, 'merged', 'test-merged'),
   ('88888888-0000-4000-8000-000000000005', 'Lugar Fechado', 'SRID=4326;POINT(0.5 0.5)', '99999999-0000-4000-8000-000000000001', 'bar', true, false, 'closed', 'test-closed'),
   ('88888888-0000-4000-8000-000000000006', 'Serviço de Teste', 'SRID=4326;POINT(0.5 0.5)', '99999999-0000-4000-8000-000000000001', null, false, false, 'active', 'test-service');
 
@@ -92,7 +92,7 @@ select throws_ok(
 );
 select throws_ok(
   $$ select public.create_visit('88888888-0000-4000-8000-000000000004', current_date, 4, '{}') $$,
-  'P0001', 'place_not_found', 'lugar pendente não recebe visita'
+  'P0001', 'place_not_found', 'lugar mesclado não recebe visita: vale o principal'
 );
 select throws_ok(
   $$ select public.create_visit('88888888-0000-4000-8000-000000000001', current_date + 2, 4, '{}') $$,

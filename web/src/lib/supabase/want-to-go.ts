@@ -12,7 +12,7 @@ export const UNIQUE_VIOLATION = "23505";
 
 export type WantToGoEntry = {
   id: string;
-  place: { id: string; name: string; category: string | null };
+  place: { id: string; name: string; category: string | null; isVerified: boolean };
   cityName: string;
   sourceUrl: string | null;
   /** AAAA-MM-DD no horário de Brasília. A tela mostra a data, nunca a hora. */
@@ -27,20 +27,28 @@ export async function getMyWantToGo(): Promise<WantToGoEntry[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("list_items")
-    .select("id, source_url, created_at, lists!inner(kind), places(id, name, category, category_override, cities(name))")
+    .select(
+      "id, source_url, created_at, lists!inner(kind), places(id, name, category, category_override, status, cities(name), place_confirmations(place_id))",
+    )
     .eq("lists.kind", WANT_TO_GO)
     .order("created_at", { ascending: false });
   if (error) throw new Error("Não conseguimos carregar o Quero ir.", { cause: error });
 
   return (data ?? []).flatMap((row) => {
     const place = row.places;
-    // Lugar que deixou de aparecer na busca (mesclado, por exemplo) sai da tela; a Fatia 5 trata esses casos.
+    // Lugar que deixou de aparecer na busca (mesclado, por exemplo) sai da tela; a Entrega 2 da Fatia 5 trata esses casos.
     if (!place || !place.cities) return [];
     return [
       {
         id: row.id,
         // A correção feita por quem usa o app vale mais que a categoria importada (D3).
-        place: { id: place.id, name: place.name, category: place.category_override ?? place.category },
+        place: {
+          id: place.id,
+          name: place.name,
+          category: place.category_override ?? place.category,
+          // A mesma conta das buscas (D6): a confirmação só vem do banco quando já pode aparecer.
+          isVerified: place.status !== "pending" || place.place_confirmations !== null,
+        },
         cityName: place.cities.name,
         sourceUrl: row.source_url,
         addedOn: toSaoPauloDate(row.created_at),

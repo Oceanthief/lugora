@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { UnverifiedBadge } from "@/components/place-option";
 import { PlaceSummary } from "@/components/place-summary";
 import { RemoveFromListButton } from "@/components/remove-from-list-button";
 import { SignInPrompt } from "@/components/sign-in-prompt";
@@ -55,6 +56,7 @@ async function WantToGoContent() {
           {entries.map((entry) => (
             <li key={entry.id} className="rounded-card bg-surface p-4">
               <PlaceSummary place={entry.place} city={{ name: entry.cityName }} />
+              {entry.place.isVerified ? null : <UnverifiedBadge />}
               <div className="mt-3 flex flex-col gap-1 text-sm text-ink-muted">
                 {entry.sourceUrl ? <SourceLink url={entry.sourceUrl} /> : null}
                 <span>{text.addedOn(formatVisitDate(entry.addedOn))}</span>

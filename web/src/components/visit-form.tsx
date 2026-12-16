@@ -11,7 +11,9 @@ import { saveVisit, type SavedVisit } from "@/app/registrar/actions";
 import { PlaceSearch } from "@/components/place-search";
 import { SavedVisitPanel } from "@/components/saved-visit";
 import { strings } from "@/content/pt-BR";
+import { isSensitiveCategory } from "@/lib/categories";
 import { formatRating, toISODate } from "@/lib/format";
+import type { NewPlace } from "@/lib/new-place";
 import { occasions, type Occasion } from "@/lib/occasions";
 import type { PlaceResult } from "@/lib/places";
 import {
@@ -104,6 +106,8 @@ function VisitFields({
   onSaved,
 }: VisitFormProps & { today: string; onSaved: (visit: SavedVisit) => void }) {
   const [place, setPlace] = useState<PlaceResult | null>(null);
+  // O lugar que não existe na base: só é criado ao salvar, junto com a visita.
+  const [newPlace, setNewPlace] = useState<NewPlace | null>(null);
   const [visitedOn, setVisitedOn] = useState(today);
   const [rating, setRating] = useState<number | null>(null);
   const [selected, setSelected] = useState<readonly Occasion[]>([]);
@@ -113,19 +117,27 @@ function VisitFields({
   const [failed, setFailed] = useState(false);
   const [saving, startSaving] = useTransition();
 
-  const shownVisibility = visibility ?? defaultVisibilityFor(place, defaultVisibility);
+  const isSensitive = newPlace ? isSensitiveCategory(newPlace.category) : Boolean(place?.isSensitive);
+  const shownVisibility = visibility ?? defaultVisibilityFor({ isSensitive }, defaultVisibility);
 
   function choosePlace(next: PlaceResult | null) {
     setPlace(next);
+    setNewPlace(null);
     // Lugar sensível volta para o padrão, "só eu", mesmo que a pessoa tenha escolhido antes.
     if (next?.isSensitive) setVisibility(null);
+  }
+
+  function chooseNewPlace(next: NewPlace) {
+    setPlace(null);
+    setNewPlace(next);
+    if (isSensitiveCategory(next.category)) setVisibility(null);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
 
-    const draft: VisitDraft = { placeId: place?.id ?? "", visitedOn, rating, occasions: selected, visibility };
+    const draft: VisitDraft = { placeId: place?.id ?? "", newPlace, visitedOn, rating, occasions: selected, visibility };
     const found = validateVisitDraft(draft, today, maxOccasions);
     setErrors(found);
     setFailed(false);
@@ -155,6 +167,8 @@ function VisitFields({
           canUseLocation={canUseLocation}
           selected={place}
           onSelect={choosePlace}
+          newPlace={newPlace}
+          onCreate={chooseNewPlace}
           fieldClass={fieldClass}
           invalid={Boolean(errors.placeId)}
           describedBy={errors.placeId ? "place-error" : undefined}
@@ -243,7 +257,7 @@ function VisitFields({
           ))}
         </div>
         <p id="visibility-note" className="mt-2 text-sm text-ink-muted">
-          {place?.isSensitive
+          {isSensitive
             ? shownVisibility === "private"
               ? text.sensitiveDefault
               : text.sensitiveWarning
