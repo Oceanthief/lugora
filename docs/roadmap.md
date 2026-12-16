@@ -349,9 +349,10 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Entrega 2, sinalizações:**
 
-- [ ] Migração de `place_flags`. Sinalizações: fechou de vez, fechou temporariamente, mudou de endereço, categoria errada, duplicado.
-- [ ] Regras de fechamento (D2) e de correção de categoria (D3). Mudança aprovada pelo Victor em 16/12/2026: lugar que nunca teve visita no Lugora só fecha com 2 sinalizações de pessoas diferentes. O fechamento com 1 só vale para lugar que já teve visita, mas nenhuma nos últimos 6 meses. Só sinaliza quem tem pelo menos 3 visitas.
-- [ ] Testes de cada regra.
+- [x] Migração de `place_flags` (`20261216141012_create_place_flags`). Sinalizações: fechou de vez, fechou temporariamente, mudou de endereço, categoria errada, duplicado.
+- [x] Regras de fechamento (D2) e de correção de categoria (D3). Mudança aprovada pelo Victor em 16/12/2026: lugar que nunca teve visita no Lugora só fecha com 2 sinalizações de pessoas diferentes. O fechamento com 1 só vale para lugar que já teve visita, mas nenhuma nos últimos 6 meses. Só sinaliza quem tem pelo menos 3 visitas.
+- [x] "Informar problema" em Registrar, abaixo do lugar escolhido, e no Quero ir. Selo "Fechado" no Quero ir, na lista e no balão do mapa.
+- [x] Testes de cada regra: 66 de banco, 13 de lógica, 1 da importação e 1 de fluxo, com duas pessoas.
 
 **Aceite:**
 

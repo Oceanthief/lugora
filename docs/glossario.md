@@ -21,7 +21,8 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | Seguir | `follows` | |
 | Convite | `invites` | |
 | Denúncia | `content_reports` | moderação de conteúdo |
-| Sinalização | `place_flags` | "fechou", "categoria errada" etc. (D2) |
+| Sinalização | `place_flags` | "fechou", "categoria errada" etc. (D2). Na tela, "Informar problema" e "aviso". `status`: `pending`, `confirmed` (mudou o lugar) ou `canceled` (houve visita depois) |
+| Revisão de lugares | `private.place_reviews` | view fora da API, com o que espera a moderação da Fase 2 |
 | CategoriaMapa | `category_map` | D3 e D5 |
 | ImportacaoOverture | `overture_imports` | uma linha por atualização |
 | Evento | `events` | métricas do produto |

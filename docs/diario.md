@@ -13,6 +13,9 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - A regra nova deixou a busca lenta logo depois de uma carga (15 s, sem as estatísticas da tabela). Corrigido na própria função: 0,13 s no mesmo caso.
   - Nuvem: o Victor aprovou o SQL final, e o Claude aplicou a migração `create_places_from_app`. Conferido só com leitura: sem login, nada; com login, ninguém escreve em `places` nem lê quem criou ou a que horas. Os 19.419 lugares continuam lá (316 MB de 500 MB).
   - O Victor criou um lugar pelo celular, no preview, e funcionou.
+  - **Entrega 2** (PR #30): o "Informar problema", em Registrar e no Quero ir. Dois avisos de pessoas diferentes fecham o lugar ou corrigem a categoria. O lugar fechado sai da busca e fica na lista e no mapa de quem já tinha, com o selo "Fechado". Os outros avisos ficam guardados para revisão. O Victor aprovou o SQL antes da tela.
+  - Testes da Entrega 2: 507 de banco (66 novos), 401 de lógica (13 novos), 145 da importação (1 novo) e 11 de fluxo (1 novo, com duas contas).
+  - A CI achou um defeito da Entrega 1: tocar em "Continuar" com o mapa ainda deslizando perdia o ponto marcado. Medido no PC: com o toque até 0,08 s depois de soltar o mapa, funcionava 1 vez em 12. Corrigido: 12 em 12.
 - **Fatia 4.1 concluída** (PR #28, merge pelo Claude com o CI verde): o Victor viu as duas versões de cada tela com fotos e seguiu as três sugestões do Claude.
   - Mapa: pílulas com a nota sobre o mapa calmo, escuro no tema escuro (Fatia 6). Perfil: capa, favoritos e diário em lista (Fatia 8). Feed: lista do mais recente, com o "Em alta" também no celular (Fatia 9). Os detalhes estão em [identidade.md](design/identidade.md#direções-das-próximas-telas).
   - Fotos: as que estavam na pasta são de outros autores (TripAdvisor, UFJF e Prefeitura). Serviram só para a comparação, no PC, e não foram para o repositório nem para o site.
