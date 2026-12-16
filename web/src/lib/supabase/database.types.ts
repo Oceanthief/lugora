@@ -125,6 +125,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"list_items": {
+                  Row: {
+                    "created_at": string,"id": string,"list_id": string,"place_id": string,"source_url": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"list_id": string,"place_id": string,"source_url"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"list_id"?: string,"place_id"?: string,"source_url"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "list_items_list_id_fkey"
+      columns: ["list_id"]
+isOneToOne: false
+      referencedRelation: "lists"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "list_items_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lists": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lists_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"overture_imports": {
                   Row: {
                     "added": number,"changed": number,"created_at": string,"flagged": number,"id": string,"in_review": number,"merged": number,"not_visitable": number,"ran_at": string,"reconciled": number,"release": string,"removed": number,"updated_at": string
