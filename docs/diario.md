@@ -4,10 +4,12 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 
 ## 16/12/2026
 
-- **Fatia 4.3 pronta no PC** (PR #27): a aba Quero ir usa dados reais. Salva um lugar pela busca, com o link de onde você viu, mostra a lista e tira dela.
+- **Fatia 4.3 concluída** (PR #27, merge pelo Claude com o CI verde): a aba Quero ir usa dados reais. Salva um lugar pela busca, com o link de onde você viu, mostra a lista e tira dela.
   - Banco: `lists` e `list_items`, só para a dona. Mudança em relação ao plano: só entra lugar que aparece na busca.
   - Testes: 370 de banco (25 novos), 370 de lógica (36 novos) e 7 de fluxo (1 novo).
-  - Falta a nuvem: aplicar a migração, cadastrar o endereço do preview no Turnstile e testar no celular.
+  - Nuvem: o Victor aprovou o SQL e o Claude aplicou a migração `create_lists`. As permissões foram conferidas na nuvem, só com leitura: sem login, nada; com login, só a própria lista. Antes da migração, a aba dava erro no preview, como esperado.
+  - O Victor testou no celular e funcionou.
+  - Revisão de privacidade feita pela sessão principal, com a lista do `revisor-privacidade`: sem achados.
 - No dia 15, a memória do PC acabou durante os testes do banco e o Docker travou. O Victor reiniciou o Windows, e os mesmos testes passaram em 11 segundos.
 
 ## 15/12/2026

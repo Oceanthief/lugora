@@ -11,9 +11,9 @@
 | Fatia | Estado |
 | --- | --- |
 | 0 a 4 | Concluídas, na `main`. A Fatia 4 entrou em 15/12/2026 (PR #11). O cronômetro no celular passou para a Fatia 4.2. |
-| 4.1 Protótipos visuais (curta) | **Pausada** enquanto a 4.3 anda (também ficou pausada durante a 4.2). O PR #21 está na `main` desde 15/12 (com o #11), com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) entraram com o #22, em 15/12. |
+| 4.1 Protótipos visuais (curta) | **Em andamento** de novo (ficou pausada durante a 4.2 e a 4.3). O PR #21 está na `main` desde 15/12 (com o #11), com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) entraram com o #22, em 15/12. |
 | 4.2 Nuvem de homologação (curta) | **Concluída** em 15/12/2026 (PR #26, merge pelo Claude com o CI verde). O Lugora funciona no preview, também no celular: login por código com captcha, cadastro, "Perto de você", busca e registro em menos de 20 segundos. Passo a passo e resultados no [guia da nuvem](guia-da-nuvem.md) e no roadmap. |
-| 4.3 "Quero ir" de verdade (curta) | **Em andamento**, no PR #27. Pronta e testada no PC: 370 testes de banco, 370 de lógica e 7 de fluxo. Falta aplicar a migração `create_lists` na nuvem, cadastrar o endereço do preview no Turnstile e testar no celular. |
+| 4.3 "Quero ir" de verdade (curta) | **Concluída** em 16/12/2026 (PR #27, merge pelo Claude com o CI verde). A lista usa dados reais e só a dona vê. Testada pelo Victor no celular, pelo preview. 370 testes de banco, 370 de lógica e 7 de fluxo. |
 | 5 a 10 | A fazer. |
 
 
@@ -37,11 +37,7 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-| PR | O quê | Falta |
-| --- | --- | --- |
-| #27 | Fatia 4.3, "Quero ir" de verdade | Migração na nuvem, endereço no Turnstile e teste no celular |
-
-O #26 (Fatia 4.2) entrou na `main` em 15/12/2026, com merge pelo Claude. A branch `fatia/04.2-nuvem` continua no GitHub: o preview dela é a entrada da homologação até a próxima fatia.
+Nenhum, em 16/12/2026. O #27 (Fatia 4.3) entrou na `main` nesse dia e o #26 (Fatia 4.2) em 15/12, os dois com merge pelo Claude. A branch `fatia/04.3-quero-ir` continua no GitHub: o preview dela é a entrada da homologação até a próxima fatia. A `fatia/04.2-nuvem` não é mais necessária.
 
 Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main`, e o do #16 e do #21 na branch da Fatia 4. Em 15/12/2026, o do #22 (auditoria e os dois commits que tinham ficado fora do #21) e o do #23 (merge pelo Claude), na branch da Fatia 4. No mesmo dia, o Claude fez o merge do #11 na `main`, com o CI todo verde. Depois, também na `main`, fez o merge do #24 (memória do projeto) e dos três PRs do Dependabot: #2 (`actions/checkout` v7), #5 (`actions/setup-python` v7) e #12 (DuckDB 2.0.1 ou mais nova). Antes, pediu ao Dependabot para refazer os três em cima da `main` atual, e o CI passou em todos. O CI da `main` passou depois dos merges.
 
@@ -55,9 +51,9 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 | --- | --- | --- |
 | PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória. Os protótipos (`/prototipos`) não precisam do banco |
 | Celular na mesma Wi-Fi | `http://IP-do-PC:3000` | Abre, mas sem GPS e sem instalar, porque não é HTTPS |
-| Preview da Vercel | https://lugora-git-fatia-042-nuvem-oceanthief.vercel.app | Branch da Fatia 4.2. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
+| Preview da Vercel | https://lugora-git-fatia-043-quero-ir-oceanthief.vercel.app | Branch da Fatia 4.3. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
 | Supabase na nuvem | projeto `lugora-homologacao` | Ativo desde 15/12/2026, com todas as migrações, a configuração do login, o SMTP do Resend e o captcha ligado. Dados: 219 países, 5.571 cidades e 19.419 lugares (317 MB de 500 MB). Volta a pausar depois de 7 dias sem uso |
-| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, o preview da branch da Fatia 4.2 |
+| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, inclui o preview da branch da Fatia 4.3 |
 
 ## Decisões da entrevista de 03/12/2026
 
@@ -104,18 +100,15 @@ Três pontos estão fora da visão v0.5.1. O Victor aprovou os três, e eles vir
 
 ## Próximos passos, em ordem
 
-1. **Fechar a Fatia 4.3** (PR #27):
-   - o Victor aprova o SQL e o Claude aplica a migração na nuvem;
-   - o Victor acrescenta o endereço do preview no widget do Turnstile (veja "Riscos conhecidos");
-   - o Victor testa no celular, e o Claude faz o merge com o CI verde.
-2. Fatia 4.1, que volta quando a 4.3 fechar:
+1. **Fatia 4.1:**
    - Victor põe as fotos em `Imagens\lugora-prototipos`, com o nome do lugar no arquivo;
    - o Claude roda `npm run fotos:prototipos` e tira os prints de novo;
    - o Victor escolhe A ou B de cada tela. Os três pontos fora da visão foram aprovados em 04/12 (veja "Decisões dos protótipos");
    - a escolha vai para `docs/design/identidade.md` e a página `/prototipos` sai do app.
-3. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
-4. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
-5. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
+2. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
+3. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
+4. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
+5. Depois da 4.1, a Fatia 5 (lugares novos e sinalizações).
 6. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
 
 ## Riscos conhecidos
