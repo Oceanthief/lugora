@@ -24,7 +24,7 @@ Se não der para escrever a hipótese de uma ideia, ela ainda não está madura 
 | 2 | Importar listas salvas do Google Maps | Aguardando a Fase 0 |
 | 3 | Territórios e áreas em disputa no mapa de países | Aguardando a Fatia 6 |
 | 4 | Editar e excluir uma visita | Aguardando |
-| 5 | Editar o perfil (nome, nome de usuário e cidade) | Aguardando |
+| 5 | Editar o perfil (nome, nome de usuário e cidade) | Nome promovido para a Fatia 8; nome de usuário e cidade arquivados |
 
 ## Ideias
 
@@ -88,7 +88,9 @@ Se não der para escrever a hipótese de uma ideia, ela ainda não está madura 
   - **Nome:** custo baixo. O banco já permite; falta a tela, com as mesmas validações do cadastro. Corrigir um nome errado pode usar a exceção de "dados errados" da regra de promoção.
   - **Nome de usuário:** aparece no endereço público do perfil. Trocar quebra links antigos e libera o nome antigo para outra pessoa, que poderia se passar pela anterior. Precisa de regra: intervalo mínimo entre trocas e o nome antigo reservado por um tempo.
   - **Cidade de residência:** decide se cada visita é de morador ou de visitante (`is_resident`), o atraso de publicação e as abas do mapa. Trocar não pode reescrever as visitas antigas, e é dado privado (seção 9.3). É regra de produto, então precisa de decisão do Victor antes.
-- **Status:** aguardando. Lugar natural: a Fatia 8, junto com a tela de capa e bio.
+- **Status:** decidida em 15/12/2026.
+  - **Nome:** promovido para a Fatia 8 pela exceção de "dados errados" da regra de promoção. Entra junto com a tela de capa e bio.
+  - **Nome de usuário e cidade de residência:** arquivados (ver "Arquivadas"). Decisão do Victor: depois do cadastro, só o nome muda.
 
 ## Como adicionar uma ideia
 
@@ -109,4 +111,11 @@ Copie o bloco abaixo, preencha e adicione uma linha no resumo.
 
 Ideias descartadas ficam aqui com o motivo, para a decisão não ser rediscutida do zero.
 
-_Nenhuma por enquanto._
+### Trocar o nome de usuário e a cidade de residência (parte da ideia 5)
+
+- **Data:** 15/12/2026
+- **Decisão:** o Victor decidiu que, depois do cadastro, só o nome pode ser editado. O nome de usuário e a cidade de residência ficam fixos.
+- **Motivo:**
+  - **Nome de usuário:** está no endereço público do perfil. Trocar quebraria links antigos e liberaria o nome antigo para outra pessoa se passar pela anterior.
+  - **Cidade de residência:** decide se cada visita é de morador ou de visitante (`is_resident`), o atraso de publicação e as abas do mapa. Trocar mexeria nos números de morador × visitante.
+- **Quando rever:** se a Fase 0 ou a Fase 1 mostrarem pessoas que mudaram de cidade ou erraram o nome de usuário e criaram outra conta por isso.
