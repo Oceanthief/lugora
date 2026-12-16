@@ -14,7 +14,8 @@
 | 4.1 Protótipos visuais (curta) | **Concluída** em 16/12/2026 (PR #21 e PR #28). O Victor escolheu uma direção para o mapa, o perfil e o feed (veja "Decisões dos protótipos"). A página `/prototipos` saiu do app e fica no histórico do git, no commit `ded2e3a`. |
 | 4.2 Nuvem de homologação (curta) | **Concluída** em 15/12/2026 (PR #26, merge pelo Claude com o CI verde). O Lugora funciona no preview, também no celular: login por código com captcha, cadastro, "Perto de você", busca e registro em menos de 20 segundos. Passo a passo e resultados no [guia da nuvem](guia-da-nuvem.md) e no roadmap. |
 | 4.3 "Quero ir" de verdade (curta) | **Concluída** em 16/12/2026 (PR #27, merge pelo Claude com o CI verde). A lista usa dados reais e só a dona vê. Testada pelo Victor no celular, pelo preview. 370 testes de banco, 370 de lógica e 7 de fluxo. |
-| 5 a 10 | A fazer. |
+| 5 Lugares novos e sinalizações | **Em andamento** desde 16/12/2026, em duas entregas, cada uma com uma migração e um PR. A Entrega 1 (criar lugar) está pronta no PC e no PR #29; falta o Victor aprovar o SQL para a nuvem. A Entrega 2 (informar problema) vem depois. |
+| 6 a 10 | A fazer. |
 
 
 **Verificação da Fatia 4 no PC (04/12/2026):**
@@ -37,7 +38,11 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-Nenhum, em 16/12/2026. O #27 (Fatia 4.3) e o #28 (fim da Fatia 4.1) entraram na `main` nesse dia, e o #26 (Fatia 4.2) em 15/12, todos com merge pelo Claude. A branch `fatia/04.3-quero-ir` continua no GitHub: o preview dela é a entrada da homologação até a próxima fatia. A `fatia/04.2-nuvem` não é mais necessária.
+| PR | O quê | Falta |
+| --- | --- | --- |
+| #29 | Fatia 5, Entrega 1: criar lugar ([ADR 0014](decisoes/0014-criacao-de-lugares.md)) | O Victor aprovar o SQL, a migração `create_places_from_app` ir para a nuvem e o teste no celular |
+
+O #27 (Fatia 4.3) e o #28 (fim da Fatia 4.1) entraram na `main` nesse dia, e o #26 (Fatia 4.2) em 15/12, todos com merge pelo Claude. A branch `fatia/04.3-quero-ir` continua no GitHub: o preview dela é a entrada da homologação até a Fatia 5 entrar na `main`. A `fatia/04.2-nuvem` não é mais necessária.
 
 Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main`, e o do #16 e do #21 na branch da Fatia 4. Em 15/12/2026, o do #22 (auditoria e os dois commits que tinham ficado fora do #21) e o do #23 (merge pelo Claude), na branch da Fatia 4. No mesmo dia, o Claude fez o merge do #11 na `main`, com o CI todo verde. Depois, também na `main`, fez o merge do #24 (memória do projeto) e dos três PRs do Dependabot: #2 (`actions/checkout` v7), #5 (`actions/setup-python` v7) e #12 (DuckDB 2.0.1 ou mais nova). Antes, pediu ao Dependabot para refazer os três em cima da `main` atual, e o CI passou em todos. O CI da `main` passou depois dos merges.
 
@@ -79,6 +84,10 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 
 Depois do cadastro, só o **nome** pode ser editado (tarefa da Fatia 8). O nome de usuário e a cidade de residência ficam fixos. Os motivos estão nas ideias arquivadas, em [ideias-para-depois.md](ideias-para-depois.md).
 
+## Decisão sobre fechar lugares (16/12/2026)
+
+Um lugar que nunca teve visita no Lugora só fecha com 2 avisos de pessoas diferentes. O fechamento com 1 aviso vale só para o lugar que já teve visita, mas nenhuma nos últimos 6 meses. Sem isso, uma pessoa sozinha poderia fechar quase toda a base, que ainda não tem visitas. Entra na Entrega 2 da Fatia 5 ([ADR 0014](decisoes/0014-criacao-de-lugares.md)).
+
 ## Decisões dos protótipos
 
 **Visual, em 16/12/2026.** Os detalhes estão em [identidade.md](design/identidade.md#direções-das-próximas-telas).
@@ -108,12 +117,13 @@ Depois do cadastro, só o **nome** pode ser editado (tarefa da Fatia 8). O nome 
 
 ## Próximos passos, em ordem
 
-1. **Fatia 5** (lugares novos e sinalizações): plano curto para o Victor aprovar antes de codar.
-2. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
-3. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
-4. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
-5. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
-6. Victor, sem pressa: juntar fotos próprias ou com licença para as telas do README e do portfólio. As dos protótipos são de outros autores e não podem ser publicadas.
+1. **Fatia 5, Entrega 1** (PR #29): o Victor aprova o SQL, o Claude aplica a migração na nuvem, o endereço novo entra no widget do Turnstile, o Victor testa no celular e o Claude faz o merge.
+2. **Fatia 5, Entrega 2** (informar problema): mostrar o SQL antes, como sempre.
+3. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
+4. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
+5. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
+6. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
+7. Victor, sem pressa: juntar fotos próprias ou com licença para as telas do README e do portfólio. As dos protótipos são de outros autores e não podem ser publicadas.
 
 ## Riscos conhecidos
 
