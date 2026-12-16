@@ -14,7 +14,7 @@
 | 4.1 Protótipos visuais (curta) | **Concluída** em 16/12/2026 (PR #21 e PR #28). O Victor escolheu uma direção para o mapa, o perfil e o feed (veja "Decisões dos protótipos"). A página `/prototipos` saiu do app e fica no histórico do git, no commit `ded2e3a`. |
 | 4.2 Nuvem de homologação (curta) | **Concluída** em 15/12/2026 (PR #26, merge pelo Claude com o CI verde). O Lugora funciona no preview, também no celular: login por código com captcha, cadastro, "Perto de você", busca e registro em menos de 20 segundos. Passo a passo e resultados no [guia da nuvem](guia-da-nuvem.md) e no roadmap. |
 | 4.3 "Quero ir" de verdade (curta) | **Concluída** em 16/12/2026 (PR #27, merge pelo Claude com o CI verde). A lista usa dados reais e só a dona vê. Testada pelo Victor no celular, pelo preview. 370 testes de banco, 370 de lógica e 7 de fluxo. |
-| 5 Lugares novos e sinalizações | **Em andamento** desde 16/12/2026, em duas entregas, cada uma com uma migração e um PR. A Entrega 1 (criar lugar) está pronta no PC e no PR #29; falta o Victor aprovar o SQL para a nuvem. A Entrega 2 (informar problema) vem depois. |
+| 5 Lugares novos e sinalizações | **Em andamento** desde 16/12/2026, em duas entregas, cada uma com uma migração e um PR. A Entrega 1 (criar lugar) está no PR #29, com a migração já na nuvem; falta o teste do Victor no celular. A Entrega 2 (informar problema) vem depois. |
 | 6 a 10 | A fazer. |
 
 
@@ -40,7 +40,7 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 | PR | O quê | Falta |
 | --- | --- | --- |
-| #29 | Fatia 5, Entrega 1: criar lugar ([ADR 0014](decisoes/0014-criacao-de-lugares.md)) | O Victor aprovar o SQL, a migração `create_places_from_app` ir para a nuvem e o teste no celular |
+| #29 | Fatia 5, Entrega 1: criar lugar ([ADR 0014](decisoes/0014-criacao-de-lugares.md)) | O teste do Victor no celular. A migração `create_places_from_app` já está na nuvem |
 
 O #27 (Fatia 4.3) e o #28 (fim da Fatia 4.1) entraram na `main` nesse dia, e o #26 (Fatia 4.2) em 15/12, todos com merge pelo Claude. A branch `fatia/04.3-quero-ir` continua no GitHub: o preview dela é a entrada da homologação até a Fatia 5 entrar na `main`. A `fatia/04.2-nuvem` não é mais necessária.
 
@@ -56,9 +56,9 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 | --- | --- | --- |
 | PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória |
 | Celular na mesma Wi-Fi | `http://IP-do-PC:3000` | Abre, mas sem GPS e sem instalar, porque não é HTTPS |
-| Preview da Vercel | https://lugora-git-fatia-043-quero-ir-oceanthief.vercel.app | Branch da Fatia 4.3. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
+| Preview da Vercel | https://lugora-git-fatia-05-lugares-novos-oceanthief.vercel.app | Branch da Fatia 5, Entrega 1. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
 | Supabase na nuvem | projeto `lugora-homologacao` | Ativo desde 15/12/2026, com todas as migrações, a configuração do login, o SMTP do Resend e o captcha ligado. Dados: 219 países, 5.571 cidades e 19.419 lugares (317 MB de 500 MB). Volta a pausar depois de 7 dias sem uso |
-| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, inclui o preview da branch da Fatia 4.3 |
+| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, inclui os previews das branches da Fatia 4.3 e da Fatia 5 |
 
 ## Decisões da entrevista de 03/12/2026
 
@@ -117,7 +117,7 @@ Um lugar que nunca teve visita no Lugora só fecha com 2 avisos de pessoas difer
 
 ## Próximos passos, em ordem
 
-1. **Fatia 5, Entrega 1** (PR #29): o Victor aprova o SQL, o Claude aplica a migração na nuvem, o endereço novo entra no widget do Turnstile, o Victor testa no celular e o Claude faz o merge.
+1. **Fatia 5, Entrega 1** (PR #29): o Victor testa no celular e o Claude faz o merge.
 2. **Fatia 5, Entrega 2** (informar problema): mostrar o SQL antes, como sempre.
 3. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
 4. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
