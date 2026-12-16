@@ -83,6 +83,20 @@ python importar_divisoes.py --atualizar
 - **Depois de um `npx supabase db reset`,** rode de novo: o reset apaga a carga e deixa só o que está no seed.
 - **Resultado na release 2026-10-21.0:** 5.571 municípios, 219 países e territórios (97 MB + 188 MB no banco), Juiz de Fora com 1.436,8 km². Com a cópia local, a execução leva de 2 a 3 minutos; na primeira vez, soma-se o download.
 
+## Cidades do mundo (`importar_cidades_mundo.py`)
+
+Carrega as cidades do exterior, como pontos, para o "Já estive" ([ADR 0015](../../docs/decisoes/0015-cidades-do-mundo.md)). Rode depois do `importar_divisoes.py`.
+
+```bash
+python importar_cidades_mundo.py      # usa a cópia local, se houver
+python importar_cidades_mundo.py --atualizar
+```
+
+- **Corte:** as mais conhecidas de cada país e os destinos pequenos com nome em vários idiomas. A regra está em `is_listed`, com testes.
+- **Ajustes:** `cidades_ajustes.csv` corrige nomes e inclui cidades que o corte deixaria de fora. Para pôr uma cidade, acrescente o `gers_id` dela e rode com `--atualizar`.
+- **Também:** os 53 territórios (Porto Rico, Hong Kong, Aruba) e o ponto da sede das cidades do Brasil.
+- **Resultado na release 2026-10-21.0:** 87.968 cidades em 249 países e territórios, cerca de 35 MB no banco.
+
 ## Lugares de Juiz de Fora (`importar_lugares.py`)
 
 Carrega no banco os lugares do snapshot gerado pelo `relatorio_jf.py`, com as regras da seção 7.2:
