@@ -382,9 +382,10 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 **Entrega 1, "Já estive":**
 
 - [x] Fonte da lista mundial de cidades ([ADR 0015](decisoes/0015-cidades-do-mundo.md)): 87.968 cidades do Overture, como pontos, escolhidas por relevância.
-- [ ] Migração de `marked_cities` (`20261216191438_create_marked_cities`). Só a própria pessoa vê as cidades que marcou. O ano é opcional.
-- [ ] Tela "Já estive" no fim do cadastro (dá para pular) e no perfil. As cidades marcadas aparecem no mapa, com uma cor mais clara que a de 1 lugar registrado.
-- [ ] Estatísticas: a cidade marcada conta em cidades e países, mas não em lugares e visitas.
+- [x] Migração de `marked_cities` (`20261216191438_create_marked_cities`). Só a própria pessoa vê as cidades que marcou. O ano é opcional.
+- [x] Tela "Já estive" no fim do cadastro (dá para pular) e no perfil, onde entra também o ano. As cidades marcadas aparecem no mapa e na lista, com uma cor mais clara que a de 1 lugar registrado.
+- [x] Estatísticas: a cidade marcada conta em cidades e países, mas não em lugares e visitas.
+- [ ] Carregar as cidades do mundo na nuvem (o Victor roda o script, com a senha do banco) e testar no celular.
 
 **Entrega 2, visual do mapa:**
 
@@ -393,7 +394,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 **Entrega 3, mapa de países:**
 
 - [ ] Mapa de países (polígonos simplificados) com camada 1 (amplitude) e camada 2 (profundidade).
-- [ ] Decidir como os territórios (Groenlândia, Hong Kong, Kosovo) aparecem e se contam como país.
+- [ ] Decidir como os territórios (Groenlândia, Hong Kong, Kosovo) aparecem e se contam como país. Inclui as áreas em disputa: a base põe Jerusalém na Cisjordânia, e hoje ela conta como um país à parte.
 
 **Aceite:**
 

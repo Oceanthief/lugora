@@ -167,7 +167,7 @@ Só no banco, sem ícone nem nome na tela: `labor_union`, `political_organizatio
 
 ## Rotas do app (português, porque são interface)
 
-`/mapa` · `/feed` · `/registrar` · `/quero-ir` · `/perfil` · `/perfil/[username]` · `/lugar/[id]` · `/configuracoes` · `/entrar` · `/cadastro` · `/privacidade` · `/sobre` · `/estilos` (temporária, Fatia 1)
+`/mapa` · `/feed` · `/registrar` · `/quero-ir` · `/perfil` · `/perfil/ja-estive` · `/perfil/[username]` · `/lugar/[id]` · `/configuracoes` · `/entrar` · `/cadastro` · `/cadastro/ja-estive` · `/privacidade` · `/sobre` · `/estilos` (temporária, Fatia 1)
 
 ## Termos da interface
 

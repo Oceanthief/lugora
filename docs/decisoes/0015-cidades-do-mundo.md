@@ -39,7 +39,7 @@ O corte por população é o mais comum, mas perde os destinos turísticos peque
 
 **Territórios** (Porto Rico, Hong Kong, Aruba) entram em `countries` com `is_territory`, sem contorno. Como aparecem no mapa e se contam como país fica para a Entrega 3 da Fatia 6.
 
-**Nomes dos países:** o app usa o `Intl.DisplayNames` do navegador, em pt-BR, pelo código do país. Os nomes do Overture misturam as grafias de Portugal e do Brasil. O nome do banco só aparece para os códigos `X?`, que não são ISO.
+**Nomes dos países:** o app usa o `Intl.DisplayNames`, em pt-BR, pelo código do país. Isso roda no servidor, porque cada navegador pode ter uma versão diferente da lista. Os nomes do Overture misturam as grafias de Portugal e do Brasil. As áreas com código `X?`, que só existem na base (Cisjordânia, Colinas de Golã), têm o nome em `web/src/content/pt-BR.ts`, porque no banco parte delas está em árabe ou hebraico.
 
 **O cadastro não muda:** a cidade de residência continua só entre as do Brasil.
 

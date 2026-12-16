@@ -4,6 +4,13 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 
 ## 16/12/2026
 
+- **Fatia 6 começou**, com o plano aprovado pelo Victor em três entregas. A **Entrega 1, "Já estive"**, está pronta no PR #31 e espera o teste no celular.
+  - Decisões do Victor: a cidade marcada conta em cidades e países, mas não em lugares e visitas; tem cor própria no mapa; só a própria pessoa vê; e o ano é opcional e aparece só no perfil.
+  - Cidades do exterior: 87.968, do Overture, só com o ponto ([ADR 0015](decisoes/0015-cidades-do-mundo.md)).
+  - Telas: um passo a mais no fim do cadastro, que dá para pular, e a página "Já estive" no perfil, com busca, ano e o botão de tirar. No mapa e na lista, as cidades marcadas aparecem em Viagens, ou em Minha cidade se for onde a pessoa mora.
+  - No celular, o mapa não afasta o bastante para mostrar Nova York e Tóquio juntas. Ele abre no trecho do mundo com mais cidades; as outras aparecem ao arrastar, e a lista mostra todas.
+  - Testes: 552 de banco (45 novos), 429 de lógica (28 novos), 165 da importação (20 novos) e 14 de fluxo (3 novos). Um dos de fluxo achou um erro antes da nuvem: o ano não era salvo, porque a API pedia de volta o dono da marcação, que não sai por ela.
+  - Nuvem: o Victor aprovou o SQL e o Claude aplicou a migração `create_marked_cities`. Conferido só com leitura: sem login, nada; com login, só as próprias marcações.
 - **Fatia 5 concluída**, com o plano aprovado pelo Victor, em duas entregas: criar lugar e informar problema.
   - **Entrega 1 concluída** (PR #29, merge pelo Claude com o CI verde): o botão "Não achei o lugar" na tela Registrar cria o lugar junto com a visita. Antes, o app pergunta "Você quis dizer…?" se houver nome parecido a até 150 m. As decisões estão no [ADR 0014](decisoes/0014-criacao-de-lugares.md).
   - Regra mudada com o aval do Victor: um lugar que nunca teve visita só fecha com 2 avisos de pessoas diferentes.

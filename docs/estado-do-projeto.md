@@ -15,7 +15,8 @@
 | 4.2 Nuvem de homologação (curta) | **Concluída** em 15/12/2026 (PR #26, merge pelo Claude com o CI verde). O Lugora funciona no preview, também no celular: login por código com captcha, cadastro, "Perto de você", busca e registro em menos de 20 segundos. Passo a passo e resultados no [guia da nuvem](guia-da-nuvem.md) e no roadmap. |
 | 4.3 "Quero ir" de verdade (curta) | **Concluída** em 16/12/2026 (PR #27, merge pelo Claude com o CI verde). A lista usa dados reais e só a dona vê. Testada pelo Victor no celular, pelo preview. 370 testes de banco, 370 de lógica e 7 de fluxo. |
 | 5 Lugares novos e sinalizações | **Concluída** em 16/12/2026, em duas entregas: criar lugar (PR #29) e informar problema (PR #30), com merge pelo Claude e o CI verde. O Victor testou no celular, e o lugar criado, as visitas e o aviso foram conferidos na nuvem. 507 testes de banco, 401 de lógica e 11 de fluxo. |
-| 6 a 10 | A fazer. |
+| 6 Cidades já visitadas e abas do mapa | **Em andamento** desde 16/12/2026, em três entregas: "Já estive", visual novo do mapa e mapa de países. A Entrega 1 está pronta no PR #31 e espera a carga das cidades na nuvem e o teste no celular. |
+| 7 a 10 | A fazer. |
 
 
 **Verificação da Fatia 4 no PC (04/12/2026):**
@@ -38,7 +39,10 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-Nenhum.
+- **#31** (Fatia 6, Entrega 1, "Já estive"). A migração `create_marked_cities` já está na nuvem, aprovada pelo Victor. Falta:
+  1. Victor: rodar `pipelines/preparar-nuvem.ps1 -SoCidadesDoMundo`, que pede a senha do banco.
+  2. Victor: pôr o endereço do preview da branch no widget do Turnstile e testar no celular.
+  3. Claude: conferir na nuvem, só com leitura, o que o teste gravou e fazer o merge com o CI verde.
 
 Em 16/12/2026 entraram na `main` o #27 (Fatia 4.3), o #28 (fim da Fatia 4.1), o #29 e o #30 (Fatia 5), e em 15/12 o #26 (Fatia 4.2), todos com merge pelo Claude. A branch `fatia/05-sinalizacoes` continua no GitHub: o preview dela é a entrada da homologação até a próxima fatia. As branches `fatia/04.2-nuvem`, `fatia/04.3-quero-ir` e `fatia/05-lugares-novos` não são mais necessárias.
 
@@ -115,7 +119,7 @@ Um lugar que nunca teve visita no Lugora só fecha com 2 avisos de pessoas difer
 
 ## Próximos passos, em ordem
 
-1. **Fatia 6** (cidades já visitadas e abas do mapa): propor um plano curto e esperar a aprovação do Victor.
+1. **Fatia 6** (cidades já visitadas e abas do mapa): fechar a Entrega 1 (PR #31). Depois, a Entrega 2 (visual novo do mapa) e a Entrega 3 (mapa de países), com o plano já aprovado pelo Victor.
 2. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
 3. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
 4. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
