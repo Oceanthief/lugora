@@ -38,7 +38,7 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-**#30** (Fatia 5, Entrega 2, informar problema), da branch `fatia/05-sinalizacoes`. Falta aplicar a migração `create_place_flags` na nuvem, já aprovada pelo Victor, e o teste dele no celular.
+**#30** (Fatia 5, Entrega 2, informar problema), da branch `fatia/05-sinalizacoes`. A migração `create_place_flags` já está na nuvem, com o SQL aprovado pelo Victor. Falta o teste dele no celular, que também precisa confirmar a criação de um lugar novo: em 16/12, a nuvem não tinha nenhum.
 
 O #29 (Fatia 5, Entrega 1), o #27 (Fatia 4.3) e o #28 (fim da Fatia 4.1) entraram na `main` nesse dia, e o #26 (Fatia 4.2) em 15/12, todos com merge pelo Claude. A branch `fatia/05-lugares-novos` continua no GitHub: o preview dela é a entrada da homologação até a próxima entrega. As branches `fatia/04.2-nuvem` e `fatia/04.3-quero-ir` não são mais necessárias.
 
@@ -54,7 +54,7 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 | --- | --- | --- |
 | PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória |
 | Celular na mesma Wi-Fi | `http://IP-do-PC:3000` | Abre, mas sem GPS e sem instalar, porque não é HTTPS |
-| Preview da Vercel | https://lugora-git-fatia-05-lugares-novos-oceanthief.vercel.app | Branch da Fatia 5, Entrega 1. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
+| Preview da Vercel | https://lugora-git-fatia-05-sinalizacoes-oceanthief.vercel.app | Branch da Fatia 5, Entrega 2. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
 | Supabase na nuvem | projeto `lugora-homologacao` | Ativo desde 15/12/2026, com todas as migrações, a configuração do login, o SMTP do Resend e o captcha ligado. Dados: 219 países, 5.571 cidades e 19.419 lugares (317 MB de 500 MB). Volta a pausar depois de 7 dias sem uso |
 | Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, inclui os previews das branches da Fatia 4.3 e da Fatia 5 |
 
@@ -115,7 +115,7 @@ Um lugar que nunca teve visita no Lugora só fecha com 2 avisos de pessoas difer
 
 ## Próximos passos, em ordem
 
-1. **Fatia 5, Entrega 2** (informar problema, PR #30): aplicar a migração na nuvem, testar no celular e fazer o merge.
+1. **Fatia 5, Entrega 2** (informar problema, PR #30): testar no celular e fazer o merge.
 2. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
 3. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
 4. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
