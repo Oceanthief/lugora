@@ -205,6 +205,32 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"place_flags": {
+                  Row: {
+                    "created_at": string,"kind": string,"place_id": string,"resolved_at": string | null,"status": string,"suggested_category": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"kind": string,"place_id": string,"resolved_at"?: string | null,"status"?: string,"suggested_category"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"kind"?: string,"place_id"?: string,"resolved_at"?: string | null,"status"?: string,"suggested_category"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "place_flags_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "place_flags_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"places": {
                   Row: {
                     "address": string | null,"category": string | null,"category_override": string | null,"city_id": string,"confidence": number | null,"created_at": string,"created_by": string | null,"gers_id": string | null,"id": string,"is_sensitive": boolean,"is_visitable": boolean,"location": unknown,"merged_gers_ids": (string)[],"merged_into_id": string | null,"name": string,"origin": string,"other_names": string | null,"overture_category": string | null,"postal_code": string | null,"search_name": string | null,"sources": (string)[],"status": string,"updated_at": string,"verified_by": string | null,"visible_at": string
@@ -385,6 +411,9 @@ isOneToOne: false
               "id": string,"is_verified": boolean,"place_id": string,"publish_on": string,"visibility": string
             }[]
                            },
+"flag_place":
+{ Args: { "p_kind": string,"p_place_id": string,"p_suggested_category"?: string }; Returns: undefined
+                           },
 "limit_api_writes":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -393,7 +422,7 @@ isOneToOne: false
                            },
 "my_visited_places":
 { Args: Record<PropertyKey, never>; Returns: {
-              "away_visit_count": number,"category": string,"city_id": string,"city_latitude": number,"city_longitude": number,"city_name": string,"city_state": string,"country_code": string,"is_resident": boolean,"last_visited_on": string,"latitude": number,"longitude": number,"name": string,"place_id": string,"rating": number,"visit_count": number
+              "away_visit_count": number,"category": string,"city_id": string,"city_latitude": number,"city_longitude": number,"city_name": string,"city_state": string,"country_code": string,"is_closed": boolean,"is_resident": boolean,"last_visited_on": string,"latitude": number,"longitude": number,"name": string,"place_id": string,"rating": number,"visit_count": number
             }[]
                            },
 "nearby_places":

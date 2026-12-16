@@ -8,7 +8,9 @@ import { io } from "next/cache";
 import { use, useLayoutEffect, useRef, useState, useTransition, type FormEvent } from "react";
 
 import { saveVisit, type SavedVisit } from "@/app/registrar/actions";
+import { chipBase, softChipClass } from "@/components/chip-styles";
 import { PlaceSearch } from "@/components/place-search";
+import { ReportPlaceProblem } from "@/components/report-place-problem";
 import { SavedVisitPanel } from "@/components/saved-visit";
 import { strings } from "@/content/pt-BR";
 import { isSensitiveCategory } from "@/lib/categories";
@@ -34,14 +36,8 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 
 const fieldClass = `mt-2 block min-h-12 w-full rounded-control border border-line bg-surface px-4 text-base text-ink aria-invalid:border-danger ${focusRing}`;
 
-const chipBase =
-  "flex min-h-11 cursor-pointer items-center justify-center rounded-control border border-line bg-surface px-4 text-sm font-medium text-ink has-checked:border-accent has-disabled:cursor-not-allowed has-disabled:opacity-40 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent";
-
 /** A nota escolhida acende em âmbar: é a sua avaliação. */
 const ratingChipClass = `${chipBase} has-checked:bg-accent has-checked:text-on-accent`;
-
-/** Ocasião e visibilidade escolhidas ficam em âmbar suave, com contorno âmbar para não depender só da cor. */
-const softChipClass = `${chipBase} has-checked:bg-glow has-checked:text-on-glow`;
 
 type VisitFormProps = {
   userId: string;
@@ -174,6 +170,17 @@ function VisitFields({
           describedBy={errors.placeId ? "place-error" : undefined}
         />
         <FieldError id="place-error" error={errors.placeId} />
+        {place ? (
+          <ReportPlaceProblem
+            key={place.id}
+            place={place}
+            userId={userId}
+            // A categoria nova pode ser sensível, e aí a visita nasce "só eu" (D5).
+            onCorrected={(category) =>
+              choosePlace({ ...place, category, isSensitive: place.isSensitive || isSensitiveCategory(category) })
+            }
+          />
+        ) : null}
       </div>
 
       <div>

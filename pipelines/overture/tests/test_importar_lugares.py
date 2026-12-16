@@ -583,3 +583,36 @@ def test_snapshot_reader_leaves_contacts_out(con, tmp_path, monkeypatch, capsys)
     assert (places["b"].address, places["b"].postal_code) == ("R. Fictícia, 2", "36010-000")
     assert "deixados de fora por trazerem contato: 1" in printed
     assert "1 nomes parecem trazer um contato" in printed
+
+
+def test_base_keeps_a_corrected_category_and_can_only_turn_the_protection_on():
+    """D3 e D5: a correção das pessoas vale mais que a base, e a marca de sensível nunca desliga sozinha."""
+    con = duckdb.connect()
+    con.execute("create schema public")
+    con.execute(f"create schema {importar_lugares.STAGING_SCHEMA}")
+    con.execute("create table public.places (gers_id text, category_override text, is_visitable boolean, is_sensitive boolean)")
+    con.execute(f"create table {importar_lugares.STAGING_SCHEMA}.places (gers_id text, is_visitable boolean, is_sensitive boolean)")
+    con.execute("""
+        insert into public.places values
+          ('sem-correcao', null, true, false),
+          ('corrigido', 'hotel', true, false),
+          ('corrigido-sensivel', 'bar', true, true),
+          ('base-virou-sensivel', 'bar', true, false)
+    """)
+    con.execute(f"""
+        insert into {importar_lugares.STAGING_SCHEMA}.places values
+          ('sem-correcao', false, true),
+          ('corrigido', false, false),
+          ('corrigido-sensivel', false, false),
+          ('base-virou-sensivel', false, true)
+    """)
+
+    con.execute(importar_lugares.KEEP_CORRECTIONS)
+
+    rows = con.execute(f"select * from {importar_lugares.STAGING_SCHEMA}.places order by gers_id").fetchall()
+    assert rows == [
+        ("base-virou-sensivel", True, True),
+        ("corrigido", True, False),
+        ("corrigido-sensivel", True, True),
+        ("sem-correcao", False, True),
+    ]

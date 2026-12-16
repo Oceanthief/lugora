@@ -325,7 +325,8 @@ function cityName(city: Pick<CitySummary, "name" | "state">): string {
 }
 
 function placeLabel(place: MyVisitedPlace): string {
-  return text.markerLabel(place.name, categoryLabel(place.category), formatRating(place.rating));
+  const label = text.markerLabel(place.name, categoryLabel(place.category), formatRating(place.rating));
+  return place.isClosed ? `${label}, ${strings.placeFlags.closedBadge.toLowerCase()}` : label;
 }
 
 function cityLabel(city: CitySummary): string {
@@ -370,6 +371,7 @@ function placePopup(place: MyVisitedPlace): HTMLElement {
     { text: strings.rating(formatRating(place.rating)), className: "mt-2 font-semibold text-accent" },
     { text: text.visitedOn(formatVisitDate(place.lastVisitedOn)), className: "text-ink-muted" },
     ...(place.visitCount > 1 ? [{ text: text.visits(place.visitCount), className: "text-ink-muted" }] : []),
+    ...(place.isClosed ? [{ text: strings.placeFlags.closedBadge, className: "mt-2 font-semibold" }] : []),
   );
 }
 

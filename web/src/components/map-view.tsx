@@ -8,6 +8,7 @@ import { useMemo, useState, useTransition } from "react";
 
 import { closeTrip } from "@/app/registrar/actions";
 import { CategoryIcon } from "@/components/category-icon";
+import { ClosedBadge } from "@/components/place-option";
 import { RatingPill } from "@/components/rating-pill";
 import { Confirmable } from "@/components/saved-visit";
 import { VisitMap } from "@/components/visit-map";
@@ -214,6 +215,7 @@ function PlacesList({
                     <p className="text-sm text-ink-muted">{categoryLabel(place.category)}</p>
                     <p className="text-sm text-ink-muted">{text.visitedOn(formatVisitDate(place.lastVisitedOn))}</p>
                     {place.visitCount > 1 ? <p className="text-sm text-ink-muted">{text.visits(place.visitCount)}</p> : null}
+                    {place.isClosed ? <ClosedBadge /> : null}
                   </div>
                   <RatingPill rating={place.rating} />
                 </li>

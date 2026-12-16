@@ -467,6 +467,18 @@ UPSERT = f"""
 """
 
 
+# Lugar com a categoria corrigida pelas pessoas (D3): as marcas "para visitar" e "sensível" vieram da
+# correção, e a base não as troca de volta. A proteção de sensível (D5) só liga: se a base passar a
+# marcar o lugar, ela vale. Roda antes da comparação, para não contar como mudança.
+KEEP_CORRECTIONS = f"""
+    update {STAGING_SCHEMA}.places as s
+    set is_visitable = p.is_visitable, is_sensitive = p.is_sensitive or s.is_sensitive
+    from public.places as p
+    where p.gers_id = s.gers_id
+      and p.category_override is not null
+"""
+
+
 # Registros que uma mesclagem absorveu depois de já estarem no banco: viram "merged" e apontam para
 # o principal (D4). Sem visitas ainda, não há nada para migrar; a Fatia 4 precisa levar isso em conta.
 MARK_MERGED = """
@@ -519,6 +531,7 @@ def write_places(con: duckdb.DuckDBPyConnection, places: list[Place], not_in_cit
             """,
         )
 
+        run_remote(con, KEEP_CORRECTIONS)
         changes = query_remote(con, CHANGES)[0]
         print("Atualizando a tabela...")
         run_remote(con, UPSERT)

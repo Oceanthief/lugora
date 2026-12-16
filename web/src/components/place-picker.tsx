@@ -5,7 +5,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
 
 import { strings } from "@/content/pt-BR";
 import { mapColors } from "@/lib/design-tokens";
@@ -16,6 +16,19 @@ const text = strings.register.newPlace;
 
 export type PickedView = Position & { zoom: number };
 
+export type PlacePickerHandle = {
+  /**
+   * Para o mapa onde ele está e, se a pessoa já mexeu nele, avisa o ponto por `onMove` na mesma hora.
+   * Depois de arrastar, o mapa ainda desliza um pouco, e o ponto só chegaria no fim.
+   */
+  stop: () => void;
+};
+
+function viewOf(map: MapLibreMap): PickedView {
+  const { lng, lat } = map.getCenter().wrap();
+  return { latitude: lat, longitude: lng, zoom: map.getZoom() };
+}
+
 /**
  * Marca um ponto: o pino fica parado no meio, e quem se mexe é o mapa. No
  * celular, isso é mais fácil do que arrastar um pino debaixo do dedo. Pelo
@@ -25,10 +38,12 @@ export type PickedView = Position & { zoom: number };
  * avisa o que a pessoa mexeu: o mapa parado no início não é uma escolha.
  */
 export function PlacePicker({
+  ref,
   start,
   target,
   onMove,
 }: {
+  ref?: Ref<PlacePickerHandle>;
   start: MapCamera;
   target: MapCamera | null;
   onMove: (view: PickedView) => void;
@@ -39,10 +54,23 @@ export function PlacePicker({
   const cameraRef = useRef<MapCamera>(start);
   const [unavailable, setUnavailable] = useState(false);
 
+  // O mapa parado no início não é uma escolha: só vale depois que a pessoa mexe.
+  const movedByPerson = useRef(false);
+
+  useImperativeHandle(ref, () => ({
+    stop() {
+      const map = mapRef.current;
+      if (!map) return;
+      // Parado logo depois de soltar o dedo, o mapa não avisa o fim do movimento: o centro é lido aqui.
+      map.stop();
+      if (movedByPerson.current) onMove(viewOf(map));
+    },
+  }));
+
   const handleMove = useEffectEvent((map: MapLibreMap, byPerson: boolean) => {
-    const { lng, lat } = map.getCenter().wrap();
-    cameraRef.current = { center: [lng, lat], zoom: map.getZoom() };
-    if (byPerson) onMove({ latitude: lat, longitude: lng, zoom: map.getZoom() });
+    const view = viewOf(map);
+    cameraRef.current = { center: [view.longitude, view.latitude], zoom: view.zoom };
+    if (byPerson) onMove(view);
   });
 
   useEffect(() => {
@@ -72,6 +100,9 @@ export function PlacePicker({
         instance.touchZoomRotate.disableRotation();
         instance.addControl(new lib.NavigationControl({ showCompass: false }), "top-left");
         // Só um gesto, uma tecla ou um botão trazem o evento original; ajustar o tamanho da tela, não.
+        instance.on("movestart", (event) => {
+          if (event.originalEvent) movedByPerson.current = true;
+        });
         instance.on("moveend", (event) => handleMove(instance, Boolean(event.originalEvent)));
       })
       // Sem WebGL, o mapa não abre; a pessoa ainda pode usar a localização.

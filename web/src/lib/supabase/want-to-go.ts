@@ -1,6 +1,7 @@
 import "server-only";
 
 import { toSaoPauloDate } from "@/lib/format";
+import { isPlaceFlagKind, type PlaceFlagKind } from "@/lib/place-flags";
 
 import { createClient } from "./server";
 
@@ -12,7 +13,16 @@ export const UNIQUE_VIOLATION = "23505";
 
 export type WantToGoEntry = {
   id: string;
-  place: { id: string; name: string; category: string | null; isVerified: boolean };
+  place: {
+    id: string;
+    name: string;
+    category: string | null;
+    isVerified: boolean;
+    /** Fechou de vez (D2): sai da busca, mas continua na lista, com o selo. */
+    isClosed: boolean;
+    /** O que a própria pessoa já avisou. O RLS não entrega os avisos dos outros. */
+    flagged: PlaceFlagKind[];
+  };
   cityName: string;
   sourceUrl: string | null;
   /** AAAA-MM-DD no horário de Brasília. A tela mostra a data, nunca a hora. */
@@ -28,7 +38,7 @@ export async function getMyWantToGo(): Promise<WantToGoEntry[]> {
   const { data, error } = await supabase
     .from("list_items")
     .select(
-      "id, source_url, created_at, lists!inner(kind), places(id, name, category, category_override, status, cities(name), place_confirmations(place_id))",
+      "id, source_url, created_at, lists!inner(kind), places(id, name, category, category_override, status, cities(name), place_confirmations(place_id), place_flags(kind))",
     )
     .eq("lists.kind", WANT_TO_GO)
     .order("created_at", { ascending: false });
@@ -36,7 +46,7 @@ export async function getMyWantToGo(): Promise<WantToGoEntry[]> {
 
   return (data ?? []).flatMap((row) => {
     const place = row.places;
-    // Lugar que deixou de aparecer na busca (mesclado, por exemplo) sai da tela; a Entrega 2 da Fatia 5 trata esses casos.
+    // Lugar mesclado com outro sai da tela. Hoje nada mescla lugares: isso chega com a moderação, na Fase 2.
     if (!place || !place.cities) return [];
     return [
       {
@@ -48,6 +58,8 @@ export async function getMyWantToGo(): Promise<WantToGoEntry[]> {
           category: place.category_override ?? place.category,
           // A mesma conta das buscas (D6): a confirmação só vem do banco quando já pode aparecer.
           isVerified: place.status !== "pending" || place.place_confirmations !== null,
+          isClosed: place.status === "closed",
+          flagged: place.place_flags.map((flag) => flag.kind).filter(isPlaceFlagKind),
         },
         cityName: place.cities.name,
         sourceUrl: row.source_url,

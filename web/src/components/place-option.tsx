@@ -53,11 +53,15 @@ export function PlaceOption({
   );
 }
 
+const badgeClass =
+  "mt-1 inline-block rounded-control border border-line px-2 py-0.5 text-xs font-medium text-ink-muted";
+
 /** O selo do lugar criado por alguém e ainda sem a visita de uma segunda pessoa (D6). */
 export function UnverifiedBadge() {
-  return (
-    <span className="mt-1 inline-block rounded-control border border-line px-2 py-0.5 text-xs font-medium text-ink-muted">
-      {text.placeUnverified}
-    </span>
-  );
+  return <span className={badgeClass}>{text.placeUnverified}</span>;
+}
+
+/** O selo do lugar que fechou de vez: ele sai da busca e fica no histórico (D2). */
+export function ClosedBadge() {
+  return <span className={badgeClass}>{strings.placeFlags.closedBadge}</span>;
 }

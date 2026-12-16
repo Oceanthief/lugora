@@ -2,6 +2,15 @@
 
 import { refresh } from "next/cache";
 
+import {
+  DEFAULT_FLAG_MIN_VISITS,
+  isPlaceFlagKind,
+  placeFlagErrorFromDatabase,
+  placeFlagOutcome,
+  validatePlaceFlag,
+  type PlaceFlagError,
+  type PlaceFlagOutcome,
+} from "@/lib/place-flags";
 import { isValidPosition, PLACE_SEARCH_MIN_LENGTH, toPlaceResult, type PlaceResult, type Position } from "@/lib/places";
 import { createClient } from "@/lib/supabase/server";
 import { signedUpUser } from "@/lib/supabase/signed-up-user";
@@ -190,6 +199,58 @@ export async function publishVisitNow(visitId: string, screenUserId: string): Pr
 
   refresh();
   return { ok: true, publishOn: data };
+}
+
+export type FlagPlaceResult =
+  | { ok: true; outcome: PlaceFlagOutcome }
+  | { ok: false; error: "notEnoughVisits"; minVisits: number; sessionChanged?: undefined }
+  | { ok: false; error?: Exclude<PlaceFlagError, "notEnoughVisits">; failed?: boolean; sessionChanged?: boolean };
+
+/** "Informar problema" (D2 e D3). Quem conta os avisos e muda o lugar é o banco. */
+export async function flagPlace(
+  placeId: unknown,
+  kind: unknown,
+  category: unknown,
+  screenUserId: string,
+): Promise<FlagPlaceResult> {
+  const session = await signedUpUser(screenUserId);
+  if (!("user" in session)) return { ok: false, ...session };
+
+  const invalid = validatePlaceFlag(kind, category);
+  if (invalid) return { ok: false, error: invalid };
+  if (!isUuid(placeId) || !isPlaceFlagKind(kind)) return { ok: false, failed: true };
+  const suggested = kind === "wrong_category" ? (category as string) : null;
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("flag_place", {
+    p_place_id: placeId,
+    p_kind: kind,
+    ...(suggested ? { p_suggested_category: suggested } : {}),
+  });
+  if (error) {
+    const known = placeFlagErrorFromDatabase(error.message);
+    if (known !== "notEnoughVisits") return known ? { ok: false, error: known } : { ok: false, failed: true };
+
+    const { data } = await supabase.from("app_parameters").select("value").eq("key", "place_flag_min_visits").maybeSingle();
+    return { ok: false, error: known, minVisits: typeof data?.value === "number" ? data.value : DEFAULT_FLAG_MIN_VISITS };
+  }
+
+  // O que todo mundo vê do lugar: se ele fechou ou se a categoria mudou.
+  const { data: place } = await supabase
+    .from("places")
+    .select("status, category, category_override")
+    .eq("id", placeId)
+    .maybeSingle();
+
+  refresh();
+  return {
+    ok: true,
+    outcome: placeFlagOutcome(
+      place ? { status: place.status, category: place.category_override ?? place.category } : null,
+      kind,
+      suggested,
+    ),
+  };
 }
 
 export type CloseTripResult = { ok: true } | { ok: false; failed?: boolean; sessionChanged?: boolean };

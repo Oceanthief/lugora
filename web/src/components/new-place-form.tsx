@@ -6,10 +6,11 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { similarPlaces } from "@/app/registrar/actions";
+import { CategoryOptions } from "@/components/category-options";
 import { PlaceOption } from "@/components/place-option";
-import { PlacePicker, type PickedView } from "@/components/place-picker";
+import { PlacePicker, type PickedView, type PlacePickerHandle } from "@/components/place-picker";
 import { strings } from "@/content/pt-BR";
-import { isNewPlaceCategory, newPlaceCategoryGroups, type NewPlaceCategoryGroup } from "@/lib/categories";
+import { isNewPlaceCategory } from "@/lib/categories";
 import { JUIZ_DE_FORA, type MapCamera } from "@/lib/map-config";
 import {
   cleanPlaceName,
@@ -69,6 +70,9 @@ export function NewPlaceForm({
   const [view, setView] = useState<PickedView | null>(() =>
     initialDevice ? { latitude: initialDevice.latitude, longitude: initialDevice.longitude, zoom: DEVICE_ZOOM } : null,
   );
+  const pickerRef = useRef<PlacePickerHandle>(null);
+  // O mesmo ponto de `view`, para ler no instante do toque, sem esperar a tela redesenhar.
+  const latestView = useRef(view);
   // Depois de "Voltar", o mapa abre de novo no ponto que a pessoa já tinha marcado.
   const start: MapCamera = view
     ? { center: [view.longitude, view.latitude], zoom: view.zoom }
@@ -84,6 +88,7 @@ export function NewPlaceForm({
 
   /** O ponto mudou: o aviso de que ele faltava não vale mais. */
   function mark(next: PickedView) {
+    latestView.current = next;
     setView(next);
     setErrors((current) => ({ ...current, position: undefined }));
   }
@@ -107,25 +112,28 @@ export function NewPlaceForm({
     );
   }
 
-  function create() {
-    if (!view || !isNewPlaceCategory(category)) return;
+  function create(point: PickedView | null) {
+    if (!point || !isNewPlaceCategory(category)) return;
     onCreate({
       name: cleanPlaceName(name),
       category,
-      position: { latitude: view.latitude, longitude: view.longitude },
+      position: { latitude: point.latitude, longitude: point.longitude },
       device: verifiablePosition(device),
     });
   }
 
   function handleContinue() {
     if (checking) return;
-    const found = validateNewPlace(name, category, view);
+    // Vale o ponto que está sob o pino agora, mesmo com o mapa ainda deslizando.
+    pickerRef.current?.stop();
+    const point = latestView.current;
+    const found = validateNewPlace(name, category, point);
     setErrors(found);
     setFailed(false);
-    if (!view || Object.keys(found).length > 0) return;
+    if (!point || Object.keys(found).length > 0) return;
 
     startChecking(async () => {
-      const result = await similarPlaces(cleanPlaceName(name), view, userId);
+      const result = await similarPlaces(cleanPlaceName(name), point, userId);
       // A sessão mudou em outra aba: recarregar apaga o que esta aba guarda de quem saiu.
       if (result.sessionChanged) {
         window.location.reload();
@@ -135,7 +143,7 @@ export function NewPlaceForm({
         setFailed(true);
         return;
       }
-      if (result.places.length === 0) create();
+      if (result.places.length === 0) create(point);
       else setSimilar(result.places);
     });
   }
@@ -155,7 +163,7 @@ export function NewPlaceForm({
           ))}
         </ul>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={create} className={secondaryButton}>
+          <button type="button" onClick={() => create(view)} className={secondaryButton}>
             {text.noneOfThese}
           </button>
           <button type="button" onClick={() => setSimilar(null)} className={secondaryButton}>
@@ -211,22 +219,14 @@ export function NewPlaceForm({
         aria-describedby={errors.category ? "new-place-category-error" : undefined}
         className={fieldClass}
       >
-        <option value="">{text.categoryPlaceholder}</option>
-        {(Object.keys(newPlaceCategoryGroups) as NewPlaceCategoryGroup[]).map((group) => (
-          <optgroup key={group} label={text.categoryGroups[group]}>
-            {newPlaceCategoryGroups[group].map((option) => (
-              <option key={option} value={option}>
-                {strings.categories[option]}
-              </option>
-            ))}
-          </optgroup>
-        ))}
+        <CategoryOptions />
       </select>
       <FieldError id="new-place-category-error" error={errors.category} />
 
       <p className="mt-4 font-medium">{text.position}</p>
       <p className="mt-1 text-sm text-ink-muted">{text.positionHint}</p>
       <PlacePicker
+        ref={pickerRef}
         start={start}
         target={target}
         onMove={(next) => {

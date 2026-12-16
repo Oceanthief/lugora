@@ -89,7 +89,10 @@ test("sem GPS, o lugar aparece com a visita e fica não verificado até a visita
   await page.mouse.move(box.x + box.width / 2 - 60, box.y + box.height / 2 - 40, { steps: 8 });
   await page.mouse.up();
 
-  await newPlaceForm(page).getByRole("button", { name: "Continuar" }).click();
+  // Toca em "Continuar" com o mapa ainda deslizando: vale o ponto que está sob o pino naquela hora.
+  await newPlaceForm(page)
+    .getByRole("button", { name: "Continuar" })
+    .evaluate((button: HTMLButtonElement) => button.click());
   await expect(visible(page.getByText("Lugar novo, Doceria"))).toBeVisible();
   await saveVisit(page);
   await expect(savedPanel(page)).toContainText("Ele aparece como “não verificado”");
