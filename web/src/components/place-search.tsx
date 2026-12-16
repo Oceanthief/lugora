@@ -6,11 +6,11 @@
 import { useRef, useState } from "react";
 
 import { nearbyPlaces, searchPlaces } from "@/app/registrar/actions";
-import { CategoryIcon } from "@/components/category-icon";
+import { NewPlaceForm } from "@/components/new-place-form";
+import { PlaceOption } from "@/components/place-option";
 import { strings } from "@/content/pt-BR";
-import { isPlaceCategory } from "@/lib/categories";
-import { formatDistance } from "@/lib/format";
-import { isSelectablePlace, PLACE_SEARCH_MIN_LENGTH, type PlaceResult, type Position } from "@/lib/places";
+import type { DevicePosition, NewPlace } from "@/lib/new-place";
+import { PLACE_SEARCH_MIN_LENGTH, type PlaceResult, type Position } from "@/lib/places";
 
 const text = strings.register;
 
@@ -26,6 +26,8 @@ export function PlaceSearch({
   canUseLocation,
   selected,
   onSelect,
+  newPlace = null,
+  onCreate,
   fieldClass,
   invalid,
   describedBy,
@@ -34,6 +36,10 @@ export function PlaceSearch({
   canUseLocation: boolean;
   selected: PlaceResult | null;
   onSelect: (place: PlaceResult | null) => void;
+  /** O lugar novo já preenchido, à espera de salvar a visita. */
+  newPlace?: NewPlace | null;
+  /** Sem esta função, a busca não oferece criar lugar: ele só nasce junto com uma visita (D6). */
+  onCreate?: (place: NewPlace) => void;
   fieldClass: string;
   invalid: boolean;
   describedBy?: string;
@@ -43,10 +49,12 @@ export function PlaceSearch({
   const [status, setStatus] = useState<SearchStatus>("idle");
   const [locationStatus, setLocationStatus] = useState<LocationStatus>("idle");
   // Fica só na memória desta tela: nada guarda onde a pessoa estava.
-  const position = useRef<Position | null>(null);
+  const position = useRef<DevicePosition | null>(null);
   // "Perto de você": aparece com o GPS ligado enquanto nada está digitado.
   const [nearby, setNearby] = useState<PlaceResult[]>([]);
   const [nearbyStatus, setNearbyStatus] = useState<SearchStatus>("idle");
+  // "Não achei o lugar": guarda o nome digitado e a posição de quando o formulário abriu.
+  const [creating, setCreating] = useState<{ name: string; device: DevicePosition | null } | null>(null);
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Uma resposta lenta não pode sobrescrever a de uma busca mais nova.
@@ -65,7 +73,7 @@ export function PlaceSearch({
     setStatus("searching");
     const request = lastRequest.current;
     timer.current = setTimeout(async () => {
-      const result = await searchPlaces(value, canUseLocation ? position.current : null, userId);
+      const result = await searchPlaces(value, canUseLocation ? positionOnly(position.current) : null, userId);
       // A sessão mudou em outra aba: recarregar apaga o que esta aba guarda de quem saiu.
       if (result.sessionChanged) {
         window.location.reload();
@@ -90,7 +98,7 @@ export function PlaceSearch({
     setLocationStatus("locating");
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        const current = { latitude: coords.latitude, longitude: coords.longitude };
+        const current = { latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy };
         position.current = current;
         setLocationStatus("on");
         // Refaz a busca para trazer as distâncias do que já está na tela.
@@ -102,9 +110,9 @@ export function PlaceSearch({
     );
   }
 
-  async function loadNearby(current: Position) {
+  async function loadNearby(current: DevicePosition) {
     setNearbyStatus("searching");
-    const result = await nearbyPlaces(current, userId);
+    const result = await nearbyPlaces({ latitude: current.latitude, longitude: current.longitude }, userId);
     if (result.sessionChanged) {
       window.location.reload();
       return;
@@ -117,11 +125,42 @@ export function PlaceSearch({
   const showingNearby = query.trim().length < PLACE_SEARCH_MIN_LENGTH && nearbyStatus !== "idle";
   const list = showingNearby ? nearby : places;
 
-  function choose(place: PlaceResult) {
-    onSelect(place);
+  function clearSearch() {
+    setCreating(null);
     setQuery("");
     setPlaces([]);
     setStatus("idle");
+  }
+
+  function choose(place: PlaceResult) {
+    onSelect(place);
+    clearSearch();
+  }
+
+  // Só depois de procurar: quem ainda não buscou pode estar criando um lugar que já existe.
+  const searched = showingNearby ? nearbyStatus === "done" : status === "done";
+  const chosen = newPlace
+    ? { name: newPlace.name, detail: text.newPlace.selected(strings.categories[newPlace.category]) }
+    : selected
+      ? { name: selected.name, detail: selected.address ?? text.placeNoAddress }
+      : null;
+
+  if (creating && onCreate) {
+    return (
+      <NewPlaceForm
+        userId={userId}
+        canUseLocation={canUseLocation}
+        initialName={creating.name}
+        initialDevice={creating.device}
+        fieldClass={fieldClass}
+        onCreate={(place) => {
+          onCreate(place);
+          clearSearch();
+        }}
+        onChooseExisting={choose}
+        onCancel={() => setCreating(null)}
+      />
+    );
   }
 
   return (
@@ -130,11 +169,11 @@ export function PlaceSearch({
         {text.place}
       </label>
 
-      {selected ? (
+      {chosen ? (
         <div className="mt-2 flex items-center justify-between gap-3 rounded-control border border-accent bg-surface px-4 py-2">
           <span className="min-w-0">
-            <span className="block font-medium break-words">{selected.name}</span>
-            <span className="block text-sm text-ink-muted break-words">{selected.address ?? text.placeNoAddress}</span>
+            <span className="block font-medium break-words">{chosen.name}</span>
+            <span className="block text-sm text-ink-muted break-words">{chosen.detail}</span>
           </span>
           <button
             type="button"
@@ -200,45 +239,25 @@ export function PlaceSearch({
             {showingNearby ? nearbyText(nearbyStatus, nearby.length) : statusText(status, places.length)}
           </p>
           {list.length > 0 ? <p className="mt-1 text-xs text-ink-muted">{text.placeCredit}</p> : null}
+
+          {onCreate && searched ? (
+            <button
+              type="button"
+              onClick={() => setCreating({ name: query, device: canUseLocation ? position.current : null })}
+              className={`mt-3 min-h-11 rounded-control border border-line px-4 text-sm font-semibold ${focusRing}`}
+            >
+              {text.newPlace.open}
+            </button>
+          ) : null}
         </>
       )}
     </div>
   );
 }
 
-function PlaceOption({ place, onChoose }: { place: PlaceResult; onChoose: (place: PlaceResult) => void }) {
-  const known = isPlaceCategory(place.category) ? place.category : null;
-  const distance = place.distanceMeters === null ? null : text.placeDistance(formatDistance(place.distanceMeters));
-  const selectable = isSelectablePlace(place);
-  // O aviso de residencial, logo abaixo, já diz a categoria.
-  const details = [known && selectable ? strings.categories[known] : null, distance].filter(Boolean).join(", ");
-
-  const content = (
-    <>
-      {known ? <CategoryIcon category={known} /> : <span aria-hidden="true" className="size-11 shrink-0" />}
-      <span className="min-w-0">
-        <span className="block font-medium break-words">{place.name}</span>
-        <span className="block text-sm text-ink-muted break-words">{place.address ?? text.placeNoAddress}</span>
-        {details ? <span className="block text-sm text-ink-muted">{details}</span> : null}
-        {!selectable ? (
-          <span className="block text-sm font-medium text-ink-muted">{text.placeResidential}</span>
-        ) : !place.isVisitable ? (
-          <span className="block text-sm text-ink-muted">{text.placeNotVisitable}</span>
-        ) : null}
-      </span>
-    </>
-  );
-
-  const rowClass = "flex min-h-11 w-full items-start gap-3 rounded-control border border-line px-3 py-2 text-left";
-
-  // Condomínio aparece para quem procura pelo nome, mas não é um botão: não dá para escolher.
-  if (!selectable) return <div className={`${rowClass} opacity-70`}>{content}</div>;
-
-  return (
-    <button type="button" onClick={() => onChoose(place)} className={`${rowClass} bg-surface ${focusRing}`}>
-      {content}
-    </button>
-  );
+/** A margem de erro do GPS não interessa à busca: só vai a posição. */
+function positionOnly(device: DevicePosition | null): Position | null {
+  return device ? { latitude: device.latitude, longitude: device.longitude } : null;
 }
 
 function statusText(status: SearchStatus, found: number): string {

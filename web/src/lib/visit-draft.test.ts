@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { NewPlace } from "./new-place";
 import {
   defaultVisibilityFor,
   parseVisitDraft,
@@ -14,10 +15,18 @@ const today = "2026-10-28";
 const placeId = "6f1c2c84-3d5e-4b8e-9a51-2a8f0f1e7b10";
 const valid: VisitDraft = {
   placeId,
+  newPlace: null,
   visitedOn: today,
   rating: 4.5,
   occasions: ["with_friends"],
   visibility: null,
+};
+
+const newPlace: NewPlace = {
+  name: "Bar Teste",
+  category: "bar",
+  position: { latitude: -21.76, longitude: -43.35 },
+  device: null,
 };
 
 describe("validateVisitDraft", () => {
@@ -31,7 +40,7 @@ describe("validateVisitDraft", () => {
 
   it("exige lugar, data e nota", () => {
     const errors = validateVisitDraft(
-      { placeId: "", visitedOn: "", rating: null, occasions: [], visibility: null },
+      { placeId: "", newPlace: null, visitedOn: "", rating: null, occasions: [], visibility: null },
       today,
     );
     expect(errors).toEqual({
@@ -39,6 +48,10 @@ describe("validateVisitDraft", () => {
       visitedOn: "dateRequired",
       rating: "ratingRequired",
     });
+  });
+
+  it("aceita um lugar novo no lugar do da base", () => {
+    expect(validateVisitDraft({ ...valid, placeId: "", newPlace }, today)).toEqual({});
   });
 
   it("recusa data no futuro", () => {
@@ -127,6 +140,10 @@ describe("parseVisitDraft", () => {
     expect(parseVisitDraft({ ...valid, visibility: "private" })?.visibility).toBe("private");
   });
 
+  it("aceita um lugar novo, sem o id de um lugar da base", () => {
+    expect(parseVisitDraft({ ...valid, placeId: "", newPlace })?.newPlace).toEqual(newPlace);
+  });
+
   it("tira ocasiões repetidas", () => {
     expect(parseVisitDraft({ ...valid, occasions: ["solo", "solo"] })?.occasions).toEqual(["solo"]);
   });
@@ -134,6 +151,9 @@ describe("parseVisitDraft", () => {
   it.each([
     ["sem objeto", null],
     ["lugar que não é um id", { ...valid, placeId: "1; drop table" }],
+    ["nem lugar da base, nem lugar novo", { ...valid, placeId: "" }],
+    ["os dois ao mesmo tempo", { ...valid, newPlace }],
+    ["lugar novo com campo errado", { ...valid, placeId: "", newPlace: { ...newPlace, category: "residential" } }],
     ["data em outro formato", { ...valid, visitedOn: "28/10/2026" }],
     ["nota em texto", { ...valid, rating: "4,5" }],
     ["ocasião inventada", { ...valid, occasions: ["inventada"] }],

@@ -14,6 +14,7 @@ describe("resultado da busca", () => {
         category: null,
         is_visitable: true,
         is_sensitive: false,
+        is_verified: true,
         distance_meters: null,
       }),
     ).toEqual({
@@ -23,6 +24,7 @@ describe("resultado da busca", () => {
       category: null,
       isVisitable: true,
       isSensitive: false,
+      isVerified: true,
       distanceMeters: null,
     });
   });

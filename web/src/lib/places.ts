@@ -13,6 +13,8 @@ export type PlaceResult = {
   isVisitable: boolean;
   /** Saúde, religião e outros temas sensíveis (D5): a visita nasce "só eu". */
   isSensitive: boolean;
+  /** Falso para o lugar criado por alguém e ainda não confirmado (D6): a tela mostra o selo. */
+  isVerified: boolean;
   distanceMeters: number | null;
 };
 
@@ -32,6 +34,7 @@ export function toPlaceResult(row: {
   category: string | null;
   is_visitable: boolean;
   is_sensitive: boolean;
+  is_verified: boolean;
   distance_meters: number | null;
 }): PlaceResult {
   return {
@@ -41,6 +44,7 @@ export function toPlaceResult(row: {
     category: row.category,
     isVisitable: row.is_visitable,
     isSensitive: row.is_sensitive,
+    isVerified: row.is_verified,
     distanceMeters: row.distance_meters,
   };
 }
