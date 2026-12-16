@@ -294,7 +294,7 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 
 ### Fatia 4.3: "Quero ir" de verdade (curta)
 
-**Status:** em andamento (desde 15/12/2026) · **Tamanho:** P
+**Status:** em andamento desde 15/12/2026 (PR #27; falta aplicar a migração na nuvem e testar no celular) · **Tamanho:** P
 
 **Objetivo:** a aba Quero ir deixa de ser demonstração. Você salva os lugares que quer conhecer, com o link de onde os viu.
 
@@ -304,11 +304,11 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 
 **Tarefas:**
 
-- [ ] Migrações de `lists` e `list_items` (glossário), com RLS. A lista "Quero ir" é privada: só a dona lê e altera.
-- [ ] Adicionar pela busca de lugar, com o link "onde eu vi" opcional (TikTok, Instagram, YouTube ou Google Maps), validado.
-- [ ] Tirar um lugar da lista.
-- [ ] A aba `/quero-ir` com os dados reais, no lugar da demonstração.
-- [ ] Teste de fluxo: salvar, ver na lista e tirar.
+- [x] Migrações de `lists` e `list_items` (glossário), com RLS. A lista "Quero ir" é privada: só a dona lê e altera. Feito: `20261215180305_create_lists`, com 25 testes de banco.
+- [x] Adicionar pela busca de lugar, com o link "onde eu vi" opcional (TikTok, Instagram, YouTube ou Google Maps), validado. O app confere o site; o banco confere o https, os espaços e o tamanho.
+- [x] Tirar um lugar da lista.
+- [x] A aba `/quero-ir` com os dados reais, no lugar da demonstração.
+- [x] Teste de fluxo: salvar, ver na lista e tirar. Também confere que outra pessoa não vê a lista.
 
 **Aceite:**
 
