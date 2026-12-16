@@ -27,7 +27,7 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 4 | Registro rápido e mapa | Registrar uma visita e ver o ponto no mapa | G | 3 | concluída |
 | 4.1 | Protótipos visuais (curta) | Mapa, perfil e feed com fotos, nos temas claro e escuro, para escolher antes de implementar | P | 4 | em andamento |
 | 4.2 | Nuvem de homologação (curta) | Entrar pelo celular com o código do e-mail e registrar com "Perto de você" | P | 4 | concluída |
-| 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | a fazer |
+| 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | concluída |
 | 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | a fazer |
 | 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | a fazer |
 | 7 | Fotos | Foto salva sem metadados e "completar depois" | M | 4 | a fazer |
@@ -229,7 +229,7 @@ As fatias curtas 4.1, 4.2 e 4.3 entraram na volta ao projeto, em 03/12/2026 (ver
 
 ### Fatia 4.1: Protótipos visuais (curta)
 
-**Status:** em andamento, à espera das suas fotos e da sua escolha (ficou pausada durante a Fatia 4.2) · **Tamanho:** P
+**Status:** em andamento, à espera das suas fotos e da sua escolha (ficou pausada durante as Fatias 4.2 e 4.3) · **Tamanho:** P
 
 **Objetivo:** ver o Lugora com cara de app pronto antes de implementar as telas das Fatias 7 a 9. Nada aqui vai para o banco.
 
@@ -294,7 +294,7 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 
 ### Fatia 4.3: "Quero ir" de verdade (curta)
 
-**Status:** a fazer · **Tamanho:** P
+**Status:** concluída em 16/12/2026 (PR #27) · **Tamanho:** P
 
 **Objetivo:** a aba Quero ir deixa de ser demonstração. Você salva os lugares que quer conhecer, com o link de onde os viu.
 
@@ -304,16 +304,16 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 
 **Tarefas:**
 
-- [ ] Migrações de `lists` e `list_items` (glossário), com RLS. A lista "Quero ir" é privada: só a dona lê e altera.
-- [ ] Adicionar pela busca de lugar, com o link "onde eu vi" opcional (TikTok, Instagram, YouTube ou Google Maps), validado.
-- [ ] Tirar um lugar da lista.
-- [ ] A aba `/quero-ir` com os dados reais, no lugar da demonstração.
-- [ ] Teste de fluxo: salvar, ver na lista e tirar.
+- [x] Migrações de `lists` e `list_items` (glossário), com RLS. A lista "Quero ir" é privada: só a dona lê e altera. Feito: `20261215180305_create_lists`, com 25 testes de banco.
+- [x] Adicionar pela busca de lugar, com o link "onde eu vi" opcional (TikTok, Instagram, YouTube ou Google Maps), validado. O app confere o site; o banco confere o https, os espaços e o tamanho.
+- [x] Tirar um lugar da lista.
+- [x] A aba `/quero-ir` com os dados reais, no lugar da demonstração.
+- [x] Teste de fluxo: salvar, ver na lista e tirar. Também confere que outra pessoa não vê a lista.
 
 **Aceite:**
 
-- Dado um lugar no Quero ir da pessoa A, quando a pessoa B consulta a API, então não vê nada.
-- Dado um link de origem, então ele aparece no item e abre em outra aba.
+- Dado um lugar no Quero ir da pessoa A, quando a pessoa B consulta a API, então não vê nada. Coberto por `23_lists_test.sql` e pelo teste de fluxo `quero-ir.spec.ts`.
+- Dado um link de origem, então ele aparece no item e abre em outra aba. Coberto pelo teste de fluxo e conferido pelo Victor no celular, em 16/12/2026.
 
 **Fora do escopo:** listas públicas de curadoria e aviso quando alguém que você segue visitar um lugar da sua lista (Fase 2); compartilhar direto do Android para o app.
 
@@ -420,6 +420,7 @@ Tudo isso está na página temporária `/prototipos`, com duas versões (A e B) 
 - [ ] Exportar meus dados (JSON) e excluir conta, incluindo as fotos no armazenamento.
 - [ ] Funções de agregados que aplicam a regra "só o que quem vê pode ver", fora do schema `public` (ADR 0005).
 - [ ] Capa, bio e quatro lugares favoritos (decisão de 04/12/2026, Fatia 4.1). Quem vê o perfil de outra pessoa só vê os favoritos que vêm de visitas que pode ver.
+- [ ] Editar o nome do perfil, com as mesmas validações do cadastro (ideia 5, decisão de 15/12/2026). O nome de usuário e a cidade de residência não mudam depois do cadastro.
 
 **Aceite:** testes de aceitação 7 e 9 da seção 9.5, mais:
 

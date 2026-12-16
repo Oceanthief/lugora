@@ -1,6 +1,6 @@
 # Estado do projeto
 
-**Atualizado em 15/12/2026.** Retrato de agora do Lugora. Todo agente lê este arquivo antes de qualquer tarefa (ver [agentes.md](agentes.md)). A história fica no [diário](diario.md).
+**Atualizado em 16/12/2026.** Retrato de agora do Lugora. Todo agente lê este arquivo antes de qualquer tarefa (ver [agentes.md](agentes.md)). A história fica no [diário](diario.md).
 
 ## Objetivo
 
@@ -11,9 +11,9 @@
 | Fatia | Estado |
 | --- | --- |
 | 0 a 4 | Concluídas, na `main`. A Fatia 4 entrou em 15/12/2026 (PR #11). O cronômetro no celular passou para a Fatia 4.2. |
-| 4.1 Protótipos visuais (curta) | **Em andamento** de novo (ficou pausada durante a 4.2). O PR #21 está na `main` desde 15/12 (com o #11), com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) entraram com o #22, em 15/12. |
+| 4.1 Protótipos visuais (curta) | **Em andamento** de novo (ficou pausada durante a 4.2 e a 4.3). O PR #21 está na `main` desde 15/12 (com o #11), com a página `/prototipos`. Faltam as fotos do Victor, a escolha de A ou B em cada tela e a retirada da página. Dois commits feitos depois do merge (as decisões de 04/12 e os 102 lugares) entraram com o #22, em 15/12. |
 | 4.2 Nuvem de homologação (curta) | **Concluída** em 15/12/2026 (PR #26, merge pelo Claude com o CI verde). O Lugora funciona no preview, também no celular: login por código com captcha, cadastro, "Perto de você", busca e registro em menos de 20 segundos. Passo a passo e resultados no [guia da nuvem](guia-da-nuvem.md) e no roadmap. |
-| 4.3 "Quero ir" de verdade (curta) | A fazer. |
+| 4.3 "Quero ir" de verdade (curta) | **Concluída** em 16/12/2026 (PR #27, merge pelo Claude com o CI verde). A lista usa dados reais e só a dona vê. Testada pelo Victor no celular, pelo preview. 370 testes de banco, 370 de lógica e 7 de fluxo. |
 | 5 a 10 | A fazer. |
 
 
@@ -37,7 +37,7 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-Nenhum, em 15/12/2026. O #26 (Fatia 4.2) entrou na `main` nesse dia, com merge pelo Claude. A branch `fatia/04.2-nuvem` continua no GitHub: o preview dela é a entrada da homologação até a próxima fatia.
+Nenhum, em 16/12/2026. O #27 (Fatia 4.3) entrou na `main` nesse dia e o #26 (Fatia 4.2) em 15/12, os dois com merge pelo Claude. A branch `fatia/04.3-quero-ir` continua no GitHub: o preview dela é a entrada da homologação até a próxima fatia. A `fatia/04.2-nuvem` não é mais necessária.
 
 Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main`, e o do #16 e do #21 na branch da Fatia 4. Em 15/12/2026, o do #22 (auditoria e os dois commits que tinham ficado fora do #21) e o do #23 (merge pelo Claude), na branch da Fatia 4. No mesmo dia, o Claude fez o merge do #11 na `main`, com o CI todo verde. Depois, também na `main`, fez o merge do #24 (memória do projeto) e dos três PRs do Dependabot: #2 (`actions/checkout` v7), #5 (`actions/setup-python` v7) e #12 (DuckDB 2.0.1 ou mais nova). Antes, pediu ao Dependabot para refazer os três em cima da `main` atual, e o CI passou em todos. O CI da `main` passou depois dos merges.
 
@@ -51,9 +51,9 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 | --- | --- | --- |
 | PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória. Os protótipos (`/prototipos`) não precisam do banco |
 | Celular na mesma Wi-Fi | `http://IP-do-PC:3000` | Abre, mas sem GPS e sem instalar, porque não é HTTPS |
-| Preview da Vercel | https://lugora-git-fatia-042-nuvem-oceanthief.vercel.app | Branch da Fatia 4.2. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
+| Preview da Vercel | https://lugora-git-fatia-043-quero-ir-oceanthief.vercel.app | Branch da Fatia 4.3. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
 | Supabase na nuvem | projeto `lugora-homologacao` | Ativo desde 15/12/2026, com todas as migrações, a configuração do login, o SMTP do Resend e o captcha ligado. Dados: 219 países, 5.571 cidades e 19.419 lugares (317 MB de 500 MB). Volta a pausar depois de 7 dias sem uso |
-| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, o preview da branch da Fatia 4.2 |
+| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, inclui o preview da branch da Fatia 4.3 |
 
 ## Decisões da entrevista de 03/12/2026
 
@@ -74,6 +74,10 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 | Busca | Aprovada a ordem pelas pessoas distintas com visita pública |
 | Fatia 4 | Fechar e mover a nuvem para uma fatia curta própria |
 | Depois dos urgentes | Protótipos visuais primeiro |
+
+## Decisão sobre editar o perfil (15/12/2026)
+
+Depois do cadastro, só o **nome** pode ser editado (tarefa da Fatia 8). O nome de usuário e a cidade de residência ficam fixos. Os motivos estão nas ideias arquivadas, em [ideias-para-depois.md](ideias-para-depois.md).
 
 ## Decisões dos protótipos (04/12/2026)
 
@@ -101,12 +105,11 @@ Três pontos estão fora da visão v0.5.1. O Victor aprovou os três, e eles vir
    - o Claude roda `npm run fotos:prototipos` e tira os prints de novo;
    - o Victor escolhe A ou B de cada tela. Os três pontos fora da visão foram aprovados em 04/12 (veja "Decisões dos protótipos");
    - a escolha vai para `docs/design/identidade.md` e a página `/prototipos` sai do app.
-2. Fatia 4.3 ("Quero ir"). Antes de testar o preview da branch nova, o Victor acrescenta o endereço dela no widget do Turnstile (veja "Riscos conhecidos").
-3. Victor: decidir se a edição do nome entra na Fatia 8 (ideia 5, de 15/12). Nome de usuário e cidade precisam de regra antes.
-4. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
-5. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
-6. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
-7. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
+2. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
+3. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
+4. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
+5. Depois da 4.1, a Fatia 5 (lugares novos e sinalizações).
+6. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
 
 ## Riscos conhecidos
 
@@ -116,5 +119,5 @@ Três pontos estão fora da visão v0.5.1. O Victor aprovou os três, e eles vir
 - **Testes do banco na nuvem:** `npx supabase test db --linked` falha por permissão (o usuário temporário da CLI não tem as permissões do `postgres`). Use o script, com a senha digitada pelo Victor.
 - **Pausa do Supabase** depois de 7 dias sem uso.
 - **Limite de login por IP:** com o login pelo servidor, todas as pessoas dividem o limite do IP da Vercel. Está no portão do beta.
-- **PC com pouca memória e pouco disco:** em 04/12/2026, com Chrome, VS Code e Docker abertos, o banco local, o build e o Playwright rodaram, um de cada vez. O disco já chegou a 0,7 GB livres: confira antes de tarefas pesadas.
+- **PC com pouca memória e pouco disco:** em 04/12/2026, com Chrome, VS Code e Docker abertos, o banco local, o build e o Playwright rodaram, um de cada vez. O disco já chegou a 0,7 GB livres: confira antes de tarefas pesadas. Em 15/12/2026, a memória acabou durante os testes do banco e o Docker travou; só reiniciar o Windows resolveu.
 - **Qualidade da base:** há lugares sem categoria cujo nome é um perfil de rede social (um @ de Instagram, por exemplo), e um deles aparece no "Perto de você" do centro de JF. É tarefa para o `curador-da-base`.

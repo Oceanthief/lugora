@@ -2,6 +2,16 @@
 
 O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada curta por sessão, com links para PRs e documentos. O retrato de agora fica em [estado-do-projeto.md](estado-do-projeto.md).
 
+## 16/12/2026
+
+- **Fatia 4.3 concluída** (PR #27, merge pelo Claude com o CI verde): a aba Quero ir usa dados reais. Salva um lugar pela busca, com o link de onde você viu, mostra a lista e tira dela.
+  - Banco: `lists` e `list_items`, só para a dona. Mudança em relação ao plano: só entra lugar que aparece na busca.
+  - Testes: 370 de banco (25 novos), 370 de lógica (36 novos) e 7 de fluxo (1 novo).
+  - Nuvem: o Victor aprovou o SQL e o Claude aplicou a migração `create_lists`. As permissões foram conferidas na nuvem, só com leitura: sem login, nada; com login, só a própria lista. Antes da migração, a aba dava erro no preview, como esperado.
+  - O Victor testou no celular e funcionou.
+  - Revisão de privacidade feita pela sessão principal, com a lista do `revisor-privacidade`: sem achados.
+- No dia 15, a memória do PC acabou durante os testes do banco e o Docker travou. O Victor reiniciou o Windows, e os mesmos testes passaram em 11 segundos.
+
 ## 15/12/2026
 
 - [Auditoria completa](auditorias/2026-12-15.md): segurança, pontas soltas, a ideia e o design para retenção.
@@ -18,7 +28,7 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - Os testes do banco não rodam na nuvem pelo `--linked`: o usuário temporário da CLI não tem as permissões do `postgres`. A tentativa de contornar isso nos arquivos de teste foi desfeita. O script `pipelines/preparar-nuvem.ps1` roda os testes e a carga com a senha digitada pelo Victor, sem a senha na linha de comando (achados da revisão de segurança automática). Resultado: 345 de 345 testes, 219 países, 5.571 cidades e 19.419 lugares, 317 MB de 500 MB.
   - Uma troca da chave secreta do captcha no painel quebrou o login por um tempo (`invalid-input-secret` no log do Auth). Corrigida pelo Victor.
   - Limite de escritas conferido em duas partes: testes do banco na nuvem e uma escrita real do app no contador. Celular: "Perto de você", busca e registro em menos de 20 segundos.
-- Ideia 5 registrada: editar o perfil (nome, nome de usuário e cidade). A decisão sobre a Fatia 8 fica com o Victor.
+- Ideia 5 registrada: editar o perfil (nome, nome de usuário e cidade). No mesmo dia, o Victor decidiu: só o nome poderá ser editado, na Fatia 8. Nome de usuário e cidade ficam fixos.
 - O `pip install -U duckdb` pendente foi resolvido pelo script da nuvem, que instala o `requirements.txt` antes da carga.
 
 ## 04/12/2026
