@@ -29,7 +29,7 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 4.2 | Nuvem de homologação (curta) | Entrar pelo celular com o código do e-mail e registrar com "Perto de você" | P | 4 | concluída |
 | 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | concluída |
 | 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | concluída |
-| 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | a fazer |
+| 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | em andamento |
 | 7 | Fotos | Foto salva sem metadados e "completar depois" | M | 4 | a fazer |
 | 8 | Perfil, estatísticas e privacidade | O próprio perfil e o perfil visto por outra pessoa | G | 6, 7 | a fazer |
 | 9 | Seguir e feed | Seguir alguém e ver só o que é permitido | M | 8 | a fazer |
@@ -369,7 +369,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 6: Cidades já visitadas e abas do mapa
 
-**Status:** a fazer · **Tamanho:** M
+**Status:** em andamento desde 16/12/2026, em três entregas; a Entrega 1 entrou em 17/12/2026 (PR #31) · **Tamanho:** M
 
 **Objetivo:** o mapa já pintado no primeiro minuto (seção 7.4, camada 1) e o mapa de países.
 
@@ -379,11 +379,22 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Tarefas:**
 
-- [ ] Decidir, num ADR, a fonte da lista mundial de cidades para o "já estive". Por exemplo: localidades do Overture (tema divisions, como pontos) filtradas por relevância. O mapa usa cidades como pontos no v1 (7.4); polígonos só onde forem necessários.
-- [ ] Migração de `marked_cities`. Tela "Já estive" no cadastro e no perfil.
-- [ ] Mapa de países (polígonos) com camada 1 (amplitude) e camada 2 (profundidade).
-- [ ] Estatísticas básicas: países, cidades e lugares distintos.
+**Entrega 1, "Já estive":**
+
+- [x] Fonte da lista mundial de cidades ([ADR 0015](decisoes/0015-cidades-do-mundo.md)): 87.968 cidades do Overture, como pontos, escolhidas por relevância.
+- [x] Migração de `marked_cities` (`20261216191438_create_marked_cities`). Só a própria pessoa vê as cidades que marcou. O ano é opcional.
+- [x] Tela "Já estive" no fim do cadastro (dá para pular) e no perfil, onde entra também o ano. As cidades marcadas aparecem no mapa e na lista, com uma cor mais clara que a de 1 lugar registrado.
+- [x] Estatísticas: a cidade marcada conta em cidades e países, mas não em lugares e visitas.
+- [x] Carregar as cidades do mundo na nuvem (o Victor rodou o script, com a senha do banco) e testar no celular. Na nuvem: 87.968 cidades do exterior, 357 MB de 500 MB. No celular, o Victor marcou 8 cidades do Brasil e pôs o ano numa delas; a busca do exterior foi conferida pelos testes de fluxo e pelos dados da nuvem.
+
+**Entrega 2, visual do mapa:**
+
 - [ ] Visual do mapa escolhido na Fatia 4.1: pílulas com ícone e nota, mapa escuro no tema escuro, nomes de bairro legíveis e a lista à esquerda no computador. Inclui refazer as cores fixas do mapa (`mapColors`) e conferir o contraste nos dois temas. [Detalhes](design/identidade.md#mapa-fatia-6).
+
+**Entrega 3, mapa de países:**
+
+- [ ] Mapa de países (polígonos simplificados) com camada 1 (amplitude) e camada 2 (profundidade).
+- [ ] Decidir como os territórios (Groenlândia, Hong Kong, Kosovo) aparecem e se contam como país. Inclui as áreas em disputa: a base põe Jerusalém na Cisjordânia, e hoje ela conta como um país à parte.
 
 **Aceite:**
 

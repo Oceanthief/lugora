@@ -16,7 +16,15 @@ import { strings } from "@/content/pt-BR";
 import { categoryLabel } from "@/lib/category-label";
 import { mapColors } from "@/lib/design-tokens";
 import { formatVisitDate } from "@/lib/format";
-import { levelRanges, placesInTab, summarizeCities, type CitySummary, type MapTab } from "@/lib/map-levels";
+import {
+  levelRanges,
+  markedCitiesInTab,
+  placesInTab,
+  summarizeCities,
+  type CitySummary,
+  type MapTab,
+} from "@/lib/map-levels";
+import { cityPlace, type MarkedCity } from "@/lib/marked-cities";
 import type { MyVisitedPlace } from "@/lib/visited-places";
 
 const text = strings.map;
@@ -30,18 +38,26 @@ const TABS: readonly MapTab[] = ["home", "trips"];
 export function MapView({
   userId,
   places,
+  markedCities,
+  homeCityId,
   levels,
   openTrip,
 }: {
   userId: string;
   places: readonly MyVisitedPlace[];
+  /** As cidades marcadas em "Já estive", com ou sem lugar registrado. */
+  markedCities: readonly MarkedCity[];
+  homeCityId: string | null;
   levels: readonly number[];
   openTrip: { id: string; closesOn: string } | null;
 }) {
-  // Abre em Minha cidade, a não ser que só haja viagens.
-  const [tab, setTab] = useState<MapTab>(() =>
-    placesInTab(places, "home").length === 0 && placesInTab(places, "trips").length > 0 ? "trips" : "home",
-  );
+  const isEmpty = (option: MapTab) =>
+    placesInTab(places, option).length === 0 &&
+    markedCitiesInTab(markedCities, places, homeCityId, option).length === 0;
+
+  // Até a pessoa escolher uma aba, o mapa abre em Minha cidade, a não ser que só haja viagens.
+  const [chosenTab, setChosenTab] = useState<MapTab | null>(null);
+  const tab = chosenTab ?? (isEmpty("home") && !isEmpty("trips") ? "trips" : "home");
   const [showList, setShowList] = useState(false);
 
   // A faixa conta todos os lugares distintos da cidade (seção 7.4).
@@ -51,10 +67,17 @@ export function MapView({
     const ids = new Set(tabPlaces.map((place) => place.city.id));
     return cities.filter((city) => ids.has(city.id));
   }, [cities, tabPlaces]);
+  const tabMarkedCities = useMemo(
+    () => markedCitiesInTab(markedCities, places, homeCityId, tab),
+    [markedCities, places, homeCityId, tab],
+  );
+
+  const mapIsEmpty = places.length === 0 && markedCities.length === 0;
+  const tabIsEmpty = tabPlaces.length === 0 && tabMarkedCities.length === 0;
 
   return (
     <>
-      <VisitMap places={tabPlaces} cities={tabCities} tab={tab} />
+      <VisitMap places={tabPlaces} cities={tabCities} markedCities={tabMarkedCities} tab={tab} />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-2 p-4">
         <div role="group" aria-label={text.tabsLabel} className="pointer-events-auto flex rounded-control border border-line bg-surface p-1">
@@ -63,14 +86,14 @@ export function MapView({
               key={option}
               type="button"
               aria-pressed={tab === option}
-              onClick={() => setTab(option)}
+              onClick={() => setChosenTab(option)}
               className={`min-h-11 rounded-control px-4 text-sm font-semibold text-ink aria-pressed:bg-glow aria-pressed:text-on-glow ${focusRing}`}
             >
               {text.tabs[option]}
             </button>
           ))}
         </div>
-        {places.length > 0 ? (
+        {!mapIsEmpty ? (
           <button
             type="button"
             aria-expanded={showList}
@@ -89,11 +112,11 @@ export function MapView({
         hidden={!showList}
         className="absolute inset-x-0 top-[4.75rem] bottom-0 z-10 overflow-y-auto bg-canvas px-4 pb-[calc(7rem+env(safe-area-inset-bottom))]"
       >
-        <PlacesList tab={tab} places={tabPlaces} cities={tabCities} />
+        <PlacesList tab={tab} places={tabPlaces} cities={tabCities} markedCities={tabMarkedCities} />
       </div>
 
       <div className="pointer-events-none absolute inset-x-4 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-sm flex-col gap-2">
-        {places.length === 0 ? (
+        {mapIsEmpty ? (
           <div className={card}>
             <h2 className="font-semibold">{text.emptyTitle}</h2>
             <p className="mt-1 text-sm text-ink-muted">{text.emptyText}</p>
@@ -103,14 +126,20 @@ export function MapView({
             >
               {text.emptyAction}
             </Link>
+            <Link
+              href="/perfil/ja-estive"
+              className={`mt-2 flex min-h-11 items-center justify-center rounded-control border border-line px-4 text-sm font-semibold ${focusRing}`}
+            >
+              {text.emptyMarkCities}
+            </Link>
           </div>
-        ) : tabPlaces.length === 0 && !showList ? (
+        ) : tabIsEmpty && !showList ? (
           <p className={`${card} text-sm`}>{text.emptyTab[tab]}</p>
         ) : null}
 
         {tab === "trips" && openTrip && !showList ? <TripCard userId={userId} trip={openTrip} /> : null}
 
-        {places.length > 0 && !showList ? <Legend levels={levels} /> : null}
+        {!mapIsEmpty && !showList ? <Legend levels={levels} /> : null}
       </div>
     </>
   );
@@ -121,9 +150,13 @@ function Legend({ levels }: { levels: readonly number[] }) {
   return (
     <div className={`${card} py-3`}>
       <h2 className="text-xs font-semibold">{text.legendTitle}</h2>
-      <ul className="mt-2 grid grid-cols-4 gap-2">
+      <ul className="mt-2 grid grid-cols-5 gap-1">
+        <li className="flex flex-col items-center gap-1 text-center text-xs">
+          <MarkedSwatch />
+          {text.marked}
+        </li>
         {levelRanges(levels).map(([from, to], index) => (
-          <li key={from} className="flex flex-col items-center gap-1 text-xs">
+          <li key={from} className="flex flex-col items-center gap-1 text-center text-xs">
             <LevelSwatch level={index + 1} />
             {text.levelRange(from, to)}
           </li>
@@ -140,6 +173,18 @@ function LevelSwatch({ level }: { level: number }) {
       style={{ backgroundColor: mapColors.levels[level - 1], borderColor: mapColors.levelStroke }}
       className="size-5 shrink-0 rounded-full border"
     />
+  );
+}
+
+/** Menor que as faixas e sem número, como no mapa: a diferença não depende só da cor. */
+function MarkedSwatch() {
+  return (
+    <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center">
+      <span
+        style={{ backgroundColor: mapColors.marked, borderColor: mapColors.levelStroke }}
+        className="size-3.5 rounded-full border"
+      />
+    </span>
   );
 }
 
@@ -188,15 +233,19 @@ function PlacesList({
   tab,
   places,
   cities,
+  markedCities,
 }: {
   tab: MapTab;
   places: readonly MyVisitedPlace[];
   cities: readonly CitySummary[];
+  markedCities: readonly MarkedCity[];
 }) {
   return (
     <div className="mx-auto max-w-md">
       <h2 className="sr-only">{text.placesList}</h2>
-      {cities.length === 0 ? <p className="mt-4 text-ink-muted">{text.emptyTab[tab]}</p> : null}
+      {cities.length === 0 && markedCities.length === 0 ? (
+        <p className="mt-4 text-ink-muted">{text.emptyTab[tab]}</p>
+      ) : null}
       {cities.map((city) => (
         <section key={city.id} aria-labelledby={`city-${city.id}`} className="mt-4 rounded-card bg-surface p-4">
           <h3 id={`city-${city.id}`} className="flex items-center gap-2 text-lg font-semibold">
@@ -223,6 +272,25 @@ function PlacesList({
           </ul>
         </section>
       ))}
+      {markedCities.length > 0 ? (
+        <section aria-labelledby="marked-cities" className="mt-4 rounded-card bg-surface p-4">
+          <h3 id="marked-cities" className="flex items-center gap-2 text-lg font-semibold">
+            <MarkedSwatch />
+            {text.marked}
+          </h3>
+          <ul className="mt-2 flex flex-col gap-2">
+            {markedCities.map((city) => (
+              <li key={city.id}>
+                <p className="font-medium break-words">{city.name}</p>
+                <p className="text-sm text-ink-muted">{cityPlace(city)}</p>
+              </li>
+            ))}
+          </ul>
+          <Link href="/perfil/ja-estive" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline">
+            {text.markedEdit}
+          </Link>
+        </section>
+      ) : null}
     </div>
   );
 }

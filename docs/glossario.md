@@ -9,13 +9,13 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | Usuário | `profiles` | 1 para 1 com `auth.users` (Supabase Auth); só campos que outros podem ver |
 | Usuário (dados privados) | `profiles_private` | cidade de residência e configurações; só o dono lê (o RLS protege linhas, não colunas) |
 | Consentimento | `consents` | um registro por finalidade e versão da política |
-| País | `countries` | |
-| Cidade | `cities` | pontos para o mapa; polígono quando necessário |
+| País | `countries` | inclui territórios (`is_territory`), sem contorno (ADR 0015) |
+| Cidade | `cities` | ponto para o mapa (`location`); contorno (`boundary`) só nas do Brasil (ADR 0015) |
 | Lugar | `places` | |
 | Visita | `visits` | o coração do produto |
 | Foto | `photos` | sem metadados |
 | Tag / VisitaTag | `tags` / `visit_tags` | ocasiões, temas e atributos |
-| CidadeMarcada | `marked_cities` | "já estive", sem lugar |
+| CidadeMarcada | `marked_cities` | "já estive", sem lugar; só o dono lê |
 | Viagem / ViagemParticipante | `trips` / `trip_members` | |
 | Lista / ItemLista | `lists` / `list_items` | "Quero ir" e curadoria |
 | Seguir | `follows` | |
@@ -44,13 +44,15 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | codigo_iso | `iso_code` | duas letras maiúsculas (`BR`); territórios em disputa usam `X?` do Overture (ADR 0008) |
 | geometria (país, cidade) | `boundary` | `geography(MultiPolygon, 4326)` |
 | fonte (cidade) | `source` | `overture` |
+| destaque (cidade) | `prominence` | 0 a 100, do Overture: ordena a busca do mundo (ADR 0015) |
+| ano (cidade marcada) | `visited_year` | opcional |
 | chave / valor / descricao (parâmetro) | `key` / `value` / `description` | `value` em `jsonb` |
 | ponto | `location` | `geography(Point, 4326)` |
 | categoria_overture | `overture_category` | |
 | categoria_lugora | `category` | veja "Categorias de lugar"; `residential` vem da limpeza pelo nome (D3) |
 | grupo (categoria) | `category_group` | `food_and_drink`, `culture`, `outdoors`, `sports`, `leisure_shopping`, `lodging`, `religion`, `health`, `other_sensitive` |
-| outros nomes | `other_names` | nomes de registros mesclados, só para a busca; fora da tabela da seção 8 (D1) |
-| nome normalizado | `search_name` | sem acentos, em minúsculas e sem pontuação; gerado a partir de `name` e `other_names` |
+| outros nomes | `other_names` | em `places`, nomes de registros mesclados; em `cities`, o nome em outras línguas, separado por `;`. Só para a busca; fora da tabela da seção 8 (D1) |
+| nome normalizado | `search_name` | sem acentos, em minúsculas e sem pontuação; vem de `name` e `other_names`, calculado pelo Postgres em `places` e por um gatilho em `cities` |
 | executada_em | `ran_at` | em `overture_imports` |
 | adicionados / removidos / alterados / reconciliados / sinalizados | `added` / `removed` / `changed` / `reconciled` / `flagged` | em `overture_imports` |
 | mesclados / em revisão / não visitáveis | `merged` / `in_review` / `not_visitable` | em `overture_imports`; fora da tabela da seção 8, para a prova de cada importação |
@@ -165,7 +167,7 @@ Só no banco, sem ícone nem nome na tela: `labor_union`, `political_organizatio
 
 ## Rotas do app (português, porque são interface)
 
-`/mapa` · `/feed` · `/registrar` · `/quero-ir` · `/perfil` · `/perfil/[username]` · `/lugar/[id]` · `/configuracoes` · `/entrar` · `/cadastro` · `/privacidade` · `/sobre` · `/estilos` (temporária, Fatia 1)
+`/mapa` · `/feed` · `/registrar` · `/quero-ir` · `/perfil` · `/perfil/ja-estive` · `/perfil/[username]` · `/lugar/[id]` · `/configuracoes` · `/entrar` · `/cadastro` · `/cadastro/ja-estive` · `/privacidade` · `/sobre` · `/estilos` (temporária, Fatia 1)
 
 ## Termos da interface
 

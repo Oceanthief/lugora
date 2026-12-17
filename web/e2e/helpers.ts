@@ -63,7 +63,8 @@ export async function signIn(page: Page, email: string, landing: "/perfil" | "/c
   await page.waitForURL(`**${landing}`, { timeout: 60_000 });
 }
 
-export async function completeSignup(page: Page, label: string, { allowLocation = false } = {}) {
+/** Preenche o cadastro e para no último passo, "Onde você já esteve?". */
+export async function fillSignup(page: Page, label: string, { allowLocation = false } = {}) {
   await expect(visible(page.getByRole("heading", { name: "Crie o seu perfil" }))).toBeVisible();
   await visible(page.getByLabel("Nome", { exact: true })).fill(`Pessoa ${label}`);
   await visible(page.getByLabel("Seu @")).fill(usernameFor(label));
@@ -73,7 +74,14 @@ export async function completeSignup(page: Page, label: string, { allowLocation 
   await visible(page.locator("#policy-accepted")).check();
   if (allowLocation) await visible(page.getByLabel(/Localização precisa/)).check();
   await visible(page.getByRole("button", { name: "Concluir cadastro" })).click();
-  await page.waitForURL("**/perfil", { timeout: 60_000 });
+  await page.waitForURL("**/cadastro/ja-estive", { timeout: 60_000 });
+}
+
+/** O cadastro inteiro, pulando as cidades, e para no perfil. */
+export async function completeSignup(page: Page, label: string, options: { allowLocation?: boolean } = {}) {
+  await fillSignup(page, label, options);
+  await visible(page.getByRole("link", { name: "Pular por agora" })).click();
+  await page.waitForURL(/\/perfil$/, { timeout: 60_000 });
 }
 
 /** Cria uma conta de teste, mora em Juiz de Fora, e para no perfil. */
@@ -108,6 +116,13 @@ export async function choosePlace(page: Page, query: string, name: string) {
 export async function chooseChip(page: Page, label: string) {
   const exact = new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
   await visible(page.locator("label", { hasText: exact })).first().click();
+}
+
+/** Em "Já estive": busca a cidade e toca nela. Só volta quando o servidor confirma. */
+export async function markCity(page: Page, query: string, name: string) {
+  await visible(page.getByLabel("Cidade", { exact: true })).fill(query);
+  await visible(page.getByRole("button", { name: new RegExp(`^${name}`) })).first().click();
+  await expect(visible(page.getByText(`${name} marcada.`))).toBeVisible();
 }
 
 /** O número de um cartão do perfil (Países, Cidades, Lugares, Visitas). */

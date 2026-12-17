@@ -1,14 +1,21 @@
 ﻿# Prepara o banco da nuvem de homologação (Fatia 4.2, passo 5 do docs/guia-da-nuvem.md):
 #   1. roda os testes do banco (pgTAP) na nuvem, entrando como o postgres;
-#   2. carrega países, cidades e lugares de JF.
+#   2. carrega países, cidades e lugares de JF;
+#   3. carrega as cidades do mundo, para o "Já estive" (Fatia 6).
 #
 # Como rodar (no PowerShell, na raiz do repositório, com o Docker aberto):
 #   powershell -ExecutionPolicy Bypass -File pipelines\preparar-nuvem.ps1
+#
+# Com a nuvem já carregada, use -SoCidadesDoMundo: roda os testes e só o passo 3. Os contornos do
+# passo 2 são pesados, e enviá-los de novo passaria do limite de 500 MB do plano grátis.
+#   powershell -ExecutionPolicy Bypass -File pipelines\preparar-nuvem.ps1 -SoCidadesDoMundo
 #
 # A senha do banco é digitada aqui, escondida. Ela vai só na variável PGPASSWORD deste processo,
 # que a CLI do Supabase e o DuckDB leem: fica fora do endereço do banco e da linha de comando, não
 # é salva em arquivo nenhum e é apagada no fim. A conexão exige criptografia (sslmode=require).
 # Por garantia, tudo o que o script imprime passa por um filtro que troca a senha por ****.
+
+param([switch]$SoCidadesDoMundo)
 
 $projeto = "jawfgzqqxoyrpyqtpfow"
 $servidor = "aws-1-sa-east-1.pooler.supabase.com"
@@ -67,22 +74,30 @@ if (-not $senha) {
 $testes = $false
 $divisoes = $false
 $lugares = $false
+$mundo = $false
 try {
     $script:segredos = @($senha, [Uri]::EscapeDataString($senha)) | Select-Object -Unique
     $env:PGPASSWORD = $senha
     $env:LUGORA_DB_URL = "postgresql://postgres.${projeto}@${servidor}:5432/postgres?sslmode=require"
 
     Set-Location $raiz
-    Write-Etapa "1/3 Testes do banco na nuvem (cada teste desfaz o que fez)"
+    Write-Etapa "1. Testes do banco na nuvem (cada teste desfaz o que fez)"
     $testes = Invoke-SemSenha { npx supabase test db --remote="$env:LUGORA_DB_URL" --yes }
 
     Set-Location $pipelines
-    Write-Etapa "2/3 Países e cidades"
-    $divisoes = Invoke-SemSenha { python importar_divisoes.py }
+    if (-not $SoCidadesDoMundo) {
+        Write-Etapa "2. Países e cidades do Brasil"
+        $divisoes = Invoke-SemSenha { python importar_divisoes.py }
 
-    if ($divisoes) {
-        Write-Etapa "3/3 Lugares de Juiz de Fora"
-        $lugares = Invoke-SemSenha { python importar_lugares.py }
+        if ($divisoes) {
+            Write-Etapa "3. Lugares de Juiz de Fora"
+            $lugares = Invoke-SemSenha { python importar_lugares.py }
+        }
+    }
+
+    if ($SoCidadesDoMundo -or $divisoes) {
+        Write-Etapa "Cidades do mundo"
+        $mundo = Invoke-SemSenha { python importar_cidades_mundo.py }
     }
 }
 finally {
@@ -96,9 +111,16 @@ finally {
 function Format-Resultado($ok) { if ($ok) { "ok" } else { "FALHOU" } }
 Write-Etapa "Resumo (mande estas linhas para o Claude)"
 Write-Host "Testes do banco:   $(Format-Resultado $testes)"
-Write-Host "Países e cidades:  $(Format-Resultado $divisoes)"
-if ($divisoes) {
-    Write-Host "Lugares de JF:     $(Format-Resultado $lugares)"
+if (-not $SoCidadesDoMundo) {
+    Write-Host "Países e cidades:  $(Format-Resultado $divisoes)"
+    if ($divisoes) {
+        Write-Host "Lugares de JF:     $(Format-Resultado $lugares)"
+    } else {
+        Write-Host "Lugares de JF:     não rodou (precisa das cidades)"
+    }
+}
+if ($SoCidadesDoMundo -or $divisoes) {
+    Write-Host "Cidades do mundo:  $(Format-Resultado $mundo)"
 } else {
-    Write-Host "Lugares de JF:     não rodou (precisa das cidades)"
+    Write-Host "Cidades do mundo:  não rodou (precisa dos países)"
 }

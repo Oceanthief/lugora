@@ -53,14 +53,14 @@ export type Database = {
                   ]
                 },"cities": {
                   Row: {
-                    "boundary": unknown,"country_id": string,"created_at": string,"gers_id": string,"id": string,"name": string,"source": string,"state": string | null,"updated_at": string
+                    "boundary": unknown,"country_id": string,"created_at": string,"gers_id": string,"id": string,"location": unknown,"name": string,"other_names": string | null,"prominence": number,"search_name": string,"source": string,"state": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "boundary": unknown,"country_id": string,"created_at"?: string,"gers_id": string,"id"?: string,"name": string,"source"?: string,"state"?: string | null,"updated_at"?: string
+                    "boundary"?: unknown,"country_id": string,"created_at"?: string,"gers_id": string,"id"?: string,"location": unknown,"name": string,"other_names"?: string | null,"prominence"?: number,"search_name": string,"source"?: string,"state"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "boundary"?: unknown,"country_id"?: string,"created_at"?: string,"gers_id"?: string,"id"?: string,"name"?: string,"source"?: string,"state"?: string | null,"updated_at"?: string
+                    "boundary"?: unknown,"country_id"?: string,"created_at"?: string,"gers_id"?: string,"id"?: string,"location"?: unknown,"name"?: string,"other_names"?: string | null,"prominence"?: number,"search_name"?: string,"source"?: string,"state"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -87,14 +87,14 @@ isOneToOne: false
                   ]
                 },"countries": {
                   Row: {
-                    "boundary": unknown,"created_at": string,"id": string,"iso_code": string,"name": string,"updated_at": string
+                    "boundary": unknown,"created_at": string,"id": string,"is_territory": boolean,"iso_code": string,"name": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "boundary": unknown,"created_at"?: string,"id"?: string,"iso_code": string,"name": string,"updated_at"?: string
+                    "boundary"?: unknown,"created_at"?: string,"id"?: string,"is_territory"?: boolean,"iso_code": string,"name": string,"updated_at"?: string
                   }
                   Update: {
-                    "boundary"?: unknown,"created_at"?: string,"id"?: string,"iso_code"?: string,"name"?: string,"updated_at"?: string
+                    "boundary"?: unknown,"created_at"?: string,"id"?: string,"is_territory"?: boolean,"iso_code"?: string,"name"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -165,6 +165,32 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "lists_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"marked_cities": {
+                  Row: {
+                    "city_id": string,"created_at": string,"user_id": string,"visited_year": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city_id": string,"created_at"?: string,"user_id"?: string,"visited_year"?: number | null
+                  }
+                  Update: {
+                    "city_id"?: string,"created_at"?: string,"user_id"?: string,"visited_year"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "marked_cities_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "marked_cities_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -417,6 +443,11 @@ isOneToOne: false
 "limit_api_writes":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"my_marked_cities":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "city_id": string,"country_code": string,"country_name": string,"is_territory": boolean,"latitude": number,"longitude": number,"name": string,"state": string,"visited_year": number
+            }[]
+                           },
 "my_visit_publish_on":
 { Args: { "p_visit_id": string }; Returns: string
                            },
@@ -441,6 +472,11 @@ isOneToOne: false
 "search_places":
 { Args: { "p_latitude"?: number,"p_longitude"?: number,"p_query": string }; Returns: {
               "address": string,"category": string,"distance_meters": number,"id": string,"is_sensitive": boolean,"is_verified": boolean,"is_visitable": boolean,"name": string
+            }[]
+                           },
+"search_world_cities":
+{ Args: { "p_query": string }; Returns: {
+              "country_code": string,"country_name": string,"id": string,"name": string,"state": string
             }[]
                            },
 "similar_places":

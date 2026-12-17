@@ -54,7 +54,7 @@ Atualize esta seção sempre que um comando mudar.
 
 - App: `cd web` e `npm run dev`, depois abrir http://localhost:3000. Use sempre `npm run dev`/`npm run build`, não `next dev` direto: eles copiam antes o worker do MapLibre para `public/` (ADR 0006); sem ele, o mapa fica em branco.
 - Qualidade (em `web/`): `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`
-- Testes de fluxo (em `web/`, com o banco no ar): `npm run build` e depois `npm run test:e2e`. O Playwright usa o app que já estiver em http://localhost:3000 ou sobe um sozinho, usa o Chrome instalado, cria contas `e2e-...@example.com` e as apaga no fim. Os lugares fictícios em que ele registra visitas ficam em `supabase/fixtures/e2e_places.sql`. Precisa do `docker` no terminal.
+- Testes de fluxo (em `web/`, com o banco no ar): `npm run build` e depois `npm run test:e2e`. O Playwright usa o app que já estiver em http://localhost:3000 ou sobe um sozinho, usa o Chrome instalado, cria contas `e2e-...@example.com` e as apaga no fim. Os lugares e as cidades fictícios que ele usa ficam em `supabase/fixtures/`. Precisa do `docker` no terminal.
 - Mudou `globals.css` (tema do Tailwind) e as classes novas não aparecem no `npm run dev`? O cache do dev fica em disco: pare o servidor, apague `web/.next/dev` e suba de novo. O `npm run build` não tem esse problema.
 - Lugares (em `web/`): `npm run seed:lugares` importa `data/seed/lugares_jf_seed.csv` para `web/src/data/places.json` (idempotente). Não edite o JSON à mão.
 - Demonstração (em `web/`): `npm run seed:demo` gera usuários, quem segue quem, ~200 visitas e o "Quero ir" do Victor em `web/src/data/demo.json`, com semente fixa (42). Rode de novo se mudar os lugares; um teste avisa se o arquivo ficar desatualizado.
@@ -62,7 +62,7 @@ Atualize esta seção sempre que um comando mudar.
 - Variáveis do app (em `web/`, com o banco no ar): `npm run env:local` cria o `.env.local` sem imprimir a chave.
 - Migração nova (na raiz): `npx supabase migration new nome_curto`. Em script, acrescente `< /dev/null`: o comando também aceita o SQL pela entrada padrão e fica esperando por ele.
 - Tipos do banco (na raiz, depois de cada migração): `npx supabase gen types typescript --local > web/src/lib/supabase/database.types.ts`. O arquivo é gerado: não edite à mão.
-- Pipeline (em `pipelines/overture/`): `python relatorio_jf.py` (diagnóstico de JF) e `python importar_divisoes.py` (países e cidades do Brasil) e `python importar_lugares.py` (lugares de JF, depois das cidades). Rode os dois de novo depois de um `db reset`, porque o reset apaga a carga. Testes: `python -m pytest pipelines/overture/tests`, na raiz.
+- Pipeline (em `pipelines/overture/`): `python relatorio_jf.py` (diagnóstico de JF) e `python importar_divisoes.py` (países e cidades do Brasil), `python importar_lugares.py` (lugares de JF, depois das cidades) e `python importar_cidades_mundo.py` (cidades do exterior, depois dos países). Rode os três de novo depois de um `db reset`, porque o reset apaga a carga. Testes: `python -m pytest pipelines/overture/tests`, na raiz.
 
 ## Ambiente
 

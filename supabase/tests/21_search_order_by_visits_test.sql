@@ -2,9 +2,11 @@
 begin;
 select plan(7);
 
--- O teste não depende da base: tudo volta no rollback do fim.
+-- O teste não depende da base: tudo volta no rollback do fim. Os itens do Quero ir saem antes dos
+-- lugares, porque apontam para eles.
 delete from public.visits;
 delete from public.trips;
+delete from public.list_items;
 delete from public.places;
 
 -- A, B e C registram; D busca. D segue C.

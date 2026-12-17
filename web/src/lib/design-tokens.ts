@@ -80,6 +80,8 @@ export const mapColors = {
   levelText: [colors.light.ink, colors.light.ink, colors.light.ink, "#FFFFFF"],
   /** Contorno do círculo: a faixa 1 quase some sobre o mapa claro. */
   levelStroke: colors.light.ink,
+  /** Cidade marcada em "Já estive", sem lugar registrado: mais clara que a faixa 1, menor e sem número. */
+  marked: "#FFF8EA",
 };
 
 /** Prefixo das variáveis CSS geradas a partir dos tokens. */

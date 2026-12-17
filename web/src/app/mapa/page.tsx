@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { MapView } from "@/components/map-view";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { strings } from "@/content/pt-BR";
+import { getHomeCityId, getMyMarkedCities } from "@/lib/supabase/marked-cities";
 import { hasProfile } from "@/lib/supabase/profile";
 import { getCurrentUser } from "@/lib/supabase/session";
 import { getCityLevels, getMyVisitedPlaces, getOpenTrip } from "@/lib/supabase/visits";
@@ -37,14 +38,28 @@ async function MapContent() {
   }
   if (!(await hasProfile(user.id))) redirect("/cadastro");
 
-  // O mapa é pessoal: só as visitas de quem está logado (seção 7.4).
-  const [places, levels, openTrip] = await Promise.all([getMyVisitedPlaces(), getCityLevels(), getOpenTrip()]);
+  // O mapa é pessoal: só as visitas e as cidades marcadas de quem está logado (seção 7.4).
+  const [places, markedCities, homeCityId, levels, openTrip] = await Promise.all([
+    getMyVisitedPlaces(),
+    getMyMarkedCities(),
+    getHomeCityId(user.id),
+    getCityLevels(),
+    getOpenTrip(),
+  ]);
 
   return (
     <>
       <h1 className="sr-only">{text.title}</h1>
       {/* A chave faz outra pessoa começar do zero, sem a aba e a câmera de quem usava o aparelho antes. */}
-      <MapView key={user.id} userId={user.id} places={places} levels={levels} openTrip={openTrip} />
+      <MapView
+        key={user.id}
+        userId={user.id}
+        places={places}
+        markedCities={markedCities}
+        homeCityId={homeCityId}
+        levels={levels}
+        openTrip={openTrip}
+      />
     </>
   );
 }
