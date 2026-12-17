@@ -110,7 +110,15 @@ export const strings = {
     markedEdit: "Mudar as cidades marcadas",
     closeCard: "Fechar",
     zoomForPlaces: "Aproxime o mapa para ver os lugares.",
+    // Crédito dos contornos dos países, ao lado do crédito do mapa base (seção 10).
+    countriesCredit: "Países: Overture Maps Foundation",
     legendTitle: "Lugares por cidade",
+    legendTitleTrips: "Lugares por cidade e por país",
+    legendCity: "Cidade",
+    legendCountry: "País",
+    legendLevel: (level: number) => `Faixa ${level}`,
+    countryMarkedOnly: "Só cidades marcadas",
+    disputedNote: "Área em disputa: conta como cidade, mas não como país.",
     levelRange: (from: number, to: number | null) =>
       to === null ? `${from} ou mais` : from === to ? `${from}` : `${from} a ${to}`,
     places: (count: number) => (count === 1 ? "1 lugar" : `${count} lugares`),
@@ -485,6 +493,8 @@ export const strings = {
     XW: "Cisjordânia",
     XY: "Abyei",
   },
+  // Área em disputa: a cidade conta como cidade, mas não como país (Fatia 6).
+  disputedArea: (name: string) => `${name} (área em disputa)`,
   privacy: {
     title: "Política de Privacidade",
     draftNotice: (version: string | null) =>

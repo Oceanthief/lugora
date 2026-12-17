@@ -1,3 +1,4 @@
+import { isDisputedArea } from "./countries";
 import type { MarkedCity } from "./marked-cities";
 import type { MyVisitedPlace } from "./visited-places";
 
@@ -5,7 +6,7 @@ import type { MyVisitedPlace } from "./visited-places";
 export const MIN_VISITS_FOR_TRAVEL_SHARE = 10;
 
 export type ProfileStats = {
-  /** Códigos dos países visitados ou com cidade marcada, em ordem alfabética. */
+  /** Códigos dos países visitados ou com cidade marcada, em ordem alfabética. Território conta; área em disputa, não. */
   countryCodes: string[];
   /** Ids das cidades visitadas ou marcadas em "Já estive", em ordem alfabética. */
   cityIds: string[];
@@ -22,11 +23,12 @@ export type ProfileStats = {
  * visita: assim, quem se muda não vê as visitas à cidade antiga virarem viagens.
  *
  * Uma cidade marcada em "Já estive" conta em cidades e países, mas não em lugares
- * nem em visitas: a pessoa só disse que esteve lá.
+ * nem em visitas: a pessoa só disse que esteve lá. Território (Porto Rico) conta
+ * como país à parte; área em disputa (Cisjordânia) conta só como cidade.
  */
 export function computeProfileStats(
   places: readonly Pick<MyVisitedPlace, "city" | "visitCount" | "awayVisitCount">[],
-  markedCities: readonly Pick<MarkedCity, "id" | "countryCode" | "isTerritory">[] = [],
+  markedCities: readonly Pick<MarkedCity, "id" | "countryCode">[] = [],
 ): ProfileStats {
   const cityIds = new Set<string>();
   const countryCodes = new Set<string>();
@@ -35,14 +37,14 @@ export function computeProfileStats(
 
   for (const place of places) {
     cityIds.add(place.city.id);
-    countryCodes.add(place.city.countryCode);
+    if (!isDisputedArea(place.city.countryCode)) countryCodes.add(place.city.countryCode);
     visits += place.visitCount;
     travelVisits += place.awayVisitCount;
   }
 
   for (const city of markedCities) {
     cityIds.add(city.id);
-    if (!city.isTerritory) countryCodes.add(city.countryCode);
+    if (!isDisputedArea(city.countryCode)) countryCodes.add(city.countryCode);
   }
 
   return {

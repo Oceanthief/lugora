@@ -44,8 +44,8 @@ describe("computeProfileStats", () => {
     const stats = computeProfileStats(
       [{ city: juizDeFora, visitCount: 2, awayVisitCount: 0 }],
       [
-        { id: "lisboa", countryCode: "PT", isTerritory: false },
-        { id: "porto", countryCode: "PT", isTerritory: false },
+        { id: "lisboa", countryCode: "PT" },
+        { id: "porto", countryCode: "PT" },
       ],
     );
     expect(stats).toEqual({
@@ -60,16 +60,34 @@ describe("computeProfileStats", () => {
   it("a cidade marcada que também tem visita conta uma vez só", () => {
     const stats = computeProfileStats(
       [{ city: juizDeFora, visitCount: 1, awayVisitCount: 0 }],
-      [{ id: "jf", countryCode: "BR", isTerritory: false }],
+      [{ id: "jf", countryCode: "BR" }],
     );
     expect(stats.cityIds).toEqual(["jf"]);
     expect(stats.countryCodes).toEqual(["BR"]);
   });
 
-  it("a cidade de um território conta como cidade, mas ainda não como país", () => {
-    const stats = computeProfileStats([], [{ id: "san-juan", countryCode: "PR", isTerritory: true }]);
-    expect(stats.cityIds).toEqual(["san-juan"]);
-    expect(stats.countryCodes).toEqual([]);
+  it("o território conta como país à parte", () => {
+    const stats = computeProfileStats(
+      [],
+      [
+        { id: "san-juan", countryCode: "PR" },
+        { id: "nova-york", countryCode: "US" },
+      ],
+    );
+    expect(stats.cityIds).toEqual(["nova-york", "san-juan"]);
+    expect(stats.countryCodes).toEqual(["PR", "US"]);
+  });
+
+  it("a cidade de uma área em disputa conta como cidade, mas não como país", () => {
+    const stats = computeProfileStats(
+      [],
+      [
+        { id: "jerusalem", countryCode: "XW" },
+        { id: "pristina", countryCode: "XK" },
+      ],
+    );
+    expect(stats.cityIds).toEqual(["jerusalem", "pristina"]);
+    expect(stats.countryCodes).toEqual(["XK"]);
   });
 
   it("sem visitas, tudo zera", () => {

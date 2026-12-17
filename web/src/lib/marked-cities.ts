@@ -18,8 +18,6 @@ export type WorldCity = {
 
 export type MarkedCity = WorldCity & {
   countryCode: string;
-  /** Território (Porto Rico, Aruba…): por enquanto, não conta como país (Entrega 3 da Fatia 6). */
-  isTerritory: boolean;
   location: LngLat;
   /** Opcional. Aparece só no perfil. */
   visitedYear: number | null;
