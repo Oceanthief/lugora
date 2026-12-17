@@ -1,10 +1,31 @@
+import type { Map as MapLibreMap } from "maplibre-gl";
+
+import type { Theme } from "./design-tokens";
+
 /**
  * Configuração do mapa base.
  *
- * O endereço do estilo fica só aqui: trocar de provedor de mapas é mudar
- * esta linha (ADR 0001).
+ * Os endereços dos estilos ficam só aqui: trocar de provedor de mapas é mudar
+ * estas linhas (ADR 0001). O mapa acompanha o tema do app, escolhido na Fatia
+ * 4.1: positron, calmo, no claro; fiord no escuro (docs/design/identidade.md).
  */
-export const MAP_STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
+export const MAP_STYLES: Record<Theme, string> = {
+  light: "https://tiles.openfreemap.org/styles/positron",
+  dark: "https://tiles.openfreemap.org/styles/fiord",
+};
+
+/** As camadas de nomes de bairros e cidades do fiord. O positron usa outros nomes, então nada muda nele. */
+const FIORD_PLACE_LAYERS = ["place_suburb", "place_village", "place_other", "place_town", "place_city", "place_city_large"];
+
+/**
+ * No fiord, o nome do bairro é azul sobre azul (2,4:1). Com a cor do texto do
+ * tema (`color`), passa a 6,9:1. Chame a cada estilo carregado.
+ */
+export function makeLabelsReadable(map: MapLibreMap, color: string) {
+  for (const id of FIORD_PLACE_LAYERS) {
+    if (map.getLayer(id)) map.setPaintProperty(id, "text-color", color);
+  }
+}
 
 /** Copiado para public/ por scripts/copy-maplibre-worker.mjs. */
 export const MAP_WORKER_URL = "/maplibre-gl-worker.mjs";

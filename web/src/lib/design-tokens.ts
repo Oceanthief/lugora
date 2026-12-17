@@ -3,8 +3,8 @@
  * cores do app. Documentação de cada um em docs/design/identidade.md.
  *
  * Daqui saem as variáveis CSS (tokensCss, injetado no layout), que o
- * Tailwind usa nas classes (globals.css); o mapa e os testes de contraste
- * leem os valores direto deste arquivo. Mudou uma cor? Mude só aqui.
+ * Tailwind usa nas classes (globals.css), inclusive as do mapa; os testes de
+ * contraste leem os valores direto deste arquivo. Mudou uma cor? Mude só aqui.
  */
 
 export type ColorToken =
@@ -21,7 +21,8 @@ export type ColorToken =
   | "level-1"
   | "level-2"
   | "level-3"
-  | "level-4";
+  | "level-4"
+  | "marked";
 
 export type Theme = "light" | "dark";
 
@@ -42,6 +43,8 @@ export const colors: Record<Theme, Record<ColorToken, string>> = {
     "level-2": "#E8A647",
     "level-3": "#C8771E",
     "level-4": "#7A4310",
+    // Cidade marcada em "Já estive", sem lugar: mais apagada que a faixa 1.
+    marked: "#FFF8EA",
   },
   dark: {
     canvas: "#131A25",
@@ -58,30 +61,28 @@ export const colors: Record<Theme, Record<ColorToken, string>> = {
     "level-2": "#8A5A1C",
     "level-3": "#D08A2C",
     "level-4": "#F7C46A",
+    marked: "#2B2417",
   },
 };
 
 /**
- * Cores dos pontos no mapa. Não mudam com o tema do app, porque o mapa base
- * (OpenFreeMap Liberty) é sempre claro: o texto escuro do tema claro é o que
- * se lê sobre ele.
+ * A cor do número de lugares dentro do círculo de cada faixa (1 a 4): a tinta
+ * do tema nas faixas que contrastam com ela, e o fundo nas outras. Sempre com
+ * 4,5:1 ou mais (testado).
  */
-export const mapColors = {
-  pointFill: colors.light.accent,
-  pointStroke: "#FFFFFF",
-  pointIcon: "#FFFFFF",
-  labelText: colors.light.ink,
-  labelHalo: "#FFFFFF",
-  /** Contorno do ponto em foco pelo teclado, legível sobre o mapa claro. */
-  focus: colors.light.ink,
-  /** Círculo de cada cidade, pela faixa de lugares distintos (seção 7.4): as do tema claro. */
-  levels: [colors.light["level-1"], colors.light["level-2"], colors.light["level-3"], colors.light["level-4"]],
-  /** Número dentro do círculo: tinta escura nas faixas claras, branco na mais escura. */
-  levelText: [colors.light.ink, colors.light.ink, colors.light.ink, "#FFFFFF"],
-  /** Contorno do círculo: a faixa 1 quase some sobre o mapa claro. */
-  levelStroke: colors.light.ink,
-  /** Cidade marcada em "Já estive", sem lugar registrado: mais clara que a faixa 1, menor e sem número. */
-  marked: "#FFF8EA",
+export const levelTextTokens: Record<Theme, readonly ("ink" | "canvas")[]> = {
+  light: ["ink", "ink", "ink", "canvas"],
+  dark: ["ink", "ink", "canvas", "canvas"],
+};
+
+/**
+ * O fundo de cada mapa base do OpenFreeMap (positron no claro, fiord no
+ * escuro), copiado dos estilos. Não pinta nada: serve para os testes de
+ * contraste dos pinos sobre o mapa.
+ */
+export const mapBackgrounds: Record<Theme, string> = {
+  light: "#F2F3F0",
+  dark: "#45516E",
 };
 
 /** Prefixo das variáveis CSS geradas a partir dos tokens. */

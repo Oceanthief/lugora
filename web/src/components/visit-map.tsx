@@ -5,60 +5,125 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import type { ExpressionSpecification, GeoJSONSource, Map as MapLibreMap, Marker } from "maplibre-gl";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { Map as MapLibreMap, Marker } from "maplibre-gl";
+import { useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { createPortal } from "react-dom";
 
 import { strings } from "@/content/pt-BR";
-import { isPlaceCategory } from "@/lib/categories";
-import { categoryIconPaths, otherCategoryIconPaths } from "@/lib/category-icons";
 import { categoryLabel } from "@/lib/category-label";
-import { mapColors } from "@/lib/design-tokens";
-import { formatRating, formatVisitDate } from "@/lib/format";
-import { boundsOf, busiestStretch, JUIZ_DE_FORA, MAP_STYLE_URL, MAP_WORKER_URL, type MapCamera } from "@/lib/map-config";
+import { iconPathsFor } from "@/lib/category-icons";
+import { levelTextTokens } from "@/lib/design-tokens";
+import { formatRating } from "@/lib/format";
+import {
+  boundsOf,
+  busiestStretch,
+  JUIZ_DE_FORA,
+  makeLabelsReadable,
+  MAP_STYLES,
+  MAP_WORKER_URL,
+  type MapCamera,
+} from "@/lib/map-config";
 import type { CitySummary, MapTab } from "@/lib/map-levels";
 import { cityPlace, type MarkedCity } from "@/lib/marked-cities";
-import type { MyVisitedPlace } from "@/lib/visited-places";
+import { useColorScheme } from "@/lib/use-color-scheme";
+import type { LngLat, MyVisitedPlace } from "@/lib/visited-places";
 
 const text = strings.map;
 
-const PLACES_SOURCE = "visited-places";
-const CITIES_SOURCE = "visited-cities";
-const MARKED_SOURCE = "marked-cities";
+const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
 /** De longe, o mapa mostra as cidades pela faixa; a partir deste zoom, os lugares. */
-const PLACES_ZOOM = 9;
+export const PLACES_ZOOM = 9;
 /** O mais perto que o mapa chega sozinho: de um lugar, as ruas; de uma cidade marcada, a região. */
 const PLACE_MAX_ZOOM = 15;
 const CITY_MAX_ZOOM = 7;
-/** Margem dos lados ao enquadrar, em px. */
+/** Margem dos lados ao enquadrar, em px. No computador, a lista ocupa a esquerda. */
 const SIDE_PADDING = 48;
+const DESKTOP_WIDTH = 1024;
+const DESKTOP_LIST_PADDING = 360;
 /** No zoom 0, o mundo inteiro (360 graus) ocupa 512 px. O mapa não afasta além da altura da tela. */
 const WORLD_SIZE = 512;
-/** Tamanho do ícone da categoria na tela, em px. */
-const ICON_SIZE = 14;
-/** Desenha o ícone com o dobro de pixels, para ficar nítido no celular. */
-const ICON_PIXEL_RATIO = 2;
-const OTHER_ICON = "category-other";
+/** Caixa de cada pílula na tela, em px: duas pílulas nunca se cobrem. */
+const PILL_BOX = { width: 84, height: 44 };
+/** No celular, o cartão do lugar cobre a parte de baixo: o lugar sobe para aparecer acima dele. */
+const MOBILE_SHEET_OFFSET = -150;
+
+const LEVEL_FILL = ["bg-level-1", "bg-level-2", "bg-level-3", "bg-level-4"] as const;
+const LEVEL_TEXT = { ink: "text-ink", canvas: "text-canvas" } as const;
+
+/** O que a pessoa tocou no mapa ou na lista: abre o cartão. */
+export type MapSelection =
+  | { kind: "place"; place: MyVisitedPlace }
+  | { kind: "city"; city: CitySummary }
+  | { kind: "marked"; city: MarkedCity };
+
+export function selectionKey(selection: MapSelection): string {
+  return selection.kind === "place" ? `place:${selection.place.id}` : `${selection.kind}:${selection.city.id}`;
+}
+
+function selectionLocation(selection: MapSelection): LngLat {
+  return selection.kind === "place" ? selection.place.location : selection.city.location;
+}
+
+export type VisitMapHandle = {
+  /** Leva o mapa até o que foi escolhido na lista, perto o bastante para ver o pino. */
+  show: (selection: MapSelection) => void;
+};
 
 type MapLibre = typeof import("maplibre-gl");
 
+type PinSpot = { element: HTMLElement; location: LngLat; anchor: "bottom" | "center" };
+
 export function VisitMap({
+  ref,
   places,
   cities,
   markedCities,
   tab,
+  selectedKey,
+  onSelect,
+  onBackgroundClick,
 }: {
+  ref?: Ref<VisitMapHandle>;
   places: readonly MyVisitedPlace[];
   cities: readonly CitySummary[];
   markedCities: readonly MarkedCity[];
   tab: MapTab;
+  selectedKey: string | null;
+  onSelect: (selection: MapSelection) => void;
+  onBackgroundClick: () => void;
 }) {
+  const scheme = useColorScheme();
   const containerRef = useRef<HTMLDivElement>(null);
   // Ao trocar de tela, o Next esconde esta e o efeito abaixo desmonta o mapa.
   // A câmera fica guardada aqui para o mapa voltar onde estava.
   const cameraRef = useRef<MapCamera | null>(null);
   // A aba que o mapa já enquadrou: trocar de aba enquadra de novo; voltar de outra tela, não.
   const framedTabRef = useRef<MapTab | null>(null);
+  // O tema do estilo que está no mapa, para trocar só quando o tema mudar.
+  const styleSchemeRef = useRef(scheme);
   const [loaded, setLoaded] = useState<{ map: MapLibreMap; lib: MapLibre } | null>(null);
+  // Um elemento por pino: o MapLibre o posiciona, e o React desenha o pino dentro dele. Só existe no
+  // navegador, depois que o mapa carrega.
+  const spots = useMemo(() => {
+    if (!loaded) return null;
+    const spot = (location: LngLat, anchor: PinSpot["anchor"]): PinSpot => ({
+      element: document.createElement("div"),
+      location,
+      anchor,
+    });
+    return new Map<string, PinSpot>([
+      ...places.map((place) => [`place:${place.id}`, spot(place.location, "bottom")] as const),
+      ...cities.map((city) => [`city:${city.id}`, spot(city.location, "center")] as const),
+      ...markedCities.map((city) => [`marked:${city.id}`, spot(city.location, "center")] as const),
+    ]);
+  }, [loaded, places, cities, markedCities]);
+  const [view, setView] = useState<{ showPlaces: boolean; big: ReadonlySet<string> }>({
+    showPlaces: false,
+    big: new Set(),
+  });
+
+  const clickedBackground = useEffectEvent(() => onBackgroundClick());
 
   // 1. Cria o mapa, uma vez por montagem.
   useEffect(() => {
@@ -76,7 +141,7 @@ export function VisitMap({
       const camera = cameraRef.current ?? JUIZ_DE_FORA;
       const instance = new lib.Map({
         container,
-        style: MAP_STYLE_URL,
+        style: MAP_STYLES[styleSchemeRef.current],
         center: camera.center,
         zoom: camera.zoom,
         // Atribuição sempre aberta: em telas estreitas, o padrão a recolhe
@@ -86,10 +151,16 @@ export function VisitMap({
       });
       map = instance;
       instance.addControl(new lib.NavigationControl({ showCompass: false }), "top-left");
-      instance.on("load", () => {
-        addLayers(instance);
-        setLoaded({ map: instance, lib });
+      // A cada estilo (o do tema claro ou o do escuro), os nomes dos bairros ganham a cor do texto do tema.
+      instance.on("style.load", () => makeLabelsReadable(instance, getComputedStyle(container).color));
+      // Tocar no mapa, fora de um pino, fecha o cartão. O toque num pino também chega aqui, porque os
+      // pinos ficam dentro do mapa: esse é ignorado, senão o cartão fecharia assim que abre.
+      instance.on("click", (event) => {
+        const target = event.originalEvent.target;
+        if (target instanceof Element && target.closest(".maplibregl-marker")) return;
+        clickedBackground();
       });
+      setLoaded({ map: instance, lib });
     });
 
     return () => {
@@ -103,57 +174,31 @@ export function VisitMap({
     };
   }, []);
 
-  // 2. Põe os lugares e as cidades da aba no mapa.
+  // 2. O mapa base acompanha o tema do aparelho. Os pinos são HTML e trocam sozinhos.
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || styleSchemeRef.current === scheme) return;
+    styleSchemeRef.current = scheme;
+    loaded.map.setStyle(MAP_STYLES[scheme], { diff: false });
+  }, [loaded, scheme]);
+
+  // 3. Um marcador por lugar, cidade e cidade marcada da aba.
+  useEffect(() => {
+    if (!loaded || !spots) return;
     const { map, lib } = loaded;
 
-    (map.getSource(PLACES_SOURCE) as GeoJSONSource | undefined)?.setData(placesGeoJson(places));
-    (map.getSource(CITIES_SOURCE) as GeoJSONSource | undefined)?.setData(citiesGeoJson(cities));
-    (map.getSource(MARKED_SOURCE) as GeoJSONSource | undefined)?.setData(markedGeoJson(markedCities));
+    const markers: Marker[] = [...spots.values()].map(({ element, location, anchor }) =>
+      new lib.Marker({ element, anchor }).setLngLat(location).addTo(map),
+    );
 
-    // Por cima de cada ponto e de cada cidade fica um botão invisível de 44 px:
-    // é ele que recebe o toque e o foco do teclado e abre o balão. A ordem
-    // importa: addTo() desliga o teclado de um balão ligado antes.
-    const markers: { marker: Marker; kind: "place" | "city" | "marked" }[] = [
-      ...places.map((place) => ({
-        kind: "place" as const,
-        marker: new lib.Marker({ element: markerElement(placeLabel(place)) })
-          .setLngLat(place.location)
-          .addTo(map)
-          .setPopup(new lib.Popup({ offset: 16 }).setDOMContent(placePopup(place))),
-      })),
-      ...cities.map((city) => ({
-        kind: "city" as const,
-        marker: new lib.Marker({ element: markerElement(cityLabel(city)) })
-          .setLngLat(city.location)
-          .addTo(map)
-          .setPopup(new lib.Popup({ offset: 20 }).setDOMContent(cityPopup(city))),
-      })),
-      ...markedCities.map((city) => ({
-        kind: "marked" as const,
-        marker: new lib.Marker({ element: markerElement(text.markedLabel(`${city.name}, ${cityPlace(city)}`)) })
-          .setLngLat(city.location)
-          .addTo(map)
-          .setPopup(new lib.Popup({ offset: 14 }).setDOMContent(markedPopup(city))),
-      })),
-    ];
-
-    // Só os botões do que está desenhado ficam na tela e na ordem do teclado. A cidade marcada não
-    // tem lugares para mostrar de perto, então o ponto dela fica em qualquer zoom.
-    const showByZoom = () => {
-      const showPlaces = map.getZoom() >= PLACES_ZOOM;
-      for (const { marker, kind } of markers) {
-        const visible = kind === "marked" || (kind === "place") === showPlaces;
-        marker.getElement().style.display = visible ? "" : "none";
-      }
-    };
-    showByZoom();
-    map.on("zoom", showByZoom);
+    // De perto, os lugares; de longe, as cidades. A cidade marcada não tem lugares para mostrar de
+    // perto, então fica em qualquer zoom. A pílula vai para quem tem a nota maior e não cobre outra.
+    const byRating = [...places].sort((a, b) => b.rating - a.rating || b.lastVisitedOn.localeCompare(a.lastVisitedOn));
+    const update = () => setView({ showPlaces: map.getZoom() >= PLACES_ZOOM, big: pillPlaces(map, byRating) });
 
     if (framedTabRef.current !== tab) {
       const { clientWidth, clientHeight } = map.getContainer();
-      const widestView = (360 * (clientWidth - 2 * SIDE_PADDING)) / Math.max(WORLD_SIZE, clientHeight);
+      const left = clientWidth >= DESKTOP_WIDTH ? DESKTOP_LIST_PADDING : SIDE_PADDING;
+      const widestView = (360 * (clientWidth - left - SIDE_PADDING)) / Math.max(WORLD_SIZE, clientHeight);
       const points = [...places, ...markedCities].map((item) => item.location);
       const bounds = boundsOf(busiestStretch(points, widestView));
       // Aba ainda vazia: o primeiro lugar ou a primeira cidade que chegar é que enquadra.
@@ -161,219 +206,112 @@ export function VisitMap({
         framedTabRef.current = tab;
         map.fitBounds(bounds, {
           // Em cima, a margem cobre as abas; embaixo, os cartões (viagem e legenda) e a barra que flutua.
-          padding: { top: 96, right: SIDE_PADDING, bottom: Math.round(Math.min(340, clientHeight * 0.45)), left: SIDE_PADDING },
+          padding: { top: 96, right: SIDE_PADDING, bottom: Math.round(Math.min(340, clientHeight * 0.45)), left },
           maxZoom: places.length > 0 ? PLACE_MAX_ZOOM : CITY_MAX_ZOOM,
           duration: 0,
         });
       }
     }
+    update();
+    map.on("moveend", update);
 
     return () => {
-      map.off("zoom", showByZoom);
-      for (const { marker } of markers) marker.remove();
+      map.off("moveend", update);
+      for (const marker of markers) marker.remove();
     };
-  }, [loaded, places, cities, markedCities, tab]);
+  }, [loaded, spots, places, markedCities, tab]);
 
-  // O texto do próprio mapa (atribuição) usa a cor fixa do mapa, que é sempre
-  // claro: no tema escuro, o texto claro do app sumiria sobre ele.
-  // Os botões de zoom descem para baixo das abas; a atribuição sobe para cima
-  // da barra flutuante. O balão segue o tema do app (cartão, texto e contorno
-  // dos tokens), sem a ponta, e o botão de fechar ganha 44 px de toque. O "!" é
-  // necessário no balão: o CSS do MapLibre fica fora das camadas do Tailwind.
-  return (
-    <div
-      ref={containerRef}
-      style={{ "--map-ink": mapColors.labelText } as CSSProperties}
-      className="h-full w-full text-[var(--map-ink)] [&_.maplibregl-ctrl-bottom-right]:mb-[calc(5.5rem+env(safe-area-inset-bottom))] [&_.maplibregl-ctrl-top-left]:mt-[4.5rem] [&_.maplibregl-popup-close-button]:size-11 [&_.maplibregl-popup-close-button]:text-2xl [&_.maplibregl-popup-close-button]:text-ink [&_.maplibregl-popup-content]:rounded-card! [&_.maplibregl-popup-content]:border! [&_.maplibregl-popup-content]:border-line! [&_.maplibregl-popup-content]:bg-surface! [&_.maplibregl-popup-content]:p-4! [&_.maplibregl-popup-content]:text-ink! [&_.maplibregl-popup-content]:shadow-none! [&_.maplibregl-popup-tip]:hidden"
-    />
-  );
-}
-
-function placesGeoJson(places: readonly MyVisitedPlace[]): GeoJSON.FeatureCollection {
-  return {
-    type: "FeatureCollection",
-    features: places.map((place) => ({
-      type: "Feature",
-      geometry: { type: "Point", coordinates: place.location },
-      properties: {
-        icon: isPlaceCategory(place.category) ? `category-${place.category}` : OTHER_ICON,
-        rating: formatRating(place.rating),
-      },
-    })),
-  };
-}
-
-function citiesGeoJson(cities: readonly CitySummary[]): GeoJSON.FeatureCollection {
-  return {
-    type: "FeatureCollection",
-    features: cities.map((city) => ({
-      type: "Feature",
-      geometry: { type: "Point", coordinates: city.location },
-      properties: { level: city.level, places: String(city.places) },
-    })),
-  };
-}
-
-function markedGeoJson(cities: readonly MarkedCity[]): GeoJSON.FeatureCollection {
-  return {
-    type: "FeatureCollection",
-    features: cities.map((city) => ({
-      type: "Feature",
-      geometry: { type: "Point", coordinates: city.location },
-      properties: {},
-    })),
-  };
-}
-
-/** Cor de cada faixa, para as expressões do MapLibre: ["match", nível, 1, cor1, 2, cor2, 3, cor3, cor4]. */
-function byLevel(colors: readonly string[]): ExpressionSpecification {
-  return ["match", ["get", "level"], 1, colors[0], 2, colors[1], 3, colors[2], colors[3]];
-}
-
-/**
- * As camadas, desenhadas dentro do mapa, abaixo dos nomes de ruas e bairros:
- * de longe, um círculo por cidade, na cor da faixa (seção 7.4); de perto, os
- * lugares, com o ícone da categoria e a nota. As cidades só marcadas em "Já
- * estive" são pontos menores, mais claros e sem número, em qualquer zoom.
- */
-function addLayers(map: MapLibreMap) {
-  for (const [category, paths] of Object.entries(categoryIconPaths)) {
-    map.addImage(`category-${category}`, drawIcon(paths), { pixelRatio: ICON_PIXEL_RATIO });
+  // No celular, o cartão cobre a parte de baixo da tela: o pino escolhido sobe para ficar acima dele.
+  function ease(map: MapLibreMap, location: LngLat, zoom: number) {
+    const desktop = map.getContainer().clientWidth >= DESKTOP_WIDTH;
+    map.easeTo({ center: location, zoom, offset: [0, desktop ? 0 : MOBILE_SHEET_OFFSET] });
   }
-  map.addImage(OTHER_ICON, drawIcon(otherCategoryIconPaths), { pixelRatio: ICON_PIXEL_RATIO });
 
-  const empty: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
-  map.addSource(PLACES_SOURCE, { type: "geojson", data: empty });
-  map.addSource(CITIES_SOURCE, { type: "geojson", data: empty });
-  map.addSource(MARKED_SOURCE, { type: "geojson", data: empty });
+  useImperativeHandle(ref, () => ({
+    show(selection) {
+      if (!loaded) return;
+      const zoom = selection.kind === "place" ? PLACE_MAX_ZOOM : CITY_MAX_ZOOM;
+      ease(loaded.map, selectionLocation(selection), Math.max(loaded.map.getZoom(), zoom));
+    },
+  }));
 
-  // Primeira camada de texto do estilo: dela para cima ficam os nomes de
-  // ruas, bairros e cidades, que assim aparecem por cima dos pontos.
-  const firstLabelLayer = map.getStyle().layers.find((layer) => layer.type === "symbol")?.id;
+  function choose(selection: MapSelection) {
+    onSelect(selection);
+    if (loaded) ease(loaded.map, selectionLocation(selection), loaded.map.getZoom());
+  }
 
-  map.addLayer(
-    {
-      id: "marked-dots",
-      type: "circle",
-      source: MARKED_SOURCE,
-      paint: {
-        "circle-radius": 8,
-        "circle-color": mapColors.marked,
-        "circle-stroke-width": 1.5,
-        "circle-stroke-color": mapColors.levelStroke,
-      },
-    },
-    firstLabelLayer,
-  );
-  map.addLayer(
-    {
-      id: "city-dots",
-      type: "circle",
-      source: CITIES_SOURCE,
-      maxzoom: PLACES_ZOOM,
-      paint: {
-        "circle-radius": 16,
-        "circle-color": byLevel(mapColors.levels),
-        "circle-stroke-width": 1.5,
-        "circle-stroke-color": mapColors.levelStroke,
-      },
-    },
-    firstLabelLayer,
-  );
-  map.addLayer(
-    {
-      id: "city-counts",
-      type: "symbol",
-      source: CITIES_SOURCE,
-      maxzoom: PLACES_ZOOM,
-      layout: {
-        "text-field": ["get", "places"],
-        "text-font": ["Noto Sans Bold"],
-        "text-size": 13,
-        "text-allow-overlap": true,
-        "text-ignore-placement": true,
-      },
-      paint: { "text-color": byLevel(mapColors.levelText) },
-    },
-    firstLabelLayer,
-  );
-  map.addLayer(
-    {
-      id: "place-dots",
-      type: "circle",
-      source: PLACES_SOURCE,
-      minzoom: PLACES_ZOOM,
-      paint: {
-        "circle-radius": 11,
-        "circle-color": mapColors.pointFill,
-        "circle-stroke-width": 2,
-        "circle-stroke-color": mapColors.pointStroke,
-      },
-    },
-    firstLabelLayer,
-  );
-  map.addLayer(
-    {
-      id: "place-icons",
-      type: "symbol",
-      source: PLACES_SOURCE,
-      minzoom: PLACES_ZOOM,
-      layout: {
-        "icon-image": ["get", "icon"],
-        // O ícone sempre aparece e não esconde nomes do mapa.
-        "icon-allow-overlap": true,
-        "icon-ignore-placement": true,
-      },
-    },
-    firstLabelLayer,
-  );
-  map.addLayer(
-    {
-      id: "place-ratings",
-      type: "symbol",
-      source: PLACES_SOURCE,
-      minzoom: PLACES_ZOOM,
-      layout: {
-        "text-field": ["get", "rating"],
-        "text-font": ["Noto Sans Bold"],
-        "text-size": 12,
-        "text-anchor": "top",
-        "text-offset": [0, 1.1],
-        // A nota é da própria pessoa: aparece mesmo perto de um nome do mapa. O contorno branco garante a leitura.
-        "text-allow-overlap": true,
-      },
-      paint: {
-        "text-color": mapColors.labelText,
-        "text-halo-color": mapColors.labelHalo,
-        "text-halo-width": 1.5,
-      },
-    },
-    firstLabelLayer,
+  const edge = scheme === "dark" ? "border-ink" : "border-surface";
+
+  function portal(key: string, pin: ReactNode) {
+    const element = spots?.get(key)?.element;
+    return element ? createPortal(pin, element, key) : null;
+  }
+
+  return (
+    <>
+      {/* As pílulas ficam por cima dos pontos, e o pino escolhido por cima de todos. Os botões de zoom
+          descem para baixo das abas (e, no computador, saem de baixo da lista); a atribuição sobe para cima
+          da barra flutuante e segue o tema. O "!" é necessário: o CSS do MapLibre fica fora das camadas
+          do Tailwind. */}
+      <div
+        ref={containerRef}
+        className="h-full w-full text-ink [&_.maplibregl-ctrl-attrib]:bg-surface/85! [&_.maplibregl-ctrl-attrib]:text-ink! [&_.maplibregl-ctrl-attrib_a]:text-ink! [&_.maplibregl-ctrl-bottom-right]:mb-[calc(5.5rem+env(safe-area-inset-bottom))] [&_.maplibregl-ctrl-top-left]:mt-[4.5rem] lg:[&_.maplibregl-ctrl-top-left]:ml-[22rem] [&_.maplibregl-marker:has([aria-pressed=true])]:z-[2] [&_.maplibregl-marker:has([data-pin=big])]:z-[1]"
+      />
+      {view.showPlaces
+        ? places.map((place) => {
+            const key = `place:${place.id}`;
+            const selected = key === selectedKey;
+            return portal(
+              key,
+              <PlacePin
+                place={place}
+                big={view.big.has(place.id) || selected}
+                edge={edge}
+                selected={selected}
+                onSelect={() => choose({ kind: "place", place })}
+              />,
+            );
+          })
+        : cities.map((city) => {
+            const key = `city:${city.id}`;
+            return portal(
+              key,
+              <CityPin
+                city={city}
+                textClass={LEVEL_TEXT[levelTextTokens[scheme][city.level - 1]]}
+                selected={key === selectedKey}
+                onSelect={() => choose({ kind: "city", city })}
+              />,
+            );
+          })}
+      {markedCities.map((city) => {
+        const key = `marked:${city.id}`;
+        return portal(
+          key,
+          <MarkedPin city={city} selected={key === selectedKey} onSelect={() => choose({ kind: "marked", city })} />,
+        );
+      })}
+    </>
   );
 }
 
-/** Pinta o ícone (traços SVG de 24 × 24) num canvas e devolve os pixels. */
-function drawIcon(paths: readonly string[]): ImageData {
-  const size = ICON_SIZE * ICON_PIXEL_RATIO;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-
-  const context = canvas.getContext("2d");
-  if (!context) return new ImageData(size, size);
-
-  context.scale(size / 24, size / 24);
-  context.strokeStyle = mapColors.pointIcon;
-  context.lineWidth = 2.5;
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  for (const path of paths) context.stroke(new Path2D(path));
-
-  return context.getImageData(0, 0, size, size);
-}
-
-function cityName(city: Pick<CitySummary, "name" | "state">): string {
-  return city.state ? `${city.name}, ${city.state}` : city.name;
+/** Os lugares que ganham a pílula: da nota maior para a menor, só quem não cobre uma pílula já posta. */
+function pillPlaces(map: MapLibreMap, byRating: readonly MyVisitedPlace[]): Set<string> {
+  const { clientWidth, clientHeight } = map.getContainer();
+  const taken: { x: number; y: number }[] = [];
+  const big = new Set<string>();
+  for (const place of byRating) {
+    const { x, y } = map.project(place.location);
+    // Fora da tela não importa, e pular deixa a conta rápida com muitos lugares.
+    if (x < -PILL_BOX.width || y < -PILL_BOX.height || x > clientWidth + PILL_BOX.width || y > clientHeight + PILL_BOX.height) {
+      continue;
+    }
+    if (taken.every((other) => Math.abs(other.x - x) >= PILL_BOX.width || Math.abs(other.y - y) >= PILL_BOX.height)) {
+      taken.push({ x, y });
+      big.add(place.id);
+    }
+  }
+  return big;
 }
 
 function placeLabel(place: MyVisitedPlace): string {
@@ -381,63 +319,89 @@ function placeLabel(place: MyVisitedPlace): string {
   return place.isClosed ? `${label}, ${strings.placeFlags.closedBadge.toLowerCase()}` : label;
 }
 
-function cityLabel(city: CitySummary): string {
-  return text.cityLabel(cityName(city), text.places(city.places), city.level);
-}
-
-/** Botão invisível de 44 px sobre o ponto; o contorno aparece no foco. */
-function markerElement(label: string): HTMLElement {
-  const element = document.createElement("div");
-  // O mapa base é sempre claro, então o contorno usa a cor fixa do mapa.
-  element.style.setProperty("--map-focus", mapColors.focus);
-  element.className =
-    "size-11 cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--map-focus)]";
-  // O MapLibre só põe este papel no marcador padrão; aqui é por nossa conta.
-  element.setAttribute("role", "button");
-  element.setAttribute("aria-label", label);
-  return element;
-}
+type PinProps = { selected: boolean; onSelect: () => void };
 
 /**
- * Conteúdo dos balões. Usa textContent, nunca HTML: um nome vindo das
- * pessoas nunca vira código na página. Cada informação na sua linha, sem
- * separadores (identidade.md).
+ * O lugar: pílula âmbar com o ícone da categoria e a nota. Quem cairia por cima
+ * de outra pílula vira um ponto pequeno, com a mesma área de toque de 44 px.
  */
-function lines(...items: { text: string; className: string }[]): HTMLElement {
-  const root = document.createElement("div");
-  // pr-10 deixa espaço para o botão de fechar, que ocupa 44 px no canto.
-  root.className = "pr-10 font-sans text-sm";
-  for (const item of items) {
-    const line = document.createElement("p");
-    line.className = item.className;
-    line.textContent = item.text;
-    root.append(line);
-  }
-  return root;
-}
-
-function placePopup(place: MyVisitedPlace): HTMLElement {
-  return lines(
-    { text: place.name, className: "text-base font-semibold leading-tight" },
-    { text: categoryLabel(place.category), className: "text-ink-muted" },
-    { text: strings.rating(formatRating(place.rating)), className: "mt-2 font-semibold text-accent" },
-    { text: text.visitedOn(formatVisitDate(place.lastVisitedOn)), className: "text-ink-muted" },
-    ...(place.visitCount > 1 ? [{ text: text.visits(place.visitCount), className: "text-ink-muted" }] : []),
-    ...(place.isClosed ? [{ text: strings.placeFlags.closedBadge, className: "mt-2 font-semibold" }] : []),
+function PlacePin({ place, big, edge, selected, onSelect }: PinProps & { place: MyVisitedPlace; big: boolean; edge: string }) {
+  return (
+    <button
+      type="button"
+      data-pin={big ? "big" : "dot"}
+      aria-label={placeLabel(place)}
+      aria-pressed={selected}
+      onClick={onSelect}
+      className={`flex min-h-11 min-w-11 cursor-pointer items-end justify-center rounded-control ${focusRing}`}
+    >
+      {big ? (
+        <span
+          className={`flex items-center gap-1 rounded-control border-2 bg-accent py-0.5 pr-2.5 pl-0.5 text-sm font-semibold text-on-accent ${edge} ${selected ? "shadow-glow" : ""}`}
+        >
+          <span className="flex size-6 items-center justify-center rounded-full bg-on-accent/15">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-3.5"
+            >
+              {iconPathsFor(place.category).map((path) => (
+                <path key={path} d={path} />
+              ))}
+            </svg>
+          </span>
+          {formatRating(place.rating)}
+        </span>
+      ) : (
+        <span className={`mb-0.5 size-3.5 rounded-full border-2 bg-accent ${edge} ${selected ? "shadow-glow" : ""}`} />
+      )}
+    </button>
   );
 }
 
-function cityPopup(city: CitySummary): HTMLElement {
-  return lines(
-    { text: cityName(city), className: "text-base font-semibold leading-tight" },
-    { text: text.places(city.places), className: "mt-2 font-semibold text-accent" },
+/** A cidade, de longe: um círculo na cor da faixa de lugares distintos (seção 7.4), com o número. */
+function CityPin({ city, textClass, selected, onSelect }: PinProps & { city: CitySummary; textClass: string }) {
+  return (
+    <button
+      type="button"
+      aria-label={text.cityLabel(cityName(city), text.places(city.places), city.level)}
+      aria-pressed={selected}
+      onClick={onSelect}
+      className={`flex size-11 cursor-pointer items-center justify-center rounded-full ${focusRing}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`flex size-8 items-center justify-center rounded-full border-[1.5px] border-ink text-[13px] font-bold ${LEVEL_FILL[city.level - 1]} ${textClass} ${selected ? "shadow-glow" : ""}`}
+      >
+        {city.places}
+      </span>
+    </button>
   );
 }
 
-function markedPopup(city: MarkedCity): HTMLElement {
-  return lines(
-    { text: city.name, className: "text-base font-semibold leading-tight" },
-    { text: cityPlace(city), className: "text-ink-muted" },
-    { text: text.marked, className: "mt-2 font-semibold text-accent" },
+/** A cidade só marcada em "Já estive": menor, mais apagada e sem número, em qualquer zoom. */
+function MarkedPin({ city, selected, onSelect }: PinProps & { city: MarkedCity }) {
+  return (
+    <button
+      type="button"
+      aria-label={text.markedLabel(`${city.name}, ${cityPlace(city)}`)}
+      aria-pressed={selected}
+      onClick={onSelect}
+      className={`flex size-11 cursor-pointer items-center justify-center rounded-full ${focusRing}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`size-4 rounded-full border-[1.5px] border-ink bg-marked ${selected ? "shadow-glow" : ""}`}
+      />
+    </button>
   );
+}
+
+export function cityName(city: Pick<CitySummary, "name" | "state">): string {
+  return city.state ? `${city.name}, ${city.state}` : city.name;
 }

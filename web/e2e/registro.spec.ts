@@ -56,6 +56,20 @@ test.describe("registro rápido", () => {
     // A nota do lugar é a da visita mais recente (seção 7.1).
     await expect(list).toContainText("Nota 3,0");
     await expect(list.getByText("Lanchonete Teste E2E")).toHaveCount(1);
+
+    // Na lista, o lugar leva ao mapa e abre o cartão dele; Esc fecha.
+    await list.getByRole("button", { name: /^Lanchonete Teste E2E/ }).click();
+    const card = page.getByRole("region", { name: "Lanchonete Teste E2E" });
+    await expect(card).toContainText("2 visitas");
+    await expect(card).toContainText("Nota 3,0");
+    await page.keyboard.press("Escape");
+    await expect(card).toHaveCount(0);
+
+    // No mapa, a pílula do lugar também abre o cartão.
+    await page.getByRole("button", { name: "Lanchonete Teste E2E, Lanchonete, nota 3,0" }).click();
+    await expect(card).toContainText("Última visita em");
+    await card.getByRole("button", { name: "Fechar" }).click();
+    await expect(card).toHaveCount(0);
   });
 
   test("lugar sensível nasce só eu", async ({ page }) => {

@@ -108,6 +108,8 @@ export const strings = {
     marked: "Já estive",
     markedLabel: (city: string) => `${city}, já estive`,
     markedEdit: "Mudar as cidades marcadas",
+    closeCard: "Fechar",
+    zoomForPlaces: "Aproxime o mapa para ver os lugares.",
     legendTitle: "Lugares por cidade",
     levelRange: (from: number, to: number | null) =>
       to === null ? `${from} ou mais` : from === to ? `${from}` : `${from} a ${to}`,

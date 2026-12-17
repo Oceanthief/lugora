@@ -5,12 +5,12 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import type { Map as MapLibreMap } from "maplibre-gl";
-import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type CSSProperties, type Ref } from "react";
+import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from "react";
 
 import { strings } from "@/content/pt-BR";
-import { mapColors } from "@/lib/design-tokens";
-import { MAP_STYLE_URL, MAP_WORKER_URL, type MapCamera } from "@/lib/map-config";
+import { makeLabelsReadable, MAP_STYLES, MAP_WORKER_URL, type MapCamera } from "@/lib/map-config";
 import type { Position } from "@/lib/places";
+import { useColorScheme } from "@/lib/use-color-scheme";
 
 const text = strings.register.newPlace;
 
@@ -48,8 +48,11 @@ export function PlacePicker({
   target: MapCamera | null;
   onMove: (view: PickedView) => void;
 }) {
+  const scheme = useColorScheme();
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  // O tema do estilo que está no mapa, para trocar só quando o tema mudar.
+  const styleSchemeRef = useRef(scheme);
   // O Next esconde a tela ao trocar de aba e desmonta o mapa: a câmera fica aqui para ele voltar igual.
   const cameraRef = useRef<MapCamera>(start);
   const [unavailable, setUnavailable] = useState(false);
@@ -86,7 +89,7 @@ export function PlacePicker({
         lib.setWorkerUrl(MAP_WORKER_URL);
         const instance = new lib.Map({
           container,
-          style: MAP_STYLE_URL,
+          style: MAP_STYLES[styleSchemeRef.current],
           ...cameraRef.current,
           // O mapa não gira: girado, o "em cima do lugar" fica mais difícil.
           dragRotate: false,
@@ -98,6 +101,8 @@ export function PlacePicker({
         map = instance;
         mapRef.current = instance;
         instance.touchZoomRotate.disableRotation();
+        // O mapa base acompanha o tema; no escuro, os nomes dos bairros ganham a cor do texto.
+        instance.on("style.load", () => makeLabelsReadable(instance, getComputedStyle(container).color));
         instance.addControl(new lib.NavigationControl({ showCompass: false }), "top-left");
         // Só um gesto, uma tecla ou um botão trazem o evento original; ajustar o tamanho da tela, não.
         instance.on("movestart", (event) => {
@@ -116,6 +121,12 @@ export function PlacePicker({
   }, []);
 
   useEffect(() => {
+    if (styleSchemeRef.current === scheme) return;
+    styleSchemeRef.current = scheme;
+    mapRef.current?.setStyle(MAP_STYLES[scheme], { diff: false });
+  }, [scheme]);
+
+  useEffect(() => {
     if (!target) return;
     cameraRef.current = target;
     mapRef.current?.jumpTo(target);
@@ -123,10 +134,10 @@ export function PlacePicker({
 
   return (
     <div className="relative mt-2 h-72 overflow-hidden rounded-card border border-line">
+      {/* A atribuição segue o tema. O "!" vence o CSS do MapLibre, que fica fora das camadas do Tailwind. */}
       <div
         ref={containerRef}
-        style={{ "--map-ink": mapColors.labelText } as CSSProperties}
-        className="h-full w-full text-[var(--map-ink)]"
+        className="h-full w-full text-ink [&_.maplibregl-ctrl-attrib]:bg-surface/85! [&_.maplibregl-ctrl-attrib]:text-ink! [&_.maplibregl-ctrl-attrib_a]:text-ink!"
       />
       {unavailable ? (
         <p className="absolute inset-0 flex items-center bg-surface p-4 text-sm text-ink-muted">{text.mapUnavailable}</p>
@@ -139,11 +150,10 @@ export function PlacePicker({
         >
           <path
             d="M12 31.5S2 19.5 2 12a10 10 0 1 1 20 0c0 7.5-10 19.5-10 19.5Z"
-            fill={mapColors.pointFill}
-            stroke={mapColors.pointStroke}
             strokeWidth="1.5"
+            className="fill-accent stroke-surface"
           />
-          <circle cx="12" cy="12" r="4" fill={mapColors.pointIcon} />
+          <circle cx="12" cy="12" r="4" className="fill-on-accent" />
         </svg>
       )}
     </div>
