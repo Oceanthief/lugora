@@ -17,11 +17,15 @@ import { strings } from "@/content/pt-BR";
 import { categoryLabel } from "@/lib/category-label";
 import { formatVisitDate } from "@/lib/format";
 import {
+  groupByCountry,
   levelRanges,
   markedCitiesInTab,
   placesInTab,
   summarizeCities,
+  summarizeCountries,
   type CitySummary,
+  type CountryGroup,
+  type CountrySummary,
   type MapTab,
 } from "@/lib/map-levels";
 import { cityPlace, type MarkedCity } from "@/lib/marked-cities";
@@ -32,6 +36,9 @@ const tripText = strings.register.saved;
 
 const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const card = "pointer-events-auto rounded-card border border-line bg-surface p-4";
+// No celular, os cartões de baixo ficam acima da atribuição do mapa, que pode ocupar duas linhas
+// com o crédito dos países (seção 10: sempre visível). No computador, ela cabe numa linha, ao lado.
+const aboveAttribution = "bottom-[calc(8.25rem+env(safe-area-inset-bottom))]";
 
 const TABS: readonly MapTab[] = ["home", "trips"];
 
@@ -43,6 +50,8 @@ export function MapView({
   markedCities,
   homeCityId,
   levels,
+  countryLevels,
+  countryNames,
   openTrip,
 }: {
   userId: string;
@@ -50,7 +59,11 @@ export function MapView({
   /** As cidades marcadas em "Já estive", com ou sem lugar registrado. */
   markedCities: readonly MarkedCity[];
   homeCityId: string | null;
+  /** As faixas das cidades e as dos países (seção 7.4). */
   levels: readonly number[];
+  countryLevels: readonly number[];
+  /** O nome em português de cada país das cidades, calculado no servidor. */
+  countryNames: Readonly<Record<string, string>>;
   openTrip: { id: string; closesOn: string } | null;
 }) {
   const isEmpty = (option: MapTab) =>
@@ -76,6 +89,19 @@ export function MapView({
   const tabMarkedCities = useMemo(
     () => markedCitiesInTab(markedCities, places, homeCityId, tab),
     [markedCities, places, homeCityId, tab],
+  );
+  // Só Viagens pinta os países: Minha cidade fica toda num país só.
+  const tabCountries = useMemo(
+    () =>
+      tab === "trips"
+        ? summarizeCountries(
+            tabPlaces,
+            [...tabCities, ...tabMarkedCities].map((city) => city.countryCode),
+            countryNames,
+            countryLevels,
+          )
+        : [],
+    [tab, tabPlaces, tabCities, tabMarkedCities, countryNames, countryLevels],
   );
 
   const mapIsEmpty = places.length === 0 && markedCities.length === 0;
@@ -115,6 +141,7 @@ export function MapView({
         places={tabPlaces}
         cities={tabCities}
         markedCities={tabMarkedCities}
+        countries={tabCountries}
         tab={tab}
         selectedKey={shown ? selectionKey(shown) : null}
         onSelect={select}
@@ -160,6 +187,8 @@ export function MapView({
             places={tabPlaces}
             cities={tabCities}
             markedCities={tabMarkedCities}
+            countries={tabCountries}
+            countryNames={countryNames}
             selectedKey={shown ? selectionKey(shown) : null}
             onChoose={showOnMap}
           />
@@ -167,7 +196,7 @@ export function MapView({
       ) : null}
 
       <div
-        className={`pointer-events-none absolute inset-x-4 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-sm flex-col gap-2 lg:left-[22rem] ${showList ? "hidden lg:flex" : "flex"}`}
+        className={`pointer-events-none absolute inset-x-4 ${aboveAttribution} z-20 mx-auto max-w-sm flex-col gap-2 lg:bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:left-[22rem] ${showList ? "hidden lg:flex" : "flex"}`}
       >
         {mapIsEmpty ? (
           <div className={card}>
@@ -199,7 +228,7 @@ export function MapView({
 
         {!mapIsEmpty ? (
           <div className={shown ? "hidden lg:block" : undefined}>
-            <Legend levels={levels} />
+            <Legend levels={levels} countryLevels={tab === "trips" ? countryLevels : null} />
           </div>
         ) : null}
       </div>
@@ -241,7 +270,7 @@ function SelectionCard({ selection, onClose }: { selection: MapSelection; onClos
   }, [onClose]);
 
   return (
-    <div className="pointer-events-none absolute inset-x-4 bottom-[calc(6.5rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-sm lg:inset-x-auto lg:top-20 lg:right-4 lg:bottom-auto lg:w-96">
+    <div className={`pointer-events-none absolute inset-x-4 ${aboveAttribution} z-20 mx-auto max-w-sm lg:inset-x-auto lg:top-20 lg:right-4 lg:bottom-auto lg:w-96`}>
       <section aria-labelledby="map-selection" className={`${card} relative`}>
         {selection.kind === "place" ? (
           <div className="flex items-start gap-3 pr-10">
@@ -289,23 +318,61 @@ function SelectionCard({ selection, onClose }: { selection: MapSelection; onClos
   );
 }
 
-/** A legenda fica sempre à vista (seção 7.4), com as mesmas cores do mapa, nos dois temas. */
-function Legend({ levels }: { levels: readonly number[] }) {
+/**
+ * A legenda fica sempre à vista (seção 7.4), com as mesmas cores do mapa, nos dois temas. Em Viagens,
+ * os países usam as mesmas cores com outras faixas: a tabela ganha uma linha para eles. "Já estive"
+ * é a cidade ou o país sem lugar registrado, por isso o 0.
+ */
+function Legend({ levels, countryLevels }: { levels: readonly number[]; countryLevels: readonly number[] | null }) {
+  const rows: [label: string, levels: readonly number[]][] = countryLevels
+    ? [
+        [text.legendCity, levels],
+        [text.legendCountry, countryLevels],
+      ]
+    : [[text.legendCity, levels]];
+  const withRowLabels = rows.length > 1;
+
   return (
     <div className={`${card} py-3`}>
-      <h2 className="text-xs font-semibold">{text.legendTitle}</h2>
-      <ul className="mt-2 grid grid-cols-5 gap-1">
-        <li className="flex flex-col items-center gap-1 text-center text-xs">
-          <MarkedSwatch />
-          {text.marked}
-        </li>
-        {levelRanges(levels).map(([from, to], index) => (
-          <li key={from} className="flex flex-col items-center gap-1 text-center text-xs">
-            <LevelSwatch level={index + 1} />
-            {text.levelRange(from, to)}
-          </li>
-        ))}
-      </ul>
+      <table className="w-full table-fixed text-center text-xs">
+        <caption className="text-left font-semibold">{countryLevels ? text.legendTitleTrips : text.legendTitle}</caption>
+        <thead>
+          <tr>
+            {withRowLabels ? <td className="w-12" /> : null}
+            <th scope="col" className="pt-2 font-normal">
+              <span className="flex flex-col items-center gap-1">
+                <MarkedSwatch />
+                {text.marked}
+              </span>
+            </th>
+            {levels.map((start, index) => (
+              <th key={start} scope="col" className="pt-2 align-top">
+                <span className="flex justify-center">
+                  <LevelSwatch level={index + 1} />
+                </span>
+                <span className="sr-only">{text.legendLevel(index + 1)}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, rowLevels]) => (
+            <tr key={label}>
+              {withRowLabels ? (
+                <th scope="row" className="pt-1 text-left font-semibold">
+                  {label}
+                </th>
+              ) : null}
+              <td className="pt-1">0</td>
+              {levelRanges(rowLevels).map(([from, to]) => (
+                <td key={from} className="pt-1">
+                  {text.levelRange(from, to)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -364,20 +431,26 @@ function TripCard({ userId, trip }: { userId: string; trip: { id: string; closes
   );
 }
 
-function PlacesList({
-  tab,
-  places,
-  cities,
-  markedCities,
-  selectedKey,
-  onChoose,
-}: {
-  tab: MapTab;
+type ChooseProps = {
   places: readonly MyVisitedPlace[];
-  cities: readonly CitySummary[];
-  markedCities: readonly MarkedCity[];
   selectedKey: string | null;
   onChoose: (place: MyVisitedPlace) => void;
+};
+
+/** A alternativa em lista. Em Viagens, as cidades ficam agrupadas por país, com a cor da faixa dele. */
+function PlacesList({
+  tab,
+  cities,
+  markedCities,
+  countries,
+  countryNames,
+  ...choose
+}: ChooseProps & {
+  tab: MapTab;
+  cities: readonly CitySummary[];
+  markedCities: readonly MarkedCity[];
+  countries: readonly CountrySummary[];
+  countryNames: Readonly<Record<string, string>>;
 }) {
   return (
     <div className="mx-auto max-w-md">
@@ -385,61 +458,123 @@ function PlacesList({
       {cities.length === 0 && markedCities.length === 0 ? (
         <p className="mt-4 text-ink-muted lg:mt-2">{text.emptyTab[tab]}</p>
       ) : null}
-      {cities.map((city) => (
-        <section key={city.id} aria-labelledby={`city-${city.id}`} className="mt-4 rounded-card bg-surface p-4 lg:mt-1 lg:p-2">
-          <h3 id={`city-${city.id}`} className="flex items-center gap-2 text-lg font-semibold">
-            <LevelSwatch level={city.level} />
-            {cityName(city)}
-          </h3>
-          <p className="text-sm text-ink-muted">{text.places(city.places)}</p>
-          <ul className="mt-2 flex flex-col">
-            {places
-              .filter((place) => place.city.id === city.id)
-              .map((place) => (
-                <li key={place.id}>
-                  {/* Leva ao lugar no mapa e abre o cartão dele. */}
-                  <button
-                    type="button"
-                    aria-pressed={selectedKey === `place:${place.id}`}
-                    onClick={() => onChoose(place)}
-                    className={`-mx-2 flex w-[calc(100%+1rem)] items-start gap-3 rounded-2xl p-2 text-left aria-pressed:bg-glow aria-pressed:text-on-glow ${focusRing}`}
-                  >
-                    <CategoryIcon category={place.category} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium break-words">{place.name}</span>
-                      <span className="block text-sm text-ink-muted">{categoryLabel(place.category)}</span>
-                      <span className="block text-sm text-ink-muted">{text.visitedOn(formatVisitDate(place.lastVisitedOn))}</span>
-                      {place.visitCount > 1 ? (
-                        <span className="block text-sm text-ink-muted">{text.visits(place.visitCount)}</span>
-                      ) : null}
-                      {place.isClosed ? <ClosedBadge /> : null}
-                    </span>
-                    <RatingPill rating={place.rating} />
-                  </button>
-                </li>
-              ))}
-          </ul>
-        </section>
-      ))}
+      {tab === "trips" ? (
+        groupByCountry(countries, cities, markedCities, countryNames).map((group) => (
+          <CountrySection key={group.code} group={group} {...choose} />
+        ))
+      ) : (
+        <>
+          {cities.map((city) => (
+            <CitySection key={city.id} city={city} heading="h3" {...choose} />
+          ))}
+          {markedCities.length > 0 ? <MarkedSection id="home" cities={markedCities} heading="h3" withCountry /> : null}
+        </>
+      )}
       {markedCities.length > 0 ? (
-        <section aria-labelledby="marked-cities" className="mt-4 rounded-card bg-surface p-4 lg:mt-1 lg:p-2">
-          <h3 id="marked-cities" className="flex items-center gap-2 text-lg font-semibold">
-            <MarkedSwatch />
-            {text.marked}
-          </h3>
-          <ul className="mt-2 flex flex-col gap-2">
-            {markedCities.map((city) => (
-              <li key={city.id}>
-                <p className="font-medium break-words">{city.name}</p>
-                <p className="text-sm text-ink-muted">{cityPlace(city)}</p>
-              </li>
-            ))}
-          </ul>
-          <Link href="/perfil/ja-estive" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline">
-            {text.markedEdit}
-          </Link>
-        </section>
+        <Link href="/perfil/ja-estive" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline">
+          {text.markedEdit}
+        </Link>
       ) : null}
     </div>
+  );
+}
+
+function CountrySection({ group, ...choose }: ChooseProps & { group: CountryGroup<MarkedCity> }) {
+  const { country } = group;
+  return (
+    <section aria-labelledby={`country-${group.code}`} className="mt-6 first-of-type:mt-4 lg:mt-4 lg:first-of-type:mt-2">
+      <h3 id={`country-${group.code}`} className="flex items-center gap-2 text-xl font-semibold">
+        {country ? country.level > 0 ? <LevelSwatch level={country.level} /> : <MarkedSwatch /> : null}
+        {group.name}
+      </h3>
+      <p className="text-sm text-ink-muted">
+        {country ? (country.places > 0 ? text.places(country.places) : text.countryMarkedOnly) : text.disputedNote}
+      </p>
+      {group.cities.map((city) => (
+        <CitySection key={city.id} city={city} heading="h4" {...choose} />
+      ))}
+      {group.markedCities.length > 0 ? <MarkedSection id={group.code} cities={group.markedCities} heading="h4" /> : null}
+    </section>
+  );
+}
+
+function CitySection({
+  city,
+  heading: Heading,
+  places,
+  selectedKey,
+  onChoose,
+}: ChooseProps & { city: CitySummary; heading: "h3" | "h4" }) {
+  return (
+    <section aria-labelledby={`city-${city.id}`} className="mt-4 rounded-card bg-surface p-4 lg:mt-1 lg:p-2">
+      <Heading id={`city-${city.id}`} className="flex items-center gap-2 text-lg font-semibold">
+        <LevelSwatch level={city.level} />
+        {cityName(city)}
+      </Heading>
+      <p className="text-sm text-ink-muted">{text.places(city.places)}</p>
+      <ul className="mt-2 flex flex-col">
+        {places
+          .filter((place) => place.city.id === city.id)
+          .map((place) => (
+            <li key={place.id}>
+              {/* Leva ao lugar no mapa e abre o cartão dele. */}
+              <button
+                type="button"
+                aria-pressed={selectedKey === `place:${place.id}`}
+                onClick={() => onChoose(place)}
+                className={`-mx-2 flex w-[calc(100%+1rem)] items-start gap-3 rounded-2xl p-2 text-left aria-pressed:bg-glow aria-pressed:text-on-glow ${focusRing}`}
+              >
+                <CategoryIcon category={place.category} />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium break-words">{place.name}</span>
+                  <span className="block text-sm text-ink-muted">{categoryLabel(place.category)}</span>
+                  <span className="block text-sm text-ink-muted">{text.visitedOn(formatVisitDate(place.lastVisitedOn))}</span>
+                  {place.visitCount > 1 ? (
+                    <span className="block text-sm text-ink-muted">{text.visits(place.visitCount)}</span>
+                  ) : null}
+                  {place.isClosed ? <ClosedBadge /> : null}
+                </span>
+                <RatingPill rating={place.rating} />
+              </button>
+            </li>
+          ))}
+      </ul>
+    </section>
+  );
+}
+
+/**
+ * As cidades só marcadas em "Já estive". Dentro de um país, o nome dele já está no título do grupo:
+ * a linha de baixo mostra só o estado, quando há.
+ */
+function MarkedSection({
+  id,
+  cities,
+  heading: Heading,
+  withCountry = false,
+}: {
+  id: string;
+  cities: readonly MarkedCity[];
+  heading: "h3" | "h4";
+  withCountry?: boolean;
+}) {
+  return (
+    <section aria-labelledby={`marked-${id}`} className="mt-4 rounded-card bg-surface p-4 lg:mt-1 lg:p-2">
+      <Heading id={`marked-${id}`} className="flex items-center gap-2 text-lg font-semibold">
+        <MarkedSwatch />
+        {text.marked}
+      </Heading>
+      <ul className="mt-2 flex flex-col gap-2">
+        {cities.map((city) => {
+          const where = withCountry ? cityPlace(city) : city.state;
+          return (
+            <li key={city.id}>
+              <p className="font-medium break-words">{city.name}</p>
+              {where ? <p className="text-sm text-ink-muted">{where}</p> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

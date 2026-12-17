@@ -5,10 +5,11 @@ import { Suspense } from "react";
 import { MapView } from "@/components/map-view";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { strings } from "@/content/pt-BR";
+import { countryName } from "@/lib/country-name";
 import { getHomeCityId, getMyMarkedCities } from "@/lib/supabase/marked-cities";
 import { hasProfile } from "@/lib/supabase/profile";
 import { getCurrentUser } from "@/lib/supabase/session";
-import { getCityLevels, getMyVisitedPlaces, getOpenTrip } from "@/lib/supabase/visits";
+import { getMapLevels, getMyVisitedPlaces, getOpenTrip } from "@/lib/supabase/visits";
 
 const text = strings.map;
 
@@ -43,8 +44,13 @@ async function MapContent() {
     getMyVisitedPlaces(),
     getMyMarkedCities(),
     getHomeCityId(user.id),
-    getCityLevels(),
+    getMapLevels(),
     getOpenTrip(),
+  ]);
+  // Os nomes dos países saem daqui, do servidor: o navegador pode ter outra versão da lista de nomes.
+  const countryNames = Object.fromEntries([
+    ...places.map((place) => [place.city.countryCode, countryName(place.city.countryCode, place.city.countryCode)]),
+    ...markedCities.map((city) => [city.countryCode, city.countryName]),
   ]);
 
   return (
@@ -57,7 +63,9 @@ async function MapContent() {
         places={places}
         markedCities={markedCities}
         homeCityId={homeCityId}
-        levels={levels}
+        levels={levels.city}
+        countryLevels={levels.country}
+        countryNames={countryNames}
         openTrip={openTrip}
       />
     </>

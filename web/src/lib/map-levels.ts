@@ -1,15 +1,18 @@
 /**
- * As faixas de cor do mapa (seção 7.4, camada 2): cada cidade ganha um nível
- * de 1 a 4 pelo número de lugares distintos visitados nela. Visitar o mesmo
- * lugar de novo não esquenta o mapa. Sem rede nem banco: coberto por
+ * As faixas de cor do mapa (seção 7.4, camada 2): cada cidade e cada país ganham
+ * um nível de 1 a 4 pelo número de lugares distintos visitados neles. Visitar o
+ * mesmo lugar de novo não esquenta o mapa. Sem rede nem banco: coberto por
  * map-levels.test.ts.
  */
 
+import { isDisputedArea } from "./countries";
 import type { MarkedCity } from "./marked-cities";
 import type { LngLat, MyVisitedPlace } from "./visited-places";
 
 /** Onde começa cada nível, em lugares distintos. O valor que vale vem do banco (`map_city_levels`). */
 export const DEFAULT_CITY_LEVELS: readonly number[] = [1, 2, 6, 16];
+/** O mesmo para os países (`map_country_levels`). */
+export const DEFAULT_COUNTRY_LEVELS: readonly number[] = [1, 2, 11, 31];
 
 /** Confere o parâmetro que vem do banco: 4 números inteiros, crescentes, a partir de 1. */
 export function isLevelList(value: unknown): value is number[] {
@@ -68,6 +71,75 @@ export function summarizeCities(
       level: levelFor(placeIds.size, levels),
     }))
     .sort((a, b) => b.places - a.places || a.name.localeCompare(b.name, "pt-BR"));
+}
+
+export type CountrySummary = {
+  code: string;
+  name: string;
+  /** Lugares distintos visitados no país, entre os da aba. */
+  places: number;
+  /** De 1 a 4 pela faixa dos países; 0 quando o país só tem cidades marcadas em "Já estive". */
+  level: number;
+};
+
+/**
+ * Os países pintados na aba Viagens: os das cidades da aba, com lugar ou só marcadas. A faixa conta
+ * os lugares distintos do país que estão na aba, os visitados em viagem: assim, o Brasil de quem mora
+ * em Juiz de Fora mostra em Viagens os lugares das viagens, os mesmos que a lista mostra embaixo dele.
+ * A área em disputa fica de fora, porque não conta como país. Do país com mais lugares para o com menos.
+ */
+export function summarizeCountries(
+  places: readonly Pick<MyVisitedPlace, "id" | "city">[],
+  codesInTab: Iterable<string>,
+  names: Readonly<Record<string, string>>,
+  levels: readonly number[],
+): CountrySummary[] {
+  const placeIds = new Map<string, Set<string>>();
+  for (const place of places) {
+    const ids = placeIds.get(place.city.countryCode) ?? new Set<string>();
+    ids.add(place.id);
+    placeIds.set(place.city.countryCode, ids);
+  }
+
+  return [...new Set(codesInTab)]
+    .filter((code) => !isDisputedArea(code))
+    .map((code) => {
+      const count = placeIds.get(code)?.size ?? 0;
+      return { code, name: names[code] ?? code, places: count, level: levelFor(count, levels) };
+    })
+    .sort((a, b) => b.places - a.places || a.name.localeCompare(b.name, "pt-BR"));
+}
+
+export type CountryGroup<M> = {
+  code: string;
+  name: string;
+  /** Vazio na área em disputa, que não é país e não tem faixa. */
+  country: CountrySummary | null;
+  cities: CitySummary[];
+  markedCities: M[];
+};
+
+/**
+ * A lista da aba Viagens, por país: na ordem dos países (mais lugares primeiro) e, no fim, as áreas
+ * em disputa, que não têm faixa.
+ */
+export function groupByCountry<M extends Pick<MarkedCity, "countryCode">>(
+  countries: readonly CountrySummary[],
+  cities: readonly CitySummary[],
+  markedCities: readonly M[],
+  names: Readonly<Record<string, string>>,
+): CountryGroup<M>[] {
+  const disputed = [...new Set([...cities, ...markedCities].map((city) => city.countryCode).filter(isDisputedArea))]
+    .map((code) => ({ code, name: names[code] ?? code, country: null }))
+    .sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+
+  return [...countries.map((country) => ({ code: country.code, name: country.name, country })), ...disputed].map(
+    (group) => ({
+      ...group,
+      cities: cities.filter((city) => city.countryCode === group.code),
+      markedCities: markedCities.filter((city) => city.countryCode === group.code),
+    }),
+  );
 }
 
 export type MapTab = "home" | "trips";

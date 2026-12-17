@@ -2,12 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import {
   DEFAULT_CITY_LEVELS,
+  DEFAULT_COUNTRY_LEVELS,
+  groupByCountry,
   isLevelList,
   levelFor,
   levelRanges,
   markedCitiesInTab,
   placesInTab,
   summarizeCities,
+  summarizeCountries,
 } from "./map-levels";
 
 const juizDeFora = { id: "jf", name: "Juiz de Fora", state: "MG", countryCode: "BR", location: [-43.35, -21.76] as [number, number] };
@@ -115,5 +118,71 @@ describe("markedCitiesInTab", () => {
 
   it("a cidade que já tem lugar registrado aparece só com a cor da faixa", () => {
     expect(idsIn("trips", [{ city: lisboa }])).toEqual(["porto"]);
+  });
+});
+
+describe("summarizeCountries (países da aba Viagens)", () => {
+  const names = { BR: "Brasil", PT: "Portugal", AR: "Argentina", PR: "Porto Rico", XW: "Cisjordânia (área em disputa)" };
+  const many = (count: number, city: typeof juizDeFora | typeof lisboa) => Array.from({ length: count }, (_, i) => ({ id: `${city.id}-${i}`, city }));
+
+  it("usa as faixas dos países: 1, 2 a 10, 11 a 30, 31 ou mais", () => {
+    expect(levelRanges(DEFAULT_COUNTRY_LEVELS)).toEqual([
+      [1, 1],
+      [2, 10],
+      [11, 30],
+      [31, null],
+    ]);
+  });
+
+  it("conta os lugares distintos do país, e visita repetida não esquenta", () => {
+    const places = [...many(10, juizDeFora), { id: "rio-1", city: { ...juizDeFora, id: "rio" } }, { id: "rio-1", city: { ...juizDeFora, id: "rio" } }];
+    const [brazil] = summarizeCountries(places, ["BR"], names, DEFAULT_COUNTRY_LEVELS);
+    expect(brazil).toEqual({ code: "BR", name: "Brasil", places: 11, level: 3 });
+  });
+
+  it("o país só com cidades marcadas fica no nível 0, e entra só quem está na aba", () => {
+    const countries = summarizeCountries(many(31, lisboa), ["PT", "AR", "AR"], names, DEFAULT_COUNTRY_LEVELS);
+    expect(countries).toEqual([
+      { code: "PT", name: "Portugal", places: 31, level: 4 },
+      { code: "AR", name: "Argentina", places: 0, level: 0 },
+    ]);
+  });
+
+  it("território entra como país; área em disputa fica de fora", () => {
+    const codes = summarizeCountries([], ["PR", "XW", "XK"], names, DEFAULT_COUNTRY_LEVELS).map((country) => country.code);
+    // Sem lugares, a ordem é a do nome: "Porto Rico" antes de "XK" (o Kosovo, sem nome nesta lista).
+    expect(codes).toEqual(["PR", "XK"]);
+  });
+});
+
+describe("groupByCountry (lista da aba Viagens)", () => {
+  const names = { BR: "Brasil", PT: "Portugal", XW: "Cisjordânia (área em disputa)" };
+  const city = (id: string, countryCode: string) => ({ ...lisboa, id, countryCode, places: 1, level: 1 });
+
+  it("junta cidades e cidades marcadas no país, e põe as áreas em disputa no fim, sem faixa", () => {
+    const countries = summarizeCountries([{ id: "a", city: lisboa }], ["PT", "BR", "XW"], names, DEFAULT_COUNTRY_LEVELS);
+    const groups = groupByCountry(
+      countries,
+      [city("lisboa", "PT")],
+      [
+        { id: "porto", countryCode: "PT" },
+        { id: "jerusalem", countryCode: "XW" },
+        { id: "recife", countryCode: "BR" },
+      ],
+      names,
+    );
+    expect(
+      groups.map((group) => ({
+        code: group.code,
+        level: group.country?.level ?? null,
+        cities: group.cities.map((item) => item.id),
+        marked: group.markedCities.map((item) => item.id),
+      })),
+    ).toEqual([
+      { code: "PT", level: 1, cities: ["lisboa"], marked: ["porto"] },
+      { code: "BR", level: 0, cities: [], marked: ["recife"] },
+      { code: "XW", level: null, cities: [], marked: ["jerusalem"] },
+    ]);
+    expect(groups[2].name).toBe("Cisjordânia (área em disputa)");
   });
 });

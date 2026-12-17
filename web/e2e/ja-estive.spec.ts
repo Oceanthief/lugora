@@ -13,7 +13,7 @@ import {
   visible,
 } from "./helpers";
 
-// Fatia 6, Entrega 1: as cidades marcadas em "Já estive", do cadastro ao mapa.
+// Fatia 6: as cidades marcadas em "Já estive", do cadastro ao mapa, e os países (Entrega 3).
 // As cidades "… Teste E2E" vêm de supabase/fixtures/e2e_cities.sql.
 
 test("aceite: quem marca 3 cidades no cadastro já sai com o mapa preenchido", async ({ page }) => {
@@ -37,6 +37,11 @@ test("aceite: quem marca 3 cidades no cadastro já sai com o mapa preenchido", a
   await page.getByRole("button", { name: "Ver lista" }).click();
   const list = page.locator("#map-list");
   for (const city of ["Porto Teste E2E", "Rosário Teste E2E", "São Paulo"]) await expect(list).toContainText(city);
+  // Em Viagens, a lista agrupa as cidades por país.
+  for (const country of ["Portugal", "Argentina", "Brasil"]) {
+    await expect(list.getByRole("heading", { name: country, exact: true })).toBeVisible();
+  }
+  await expect(list).toContainText("Só cidades marcadas");
 
   // A cidade marcada conta em cidades e países, mas não em lugares e visitas.
   await goTo(page, "/perfil");
@@ -53,6 +58,9 @@ test("no perfil, marca, põe o ano e tira uma cidade", async ({ page }) => {
 
   await markCity(page, "ilha teste", "Ilha Teste E2E");
   await markCity(page, "porto teste", "Porto Teste E2E");
+  await markCity(page, "aldeia teste", "Aldeia Teste E2E");
+  // A área em disputa aparece com o aviso no nome.
+  await expect(visible(page.getByText("Cisjordânia (área em disputa)")).first()).toBeVisible();
   // Quem já está marcada não dá para marcar de novo.
   await visible(page.getByLabel("Cidade", { exact: true })).fill("porto teste");
   await expect(visible(page.getByRole("button", { name: /^Porto Teste E2E.*Já marcada/ }))).toBeDisabled();
@@ -65,18 +73,18 @@ test("no perfil, marca, põe o ano e tira uma cidade", async ({ page }) => {
   await page.reload();
   await expect(year).toHaveValue("2019");
 
-  // Aruba é um território: conta como cidade, mas ainda não como país.
+  // Aruba é um território e conta como país à parte; a área em disputa conta só como cidade.
   await goTo(page, "/perfil");
-  await expect(profileNumber(page, "Cidades")).toHaveText("2");
-  await expect(profileNumber(page, "Países")).toHaveText("1");
+  await expect(profileNumber(page, "Cidades")).toHaveText("3");
+  await expect(profileNumber(page, "Países")).toHaveText("2");
 
   await visible(page.getByRole("link", { name: "Ver e marcar cidades" })).click();
   await visible(page.getByRole("button", { name: "Tirar Porto Teste E2E" })).click();
   await expect(visible(page.getByText("Porto Teste E2E saiu da lista."))).toBeVisible();
-  await expect(visible(page.getByRole("heading", { name: "1 cidade marcada" }))).toBeVisible();
+  await expect(visible(page.getByRole("heading", { name: "2 cidades marcadas" }))).toBeVisible();
   await goTo(page, "/perfil");
-  await expect(profileNumber(page, "Cidades")).toHaveText("1");
-  await expect(profileNumber(page, "Países")).toHaveText("0");
+  await expect(profileNumber(page, "Cidades")).toHaveText("2");
+  await expect(profileNumber(page, "Países")).toHaveText("1");
 });
 
 test("as cidades marcadas não passam para a pessoa seguinte no mesmo aparelho", async ({ page }) => {
