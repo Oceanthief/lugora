@@ -1,6 +1,6 @@
 # 0016. Mapa de países: contornos num arquivo do app
 
-- **Status:** proposta
+- **Status:** aceita (Fatia 6)
 - **Data:** 2026-12-17
 
 ## Contexto

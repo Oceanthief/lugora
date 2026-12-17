@@ -21,4 +21,4 @@ Para criar um novo, use a skill `/adr <título>` no Claude Code, ou copie `0000-
 | [0013](0013-captcha-no-login.md) | Captcha no login por código (Cloudflare Turnstile) | aceita |
 | [0014](0014-criacao-de-lugares.md) | Criação e fechamento de lugares pelo app | aceita |
 | [0015](0015-cidades-do-mundo.md) | Cidades do mundo para o "Já estive" | aceita |
-| [0016](0016-mapa-de-paises.md) | Mapa de países: contornos num arquivo do app | proposta |
+| [0016](0016-mapa-de-paises.md) | Mapa de países: contornos num arquivo do app | aceita |
