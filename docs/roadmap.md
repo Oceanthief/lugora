@@ -393,8 +393,9 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Entrega 3, mapa de países:**
 
-- [ ] Mapa de países (polígonos simplificados) com camada 1 (amplitude) e camada 2 (profundidade).
-- [ ] Decidir como os territórios (Groenlândia, Hong Kong, Kosovo) aparecem e se contam como país. Inclui as áreas em disputa: a base põe Jerusalém na Cisjordânia, e hoje ela conta como um país à parte.
+- [x] Mapa de países (polígonos simplificados) com camada 1 (amplitude) e camada 2 (profundidade), só na aba Viagens ([ADR 0016](decisoes/0016-mapa-de-paises.md)). Os contornos ficam num arquivo do app, gerado pelo pipeline: 252 países e territórios, 164 KB comprimidos. As faixas dos países (1, 2 a 10, 11 a 30, 31 ou mais) entram em `app_parameters` (`20261217133503_add_country_levels`). A lista de Viagens agrupa as cidades por país, e a legenda ganha uma linha para os países.
+- [x] Territórios e áreas em disputa (decisões do Victor, 17/12/2026): o território conta como país à parte (Porto Rico separado dos EUA). A área em disputa (Cisjordânia, Golã) conta como cidade, mas não como país, e aparece com o aviso "(área em disputa)"; o Kosovo conta como país.
+- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
 
 **Aceite:**
 

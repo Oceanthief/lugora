@@ -9,7 +9,8 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | Usuário | `profiles` | 1 para 1 com `auth.users` (Supabase Auth); só campos que outros podem ver |
 | Usuário (dados privados) | `profiles_private` | cidade de residência e configurações; só o dono lê (o RLS protege linhas, não colunas) |
 | Consentimento | `consents` | um registro por finalidade e versão da política |
-| País | `countries` | inclui territórios (`is_territory`), sem contorno (ADR 0015) |
+| País | `countries` | inclui territórios (`is_territory`), sem contorno no banco (ADR 0015); o território conta como país à parte (ADR 0016) |
+| Área em disputa | `isDisputedArea` (app) | país da base com código `X?` que não é território nem o Kosovo; conta como cidade, mas não como país (ADR 0016) |
 | Cidade | `cities` | ponto para o mapa (`location`); contorno (`boundary`) só nas do Brasil (ADR 0015) |
 | Lugar | `places` | |
 | Visita | `visits` | o coração do produto |
@@ -41,7 +42,7 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | finalidade / versao_politica / aceito | `purpose` / `policy_version` / `granted` | `essential`, `precise_location`, `emails`, `analytics` |
 | nome (usuário) | `name` | 1 a 80 caracteres |
 | username | `username` | o @: 3 a 30 caracteres, com minúsculas, números e `_` |
-| codigo_iso | `iso_code` | duas letras maiúsculas (`BR`); territórios em disputa usam `X?` do Overture (ADR 0008) |
+| codigo_iso | `iso_code` | duas letras maiúsculas (`BR`); áreas em disputa usam `X?` do Overture (ADR 0008 e 0016) |
 | geometria (país, cidade) | `boundary` | `geography(MultiPolygon, 4326)` |
 | fonte (cidade) | `source` | `overture` |
 | destaque (cidade) | `prominence` | 0 a 100, do Overture: ordena a busca do mundo (ADR 0015) |

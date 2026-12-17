@@ -58,12 +58,14 @@ Meta: 4,5:1 para texto (seção 13). Todos os pares passam e são testados.
 
 ### Faixas de lugares distintos (seção 7.4)
 
-| Token | Classe | Lugares na cidade | Claro | Escuro |
-| --- | --- | --- | --- | --- |
-| `level-1` | `bg-level-1` | 1 | `#F8E1B5` | `#4A3518` |
-| `level-2` | `bg-level-2` | 2 a 5 | `#E8A647` | `#8A5A1C` |
-| `level-3` | `bg-level-3` | 6 a 15 | `#C8771E` | `#D08A2C` |
-| `level-4` | `bg-level-4` | 16 ou mais | `#7A4310` | `#F7C46A` |
+| Token | Classe | Lugares na cidade | Lugares no país | Claro | Escuro |
+| --- | --- | --- | --- | --- | --- |
+| `level-1` | `bg-level-1` | 1 | 1 | `#F8E1B5` | `#4A3518` |
+| `level-2` | `bg-level-2` | 2 a 5 | 2 a 10 | `#E8A647` | `#8A5A1C` |
+| `level-3` | `bg-level-3` | 6 a 15 | 11 a 30 | `#C8771E` | `#D08A2C` |
+| `level-4` | `bg-level-4` | 16 ou mais | 31 ou mais | `#7A4310` | `#F7C46A` |
+
+As faixas são parâmetros do banco: `map_city_levels` e `map_country_levels`.
 
 - **Uma cor só, o âmbar, mudando de luminosidade.** No claro, mais lugares deixam a faixa mais escura; no escuro, mais clara. A faixa sempre "acende" contra o fundo.
 - **Na legenda,** cada círculo tem contorno `ink`, como no mapa, porque a faixa 1 quase some no fundo.
@@ -89,6 +91,17 @@ O mapa base acompanha o tema do app: OpenFreeMap `positron` no claro e `fiord` n
 | Nomes dos bairros no `fiord` | Cor `ink` do tema, no lugar do azul do estilo | 6,9:1 (antes, 2,4:1) |
 
 Os pares com cores do próprio app são testados em `design-tokens.test.ts`. Para a pílula sobre o mapa, o teste usa o fundo de cada estilo (`mapBackgrounds`).
+
+### Países no mapa (Fatia 6, Entrega 3)
+
+Só na aba Viagens. Cada país das cidades da aba é pintado com as cores das faixas, pelos lugares distintos visitados em viagem nele. O país só com cidades marcadas fica em `marked`. Área em disputa não é pintada (ADR 0016).
+
+- **Por baixo dos nomes:** a cor entra abaixo do primeiro texto do mapa base, então os nomes de países e cidades continuam legíveis.
+- **De longe, quase cheia; de perto, some:** 85% de opacidade até o zoom 4, sumindo até o zoom 8. As pílulas dos lugares aparecem no zoom 9.
+- **Contorno `ink`** em volta de cada país pintado, porque `marked` e a faixa 1 quase somem no fundo do mapa. Contorno sobre o mapa: 14,5:1 (claro) e 6,8:1 (escuro), testado.
+- **Legenda em tabela:** em Viagens, uma linha para as cidades e outra para os países, com as mesmas cores. "Já estive" é a coluna do 0: cidade ou país sem lugar registrado.
+- **Lista:** em Viagens, as cidades ficam agrupadas por país, com a cor da faixa dele no título. A área em disputa fica no fim, sem cor, com o aviso "conta como cidade, mas não como país".
+- **Atribuição:** ganha "Países: Overture Maps Foundation". No celular, ocupa duas linhas, e os cartões de baixo ficam acima dela.
 
 ## Tipografia
 
