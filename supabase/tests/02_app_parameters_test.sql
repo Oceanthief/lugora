@@ -1,5 +1,5 @@
 begin;
-select plan(6);
+select plan(8);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@example.com');
@@ -28,6 +28,18 @@ select isnt(
   (select value #>> '{}' from public.app_parameters where key = 'privacy_policy_version'),
   'x',
   'o parâmetro continua igual depois das tentativas'
+);
+
+-- Faixas de cor do mapa (seção 7.4): onde começa cada nível, em lugares distintos.
+select is(
+  (select value from public.app_parameters where key = 'map_city_levels'),
+  '[1, 2, 6, 16]'::jsonb,
+  'faixas das cidades: 1, 2 a 5, 6 a 15, 16 ou mais'
+);
+select is(
+  (select value from public.app_parameters where key = 'map_country_levels'),
+  '[1, 2, 11, 31]'::jsonb,
+  'faixas dos países: 1, 2 a 10, 11 a 30, 31 ou mais'
 );
 
 select * from finish();
