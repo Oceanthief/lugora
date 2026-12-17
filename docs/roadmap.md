@@ -369,7 +369,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 6: Cidades já visitadas e abas do mapa
 
-**Status:** em andamento desde 16/12/2026, em três entregas · **Tamanho:** M
+**Status:** em andamento desde 16/12/2026, em três entregas; a Entrega 1 entrou em 17/12/2026 (PR #31) · **Tamanho:** M
 
 **Objetivo:** o mapa já pintado no primeiro minuto (seção 7.4, camada 1) e o mapa de países.
 
@@ -385,7 +385,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 - [x] Migração de `marked_cities` (`20261216191438_create_marked_cities`). Só a própria pessoa vê as cidades que marcou. O ano é opcional.
 - [x] Tela "Já estive" no fim do cadastro (dá para pular) e no perfil, onde entra também o ano. As cidades marcadas aparecem no mapa e na lista, com uma cor mais clara que a de 1 lugar registrado.
 - [x] Estatísticas: a cidade marcada conta em cidades e países, mas não em lugares e visitas.
-- [ ] Carregar as cidades do mundo na nuvem (o Victor roda o script, com a senha do banco) e testar no celular.
+- [x] Carregar as cidades do mundo na nuvem (o Victor rodou o script, com a senha do banco) e testar no celular. Na nuvem: 87.968 cidades do exterior, 357 MB de 500 MB. No celular, o Victor marcou 8 cidades do Brasil e pôs o ano numa delas; a busca do exterior foi conferida pelos testes de fluxo e pelos dados da nuvem.
 
 **Entrega 2, visual do mapa:**
 

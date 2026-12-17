@@ -2,6 +2,13 @@
 
 O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada curta por sessão, com links para PRs e documentos. O retrato de agora fica em [estado-do-projeto.md](estado-do-projeto.md).
 
+## 17/12/2026
+
+- **Entrega 1 da Fatia 6 concluída** (PR #31, merge pelo Claude com o CI verde).
+  - O Victor criou uma senha nova para o banco da nuvem, porque o Supabase não mostra a antiga, e rodou o script da carga: 87.968 cidades do exterior e 53 territórios, em 125 s. O banco foi a 357 MB de 500 MB.
+  - No mesmo script, 2 dos 27 arquivos de teste do banco falharam na nuvem. Eles começam apagando todos os lugares, dentro de uma transação desfeita no fim, e o lugar do Quero ir do Victor impedia isso. Nada mudou na nuvem. O erro foi reproduzido no banco local com um item no Quero ir, e os dois testes passaram a tirar os itens antes dos lugares.
+  - Teste no celular, conferido na nuvem só com leitura: 8 cidades marcadas, todas do Brasil, uma com ano. A busca do exterior não foi usada no celular; os dados dela foram conferidos na nuvem.
+
 ## 16/12/2026
 
 - **Fatia 6 começou**, com o plano aprovado pelo Victor em três entregas. A **Entrega 1, "Já estive"**, está pronta no PR #31 e espera o teste no celular.
