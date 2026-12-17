@@ -29,7 +29,7 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 4.2 | Nuvem de homologação (curta) | Entrar pelo celular com o código do e-mail e registrar com "Perto de você" | P | 4 | concluída |
 | 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | concluída |
 | 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | concluída |
-| 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | em andamento |
+| 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | concluída |
 | 7 | Fotos | Foto salva sem metadados e "completar depois" | M | 4 | a fazer |
 | 8 | Perfil, estatísticas e privacidade | O próprio perfil e o perfil visto por outra pessoa | G | 6, 7 | a fazer |
 | 9 | Seguir e feed | Seguir alguém e ver só o que é permitido | M | 8 | a fazer |
@@ -369,7 +369,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 6: Cidades já visitadas e abas do mapa
 
-**Status:** em andamento desde 16/12/2026, em três entregas; as Entregas 1 e 2 entraram em 17/12/2026 (PRs #31 e #32) · **Tamanho:** M
+**Status:** concluída em 17/12/2026, em três entregas (PRs #31, #32 e #33) · **Tamanho:** M
 
 **Objetivo:** o mapa já pintado no primeiro minuto (seção 7.4, camada 1) e o mapa de países.
 
@@ -393,8 +393,9 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Entrega 3, mapa de países:**
 
-- [ ] Mapa de países (polígonos simplificados) com camada 1 (amplitude) e camada 2 (profundidade).
-- [ ] Decidir como os territórios (Groenlândia, Hong Kong, Kosovo) aparecem e se contam como país. Inclui as áreas em disputa: a base põe Jerusalém na Cisjordânia, e hoje ela conta como um país à parte.
+- [x] Mapa de países (polígonos simplificados) com camada 1 (amplitude) e camada 2 (profundidade), só na aba Viagens ([ADR 0016](decisoes/0016-mapa-de-paises.md)). Os contornos ficam num arquivo do app, gerado pelo pipeline: 252 países e territórios, 164 KB comprimidos. As faixas dos países (1, 2 a 10, 11 a 30, 31 ou mais) entram em `app_parameters` (`20261217133503_add_country_levels`). A lista de Viagens agrupa as cidades por país, e a legenda ganha uma linha para os países.
+- [x] Territórios e áreas em disputa (decisões do Victor, 17/12/2026): o território conta como país à parte (Porto Rico separado dos EUA). A área em disputa (Cisjordânia, Golã) conta como cidade, mas não como país, e aparece com o aviso "(área em disputa)"; o Kosovo conta como país.
+- [x] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular. Na nuvem, `map_country_levels` = `[1, 2, 11, 31]` e o banco segue com 357 MB. No celular, o Victor marcou uma cidade de Portugal e uma da Cisjordânia: Portugal ficou pintado, e a Cisjordânia apareceu na lista com o aviso, sem cor e sem contar como país.
 
 **Aceite:**
 

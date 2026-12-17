@@ -4,6 +4,16 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 
 ## 17/12/2026
 
+- **Entrega 3 da Fatia 6 concluída** (PR #33, merge pelo Claude com o CI verde): o mapa de países. Com ela, a **Fatia 6 terminou**.
+  - Decisões do Victor: território conta como país à parte; área em disputa conta só como cidade, com o aviso "(área em disputa)"; o Kosovo conta como país ([ADR 0016](decisoes/0016-mapa-de-paises.md)).
+  - Os contornos ficam num arquivo do app, gerado por um script novo do pipeline, e não no banco da nuvem, que está em 357 MB de 500 MB. Com a simplificação de cobertura do DuckDB, os vizinhos não ganham frestas. São 252 países e territórios, com 164 KB comprimidos, e rodar de novo dá o mesmo arquivo.
+  - O primeiro relatório do script contou Saba, Santo Eustáquio e Jan Mayen como áreas em disputa, porque também têm código X. Corrigido: território nunca é área em disputa, e um teste liga a regra do app ao arquivo.
+  - O arquivo é uma base derivada pública do OpenStreetMap: declara a licença ODbL, e o mapa credita "Países: Overture Maps Foundation". Os prints mostraram que, no celular, a atribuição passou a ocupar duas linhas e ficava atrás da legenda; os cartões de baixo subiram.
+  - Na aba Viagens, a cor de cada país conta os lugares visitados em viagem, para bater com a lista que aparece embaixo dele.
+  - Testes: 554 de banco, 454 de lógica, 179 do pipeline e 14 de fluxo.
+  - Nuvem: o Victor aprovou o SQL e o Claude aplicou a migração `add_country_levels`. Conferido só com leitura: o parâmetro novo está lá, a tabela continua só com a leitura liberada, e o banco segue com 357 MB.
+  - Teste no celular, conferido na nuvem só com leitura: o Victor marcou uma cidade de Portugal e uma da Cisjordânia. No banco, o nome da Cisjordânia está em árabe; o app mostra o nome em português, da lista própria de nomes de áreas.
+
 - **Entrega 1 da Fatia 6 concluída** (PR #31, merge pelo Claude com o CI verde).
   - O Victor criou uma senha nova para o banco da nuvem, porque o Supabase não mostra a antiga, e rodou o script da carga: 87.968 cidades do exterior e 53 territórios, em 125 s. O banco foi a 357 MB de 500 MB.
   - No mesmo script, 2 dos 27 arquivos de teste do banco falharam na nuvem. Eles começam apagando todos os lugares, dentro de uma transação desfeita no fim, e o lugar do Quero ir do Victor impedia isso. Nada mudou na nuvem. O erro foi reproduzido no banco local com um item no Quero ir, e os dois testes passaram a tirar os itens antes dos lugares.

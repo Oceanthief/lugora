@@ -12,7 +12,8 @@ import { createPortal } from "react-dom";
 import { strings } from "@/content/pt-BR";
 import { categoryLabel } from "@/lib/category-label";
 import { iconPathsFor } from "@/lib/category-icons";
-import { levelTextTokens } from "@/lib/design-tokens";
+import { drawCountries } from "@/lib/country-layer";
+import { colors, levelTextTokens } from "@/lib/design-tokens";
 import { formatRating } from "@/lib/format";
 import {
   boundsOf,
@@ -23,7 +24,7 @@ import {
   MAP_WORKER_URL,
   type MapCamera,
 } from "@/lib/map-config";
-import type { CitySummary, MapTab } from "@/lib/map-levels";
+import type { CitySummary, CountrySummary, MapTab } from "@/lib/map-levels";
 import { cityPlace, type MarkedCity } from "@/lib/marked-cities";
 import { useColorScheme } from "@/lib/use-color-scheme";
 import type { LngLat, MyVisitedPlace } from "@/lib/visited-places";
@@ -79,6 +80,7 @@ export function VisitMap({
   places,
   cities,
   markedCities,
+  countries,
   tab,
   selectedKey,
   onSelect,
@@ -88,6 +90,8 @@ export function VisitMap({
   places: readonly MyVisitedPlace[];
   cities: readonly CitySummary[];
   markedCities: readonly MarkedCity[];
+  /** Os países pintados (só em Viagens; vazio em Minha cidade). */
+  countries: readonly CountrySummary[];
   tab: MapTab;
   selectedKey: string | null;
   onSelect: (selection: MapSelection) => void;
@@ -102,6 +106,10 @@ export function VisitMap({
   const framedTabRef = useRef<MapTab | null>(null);
   // O tema do estilo que está no mapa, para trocar só quando o tema mudar.
   const styleSchemeRef = useRef(scheme);
+  // Se o estilo terminou de carregar: antes disso, o MapLibre não aceita camadas novas. A cada
+  // estilo carregado (o primeiro e o de cada troca de tema), a versão sobe e os países voltam.
+  const styleReadyRef = useRef(false);
+  const [styleVersion, setStyleVersion] = useState(0);
   const [loaded, setLoaded] = useState<{ map: MapLibreMap; lib: MapLibre } | null>(null);
   // Um elemento por pino: o MapLibre o posiciona, e o React desenha o pino dentro dele. Só existe no
   // navegador, depois que o mapa carrega.
@@ -152,7 +160,11 @@ export function VisitMap({
       map = instance;
       instance.addControl(new lib.NavigationControl({ showCompass: false }), "top-left");
       // A cada estilo (o do tema claro ou o do escuro), os nomes dos bairros ganham a cor do texto do tema.
-      instance.on("style.load", () => makeLabelsReadable(instance, getComputedStyle(container).color));
+      instance.on("style.load", () => {
+        makeLabelsReadable(instance, getComputedStyle(container).color);
+        styleReadyRef.current = true;
+        setStyleVersion((version) => version + 1);
+      });
       // Tocar no mapa, fora de um pino, fecha o cartão. O toque num pino também chega aqui, porque os
       // pinos ficam dentro do mapa: esse é ignorado, senão o cartão fecharia assim que abre.
       instance.on("click", (event) => {
@@ -165,6 +177,7 @@ export function VisitMap({
 
     return () => {
       cancelled = true;
+      styleReadyRef.current = false;
       setLoaded(null);
       if (map) {
         const { lng, lat } = map.getCenter();
@@ -178,10 +191,17 @@ export function VisitMap({
   useEffect(() => {
     if (!loaded || styleSchemeRef.current === scheme) return;
     styleSchemeRef.current = scheme;
+    styleReadyRef.current = false;
     loaded.map.setStyle(MAP_STYLES[scheme], { diff: false });
   }, [loaded, scheme]);
 
-  // 3. Um marcador por lugar, cidade e cidade marcada da aba.
+  // 3. Os países da aba Viagens, com as cores do tema. Espera o estilo, que chega sem eles.
+  useEffect(() => {
+    if (!loaded || !styleReadyRef.current) return;
+    drawCountries(loaded.map, countries, colors[scheme], text.countriesCredit);
+  }, [loaded, styleVersion, countries, scheme]);
+
+  // 4. Um marcador por lugar, cidade e cidade marcada da aba.
   useEffect(() => {
     if (!loaded || !spots) return;
     const { map, lib } = loaded;

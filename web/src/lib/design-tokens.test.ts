@@ -59,6 +59,14 @@ describe("mapa (seção 7.4): as cores seguem o tema, como o mapa base", () => {
       expect(contrastRatio(colors[theme].marked, canvas)).toBeLessThan(contrastRatio(levels[0], canvas));
     });
 
+    it(`${theme}: o contorno ink separa do mapa base os países pintados, até o mais apagado (3:1)`, () => {
+      // O país só com cidades marcadas quase some no fundo do mapa: quem o separa é o contorno.
+      expect(contrastRatio(colors[theme].ink, mapBackgrounds[theme])).toBeGreaterThanOrEqual(3);
+      for (const fill of [levels[0], colors[theme].marked]) {
+        expect(contrastRatio(colors[theme].ink, fill), fill).toBeGreaterThanOrEqual(3);
+      }
+    });
+
     it(`${theme}: a pílula do lugar tem a nota legível e se destaca do mapa base (3:1)`, () => {
       expect(contrastRatio(colors[theme]["on-accent"], colors[theme].accent)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
       expect(contrastRatio(colors[theme].accent, mapBackgrounds[theme])).toBeGreaterThanOrEqual(3);

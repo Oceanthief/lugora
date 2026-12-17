@@ -15,7 +15,7 @@
 | 4.2 Nuvem de homologação (curta) | **Concluída** em 15/12/2026 (PR #26, merge pelo Claude com o CI verde). O Lugora funciona no preview, também no celular: login por código com captcha, cadastro, "Perto de você", busca e registro em menos de 20 segundos. Passo a passo e resultados no [guia da nuvem](guia-da-nuvem.md) e no roadmap. |
 | 4.3 "Quero ir" de verdade (curta) | **Concluída** em 16/12/2026 (PR #27, merge pelo Claude com o CI verde). A lista usa dados reais e só a dona vê. Testada pelo Victor no celular, pelo preview. 370 testes de banco, 370 de lógica e 7 de fluxo. |
 | 5 Lugares novos e sinalizações | **Concluída** em 16/12/2026, em duas entregas: criar lugar (PR #29) e informar problema (PR #30), com merge pelo Claude e o CI verde. O Victor testou no celular, e o lugar criado, as visitas e o aviso foram conferidos na nuvem. 507 testes de banco, 401 de lógica e 11 de fluxo. |
-| 6 Cidades já visitadas e abas do mapa | **Em andamento** desde 16/12/2026, em três entregas: "Já estive", visual novo do mapa e mapa de países. A **Entrega 1 está concluída** (PR #31, em 17/12/2026): o Victor testou no celular e o que ele gravou foi conferido na nuvem. A **Entrega 2 está concluída** (PR #32, em 17/12/2026): o visual novo do mapa, testado pelo Victor no celular. Falta a Entrega 3. |
+| 6 Cidades já visitadas e abas do mapa | **Concluída** em 17/12/2026, em três entregas, com merge pelo Claude e o CI verde: "Já estive" (PR #31), visual novo do mapa (PR #32) e mapa de países (PR #33). O Victor testou as três no celular, e o que ele gravou foi conferido na nuvem. 554 testes de banco, 454 de lógica, 179 do pipeline e 14 de fluxo. |
 | 7 a 10 | A fazer. |
 
 
@@ -39,9 +39,11 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-Nenhum. Em 17/12/2026 entraram na `main` o #31 (Fatia 6, Entrega 1) e o #32 (Fatia 6, Entrega 2), com merge pelo Claude e o CI verde.
+Nenhum.
 
-Em 16/12/2026 entraram na `main` o #27 (Fatia 4.3), o #28 (fim da Fatia 4.1), o #29 e o #30 (Fatia 5), e em 15/12 o #26 (Fatia 4.2), todos com merge pelo Claude. A branch `fatia/06-visual-do-mapa` continua no GitHub: o preview dela é a entrada da homologação até a próxima entrega. As branches `fatia/04.2-nuvem`, `fatia/04.3-quero-ir`, `fatia/05-lugares-novos`, `fatia/05-sinalizacoes` e `fatia/06-ja-estive` não são mais necessárias.
+Em 17/12/2026 entraram na `main` o #31, o #32 e o #33 (as três entregas da Fatia 6), com merge pelo Claude e o CI verde. A branch `fatia/06-mapa-de-paises` continua no GitHub: o preview dela é a entrada da homologação até a próxima fatia. A `fatia/06-visual-do-mapa` não é mais necessária.
+
+Em 16/12/2026 entraram na `main` o #27 (Fatia 4.3), o #28 (fim da Fatia 4.1), o #29 e o #30 (Fatia 5), e em 15/12 o #26 (Fatia 4.2), todos com merge pelo Claude. As branches `fatia/04.2-nuvem`, `fatia/04.3-quero-ir`, `fatia/05-lugares-novos`, `fatia/05-sinalizacoes` e `fatia/06-ja-estive` não são mais necessárias.
 
 Já foram feitos pelo Victor, em 04/12/2026: o merge do #18 e do #15 na `main`, e o do #16 e do #21 na branch da Fatia 4. Em 15/12/2026, o do #22 (auditoria e os dois commits que tinham ficado fora do #21) e o do #23 (merge pelo Claude), na branch da Fatia 4. No mesmo dia, o Claude fez o merge do #11 na `main`, com o CI todo verde. Depois, também na `main`, fez o merge do #24 (memória do projeto) e dos três PRs do Dependabot: #2 (`actions/checkout` v7), #5 (`actions/setup-python` v7) e #12 (DuckDB 2.0.1 ou mais nova). Antes, pediu ao Dependabot para refazer os três em cima da `main` atual, e o CI passou em todos. O CI da `main` passou depois dos merges.
 
@@ -55,9 +57,9 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 | --- | --- | --- |
 | PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória |
 | Celular na mesma Wi-Fi | `http://IP-do-PC:3000` | Abre, mas sem GPS e sem instalar, porque não é HTTPS |
-| Preview da Vercel | https://lugora-git-fatia-06-visual-do-mapa-oceanthief.vercel.app | Branch da Entrega 2 da Fatia 6. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
+| Preview da Vercel | https://lugora-git-fatia-06-mapa-de-paises-oceanthief.vercel.app | Branch da Entrega 3 da Fatia 6. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
 | Supabase na nuvem | projeto `lugora-homologacao` | Ativo desde 15/12/2026, com todas as migrações, a configuração do login, o SMTP do Resend e o captcha ligado. Dados: 219 países, 53 territórios, 93.539 cidades (87.968 do exterior, só com o ponto) e 19.420 lugares (357 MB de 500 MB, em 17/12/2026). Volta a pausar depois de 7 dias sem uso |
-| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, inclui os previews das branches da Fatia 4.3, da Fatia 5 e das Entregas 1 e 2 da Fatia 6 |
+| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, inclui os previews das branches da Fatia 4.3, da Fatia 5 e das três entregas da Fatia 6 |
 
 ## Decisões da entrevista de 03/12/2026
 
@@ -86,6 +88,13 @@ Depois do cadastro, só o **nome** pode ser editado (tarefa da Fatia 8). O nome 
 ## Decisão sobre fechar lugares (16/12/2026)
 
 Um lugar que nunca teve visita no Lugora só fecha com 2 avisos de pessoas diferentes. O fechamento com 1 aviso vale só para o lugar que já teve visita, mas nenhuma nos últimos 6 meses. Sem isso, uma pessoa sozinha poderia fechar quase toda a base, que ainda não tem visitas. Entrou na Entrega 2 da Fatia 5 ([ADR 0014](decisoes/0014-criacao-de-lugares.md)).
+
+## Decisões sobre territórios e áreas em disputa (17/12/2026)
+
+- **Território conta como país à parte:** Porto Rico, Groenlândia e Hong Kong são pintados e contados separados do país dono.
+- **Área em disputa não conta como país:** a cidade conta como cidade e aparece com o aviso "(área em disputa)"; o mapa não pinta a área. Jerusalém, que a base põe na Cisjordânia, conta como cidade, sem país. O Kosovo conta como país.
+
+Estão no [ADR 0016](decisoes/0016-mapa-de-paises.md). Na aba Viagens, a cor de cada país conta os lugares visitados em viagem, os mesmos que a lista mostra embaixo dele.
 
 ## Decisões dos protótipos
 
@@ -116,7 +125,7 @@ Um lugar que nunca teve visita no Lugora só fecha com 2 avisos de pessoas difer
 
 ## Próximos passos, em ordem
 
-1. **Fatia 6** (cidades já visitadas e abas do mapa): a Entrega 3 (mapa de países), com o plano já aprovado pelo Victor. Antes, decidir com ele como os territórios e as áreas em disputa aparecem e se contam como país.
+1. **Fatia 7** (fotos): ler a fatia e as seções que ela cita e propor um plano curto ao Victor.
 2. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
 3. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
 4. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
@@ -125,7 +134,7 @@ Um lugar que nunca teve visita no Lugora só fecha com 2 avisos de pessoas difer
 
 ## Riscos conhecidos
 
-- **Espaço no plano grátis:** o banco da nuvem tem 500 MB e já usa 357 MB (17/12/2026), quase tudo nos contornos de cidades e países. Os contornos dos países do mapa (Entrega 3 da Fatia 6) precisam caber no que sobra.
+- **Espaço no plano grátis:** o banco da nuvem tem 500 MB e já usa 357 MB (17/12/2026), quase tudo nos contornos de cidades e países. Os contornos do mapa de países ficam num arquivo do app, fora do banco (ADR 0016).
 - **Captcha e branches novas:** as variáveis da Vercel valem para todo preview, mas o widget do Turnstile só aceita os endereços cadastrados. No preview de uma branch nova, o login fica bloqueado até o endereço dela entrar no widget.
 - **Certificado do banco:** o script `pipelines/preparar-nuvem.ps1` exige conexão criptografada, mas não confere o certificado do servidor (`verify-full`). Para a produção (Fatia 10), baixar o certificado do Supabase e conferir.
 - **Testes do banco na nuvem:** `npx supabase test db --linked` falha por permissão (o usuário temporário da CLI não tem as permissões do `postgres`). Use o script, com a senha digitada pelo Victor.

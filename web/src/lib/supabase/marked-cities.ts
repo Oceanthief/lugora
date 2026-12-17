@@ -21,7 +21,6 @@ export async function getMyMarkedCities(): Promise<MarkedCity[]> {
       state: row.state,
       countryCode: row.country_code,
       countryName: countryName(row.country_code, row.country_name),
-      isTerritory: row.is_territory,
       location: [row.longitude, row.latitude],
       visitedYear: row.visited_year,
     })),

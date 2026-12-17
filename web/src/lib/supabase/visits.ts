@@ -1,7 +1,7 @@
 import "server-only";
 
 import { toSaoPauloDate } from "@/lib/format";
-import { DEFAULT_CITY_LEVELS, isLevelList } from "@/lib/map-levels";
+import { DEFAULT_CITY_LEVELS, DEFAULT_COUNTRY_LEVELS, isLevelList } from "@/lib/map-levels";
 import { DEFAULT_MAX_OCCASIONS, isVisibility, type Visibility } from "@/lib/visit-draft";
 import { toMyVisitedPlace, type MyVisitedPlace } from "@/lib/visited-places";
 
@@ -36,11 +36,19 @@ export async function getMyVisitedPlaces(): Promise<MyVisitedPlace[]> {
   return (data ?? []).map(toMyVisitedPlace);
 }
 
-/** As faixas de cor do mapa (seção 7.4), de app_parameters. */
-export async function getCityLevels(): Promise<readonly number[]> {
+/** As faixas de cor do mapa (seção 7.4), das cidades e dos países, de app_parameters. */
+export async function getMapLevels(): Promise<{ city: readonly number[]; country: readonly number[] }> {
   const supabase = await createClient();
-  const { data } = await supabase.from("app_parameters").select("value").eq("key", "map_city_levels").maybeSingle();
-  return isLevelList(data?.value) ? data.value : DEFAULT_CITY_LEVELS;
+  const { data } = await supabase
+    .from("app_parameters")
+    .select("key, value")
+    .in("key", ["map_city_levels", "map_country_levels"]);
+  const city = data?.find((row) => row.key === "map_city_levels")?.value;
+  const country = data?.find((row) => row.key === "map_country_levels")?.value;
+  return {
+    city: isLevelList(city) ? city : DEFAULT_CITY_LEVELS,
+    country: isLevelList(country) ? country : DEFAULT_COUNTRY_LEVELS,
+  };
 }
 
 /**
