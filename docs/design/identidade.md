@@ -66,9 +66,9 @@ Meta: 4,5:1 para texto (seção 13). Todos os pares passam e são testados.
 | `level-4` | `bg-level-4` | 16 ou mais | `#7A4310` | `#F7C46A` |
 
 - **Uma cor só, o âmbar, mudando de luminosidade.** No claro, mais lugares deixam a faixa mais escura; no escuro, mais clara. A faixa sempre "acende" contra o fundo.
-- **Na legenda,** cada quadradinho tem contorno `line`, porque a faixa 1 do tema claro quase some no fundo.
-- **No mapa (Fatia 4),** os círculos das cidades e a legenda usam as faixas do tema claro (`mapColors.levels`) em qualquer tema, porque o mapa base é sempre claro: assim, a legenda tem as mesmas cores dos círculos. O círculo tem contorno `ink`, e o número de lugares dentro dele usa `ink` nas faixas 1 a 3 e branco na 4, sempre com 4,5:1 ou mais (testado).
-- **Já estive (Fatia 6):** a cidade só marcada, sem lugar registrado, é um ponto menor, sem número, na cor `mapColors.marked` (`#FFF8EA`), mais clara que a faixa 1, com o mesmo contorno `ink`. Como ela e a faixa 1 são parecidas, o tamanho e a falta do número fazem a diferença, e não só a cor. O ponto continua no mapa em qualquer zoom.
+- **Na legenda,** cada círculo tem contorno `ink`, como no mapa, porque a faixa 1 quase some no fundo.
+- **No mapa (desde a Fatia 6),** os círculos das cidades e a legenda seguem o tema, como o mapa base. O círculo tem contorno `ink`. O número de lugares dentro dele usa `ink` ou `canvas`, o que contrastar mais com a faixa (`levelTextTokens`), sempre com 4,5:1 ou mais (testado). Claro: 12,7, 7,7, 4,7 e 7,3:1. Escuro: 10,0, 5,1, 6,1 e 10,9:1.
+- **Já estive (Fatia 6):** a cidade só marcada, sem lugar registrado, é um ponto menor, sem número, no token `marked` (`#FFF8EA` no claro, `#2B2417` no escuro), mais apagado que a faixa 1, com o mesmo contorno `ink`. Como ela e a faixa 1 são parecidas, o tamanho e a falta do número fazem a diferença, e não só a cor. O ponto continua no mapa em qualquer zoom.
 - **Seguras para daltônicos:** cada faixa difere da vizinha em pelo menos 1,5:1, o que o teste garante. Menor diferença simulada, pelas matrizes de Machado e colegas (2009):
 
 | Tema | Visão normal | Protanopia | Deuteranopia | Tritanopia | Acromatopsia |
@@ -76,16 +76,19 @@ Meta: 4,5:1 para texto (seção 13). Todos os pares passam e são testados.
 | Claro | 1,6:1 | 1,7:1 | 1,6:1 | 1,6:1 | 1,6:1 |
 | Escuro | 1,8:1 | 1,8:1 | 1,7:1 | 1,7:1 | 1,8:1 |
 
-### Pontos no mapa
+### Pinos no mapa (Fatia 6)
 
-Como é hoje. O desenho novo entra na Fatia 6 (veja "Direções das próximas telas").
+O mapa base acompanha o tema do app: OpenFreeMap `positron` no claro e `fiord` no escuro. Os pinos são HTML por cima do mapa e usam as classes dos tokens, então trocam de tema sozinhos. Não há mais cor fixa no mapa.
 
-O mapa base (OpenFreeMap Liberty) é sempre claro. Por isso os pontos usam cores fixas, que não mudam com o tema do app: `mapColors` em `design-tokens.ts`.
-
-| Peça | Cor | Contraste |
+| Peça | Como é | Contraste |
 | --- | --- | --- |
-| Ponto | `#AC530A` (âmbar do tema claro), contorno branco | Ícone branco sobre ele: 5,3:1 |
-| Nota embaixo do ponto | `#19212E` com contorno branco | 16,2:1 |
+| Lugar | Pílula `bg-accent text-on-accent` com o ícone da categoria e a nota; contorno `surface` no claro e `ink` no escuro | Nota: 5,3:1 (claro) e 9,3:1 (escuro). Pílula sobre o mapa: 4,7:1 e 4,0:1 |
+| Lugar que cobriria outra pílula | Ponto pequeno `bg-accent`, com o mesmo contorno e a mesma área de toque de 44 px | |
+| Cidade, de longe | Círculo na cor da faixa, contorno `ink`, com o número de lugares | Veja as faixas, acima |
+| Cidade de "Já estive" | Ponto menor `bg-marked`, contorno `ink`, sem número | Contorno: 15,3:1 (claro) e 13,3:1 (escuro) |
+| Nomes dos bairros no `fiord` | Cor `ink` do tema, no lugar do azul do estilo | 6,9:1 (antes, 2,4:1) |
+
+Os pares com cores do próprio app são testados em `design-tokens.test.ts`. Para a pílula sobre o mapa, o teste usa o fundo de cada estilo (`mapBackgrounds`).
 
 ## Tipografia
 
@@ -126,18 +129,20 @@ Evite rótulos em caixa alta e realce de uma palavra só num título.
 | **Ícone de categoria** | Quadrado `rounded-2xl bg-glow text-accent`, sem brilho. | `category-icon.tsx` |
 | **Botão principal** | Pílula `bg-accent text-on-accent`, pelo menos 48 px de altura. | Registrar, mapa vazio |
 | **Ocasião e nota no formulário** | Pílulas com contorno `line`. Escolhida: a nota acende em `bg-accent`, a ocasião em `bg-glow`, e as duas ganham contorno `accent`, para não depender só da cor. | `visit-form.tsx` |
-| **Balão do mapa** | Segue o tema do app: `rounded-card bg-surface text-ink`, contorno `line`, sem ponta. | `visit-map.tsx` |
-| **Foco do teclado** | Contorno de 2 px em `accent`; nos pontos do mapa, em `mapColors.focus`. | Todos os controles |
+| **Cartão do mapa** | O que foi tocado no mapa ou na lista: `rounded-card bg-surface`, contorno `line`. No celular, embaixo, no lugar da legenda; no computador, à direita. Esc fecha. | `map-view.tsx` |
+| **Foco do teclado** | Contorno de 2 px em `accent`, também nos pinos do mapa. | Todos os controles |
 
 A barra flutua, então toda tela reserva espaço embaixo (o `main` do layout já faz isso). O mapa é a exceção: ele ocupa a tela inteira, por baixo da barra.
 
-**Texto do próprio mapa** (como a atribuição): usa a cor fixa `mapColors.labelText`, porque o mapa base é sempre claro. No tema escuro, o texto claro do app sumiria sobre ele.
+**Texto do próprio mapa** (como a atribuição): segue o tema, com `text-ink` sobre `bg-surface` quase opaco.
 
 ## Direções das próximas telas
 
 Escolhidas pelo Victor em 16/12/2026, na Fatia 4.1, entre duas versões de cada tela. Ainda não estão no app: cada uma entra na fatia indicada. Os protótipos saíram do app e ficam no histórico do git (`web/src/app/prototipos/`, commit `ded2e3a`), para consultar com `git show ded2e3a:web/src/app/prototipos/feed/page.tsx`, por exemplo.
 
 ### Mapa (Fatia 6)
+
+No app desde a Entrega 2 da Fatia 6 (veja "Pinos no mapa"). O cartão ainda não tem foto: as fotos chegam na Fatia 7.
 
 Os pinos da versão B sobre o mapa da versão A.
 
@@ -154,8 +159,6 @@ Os pinos da versão B sobre o mapa da versão A.
 | Pílula sobre o `fiord` | 4,0:1 |
 | Nome do bairro no `fiord`, cor original | 2,4:1 |
 | Nome do bairro no `fiord`, com `ink` | 6,9:1 |
-
-Com o mapa escuro, as cores fixas de `mapColors` e a regra "o mapa base é sempre claro" deixam de valer. A Fatia 6 refaz as duas, junto com os círculos das cidades e a legenda.
 
 ### Perfil (Fatia 8)
 

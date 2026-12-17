@@ -389,7 +389,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Entrega 2, visual do mapa:**
 
-- [ ] Visual do mapa escolhido na Fatia 4.1: pílulas com ícone e nota, mapa escuro no tema escuro, nomes de bairro legíveis e a lista à esquerda no computador. Inclui refazer as cores fixas do mapa (`mapColors`) e conferir o contraste nos dois temas. [Detalhes](design/identidade.md#mapa-fatia-6).
+- [x] Visual do mapa escolhido na Fatia 4.1: pílulas com ícone e nota, mapa escuro no tema escuro, nomes de bairro legíveis e a lista à esquerda no computador. Inclui refazer as cores fixas do mapa (`mapColors`) e conferir o contraste nos dois temas. [Detalhes](design/identidade.md#mapa-fatia-6). O cartão do lugar escolhido ainda não tem foto (Fatia 7).
 
 **Entrega 3, mapa de países:**
 
