@@ -24,6 +24,7 @@
   --color-level-2: var(--lugora-level-2);
   --color-level-3: var(--lugora-level-3);
   --color-level-4: var(--lugora-level-4);
+  --color-marked: var(--lugora-marked);
 
   --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
 

@@ -8,6 +8,12 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - O Victor criou uma senha nova para o banco da nuvem, porque o Supabase não mostra a antiga, e rodou o script da carga: 87.968 cidades do exterior e 53 territórios, em 125 s. O banco foi a 357 MB de 500 MB.
   - No mesmo script, 2 dos 27 arquivos de teste do banco falharam na nuvem. Eles começam apagando todos os lugares, dentro de uma transação desfeita no fim, e o lugar do Quero ir do Victor impedia isso. Nada mudou na nuvem. O erro foi reproduzido no banco local com um item no Quero ir, e os dois testes passaram a tirar os itens antes dos lugares.
   - Teste no celular, conferido na nuvem só com leitura: 8 cidades marcadas, todas do Brasil, uma com ano. A busca do exterior não foi usada no celular; os dados dela foram conferidos na nuvem.
+- **Entrega 2 da Fatia 6 concluída** (PR #32, merge pelo Claude com o CI verde): o visual do mapa escolhido na Fatia 4.1. O Victor testou no celular e funcionou. Não mexe no banco, então não houve o que conferir na nuvem.
+  - O mapa base segue o tema do aparelho: `positron` no claro e `fiord` no escuro, com os nomes dos bairros na cor do texto. Vale também para o mapa de "Não achei o lugar".
+  - Os lugares viraram pílulas com o ícone e a nota; quem cobriria outra pílula vira um ponto. As cidades e as marcadas também são HTML, com as classes dos tokens. As cores fixas do mapa (`mapColors`) saíram.
+  - Tocar num pino ou num lugar da lista abre um cartão (embaixo no celular, à direita no computador), no lugar do balão. No computador, a lista fica sempre à esquerda.
+  - Os prints acharam um defeito antes do PR: o toque no pino chegava também ao mapa, que fechava o cartão na mesma hora. Corrigido, com um teste de fluxo novo.
+  - Testes: 433 de lógica (contraste dos pinos nos dois temas) e 14 de fluxo.
 
 ## 16/12/2026
 

@@ -369,7 +369,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 6: Cidades já visitadas e abas do mapa
 
-**Status:** em andamento desde 16/12/2026, em três entregas; a Entrega 1 entrou em 17/12/2026 (PR #31) · **Tamanho:** M
+**Status:** em andamento desde 16/12/2026, em três entregas; as Entregas 1 e 2 entraram em 17/12/2026 (PRs #31 e #32) · **Tamanho:** M
 
 **Objetivo:** o mapa já pintado no primeiro minuto (seção 7.4, camada 1) e o mapa de países.
 
@@ -389,7 +389,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Entrega 2, visual do mapa:**
 
-- [ ] Visual do mapa escolhido na Fatia 4.1: pílulas com ícone e nota, mapa escuro no tema escuro, nomes de bairro legíveis e a lista à esquerda no computador. Inclui refazer as cores fixas do mapa (`mapColors`) e conferir o contraste nos dois temas. [Detalhes](design/identidade.md#mapa-fatia-6).
+- [x] Visual do mapa escolhido na Fatia 4.1: pílulas com ícone e nota, mapa escuro no tema escuro, nomes de bairro legíveis e a lista à esquerda no computador. Inclui refazer as cores fixas do mapa (`mapColors`) e conferir o contraste nos dois temas. [Detalhes](design/identidade.md#mapa-fatia-6). O cartão do lugar escolhido ainda não tem foto (Fatia 7).
 
 **Entrega 3, mapa de países:**
 

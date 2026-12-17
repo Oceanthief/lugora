@@ -32,7 +32,7 @@ Opção 3.
 
 - **Fonte:** `web/src/lib/design-tokens.ts` guarda os valores, e `tokensCss()` gera as variáveis `--lugora-*` para o tema claro, o escuro (pelo aparelho) e `data-theme`. O layout injeta esse CSS.
 - **Classes:** `globals.css` liga cada variável a uma classe com `@theme inline`. O `inline` faz a classe ler a variável no próprio elemento, e é isso que permite forçar um tema num trecho com `data-theme`.
-- **Mapa:** os pontos, os nomes, os créditos e o contorno de foco usam cores fixas (`mapColors`), porque o mapa base é sempre claro, seja qual for o tema do app.
+- **Mapa:** os pontos, os nomes, os créditos e o contorno de foco usam cores fixas (`mapColors`), porque o mapa base é sempre claro, seja qual for o tema do app. Mudou na Fatia 6: veja "Tema escuro no mapa", abaixo.
 
 ## Consequências
 
@@ -40,5 +40,5 @@ Opção 3.
 - **Uma classe por variável em `globals.css`.** Um teste confere que nenhum token fica sem classe.
 - **Cor solta não passa.** O teste `design-tokens-usage.test.ts` lê `web/src` e falha com hexadecimal, `rgb`/`hsl`/`oklch`, classe da paleta do Tailwind (`zinc-600`, `bg-white`) ou variante `dark:` fora de `design-tokens.ts`. O tema escuro vem só das variáveis.
 - **Custo pequeno:** o `<style>` com as cores tem cerca de 1 KB por página.
-- **Tema escuro no mapa:** se o mapa ganhar um estilo escuro, `mapColors` passa a ter versão clara e escura.
+- **Tema escuro no mapa (Fatia 6):** o mapa base passou a seguir o tema (`positron` e `fiord`), e `mapColors` saiu. Os pinos são HTML e usam as classes dos tokens, como o resto do app. Ficaram em `design-tokens.ts` só a cor do número dentro de cada faixa (`levelTextTokens`) e o fundo de cada estilo, para os testes (`mapBackgrounds`).
 - **Quando revisar:** se o projeto adotar uma ferramenta de design com exportação de tokens (como o Figma), vale considerar gerar `design-tokens.ts` a partir dela.

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { simulateColorVision, type ColorVision } from "./color-vision";
 import { contrastRatio, MIN_TEXT_CONTRAST } from "./contrast";
-import { colors, mapColors, tokensCss, type ColorToken, type Theme } from "./design-tokens";
+import { colors, levelTextTokens, mapBackgrounds, tokensCss, type ColorToken, type Theme } from "./design-tokens";
 
 const themes: Theme[] = ["light", "dark"];
 
@@ -35,28 +35,35 @@ describe("contraste dos tokens (seção 13: texto com pelo menos 4,5:1)", () => 
     }
   }
 
-  it("mapa: a nota embaixo do ponto se lê sobre o contorno claro", () => {
-    expect(contrastRatio(mapColors.labelText, mapColors.labelHalo)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
-  });
+});
 
-  it("mapa: o ícone se destaca do ponto (3:1, elemento gráfico)", () => {
-    expect(contrastRatio(mapColors.pointIcon, mapColors.pointFill)).toBeGreaterThanOrEqual(3);
-  });
+describe("mapa (seção 7.4): as cores seguem o tema, como o mapa base", () => {
+  for (const theme of themes) {
+    const levels = (["level-1", "level-2", "level-3", "level-4"] as const).map((token) => colors[theme][token]);
 
-  it("mapa: o número de lugares se lê dentro do círculo de cada faixa", () => {
-    mapColors.levels.forEach((level, index) => {
-      expect(contrastRatio(mapColors.levelText[index], level), `faixa ${index + 1}`).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+    it(`${theme}: o número de lugares se lê dentro do círculo de cada faixa`, () => {
+      levels.forEach((level, index) => {
+        const textColor = colors[theme][levelTextTokens[theme][index]];
+        expect(contrastRatio(textColor, level), `faixa ${index + 1}`).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      });
     });
-  });
 
-  it("mapa: o contorno do círculo se destaca da faixa mais clara (3:1, elemento gráfico)", () => {
-    expect(contrastRatio(mapColors.levelStroke, mapColors.levels[0])).toBeGreaterThanOrEqual(3);
-  });
+    it(`${theme}: o contorno ink separa do mapa os círculos mais apagados (3:1, elemento gráfico)`, () => {
+      for (const fill of [levels[0], colors[theme].marked]) {
+        expect(contrastRatio(colors[theme].ink, fill), fill).toBeGreaterThanOrEqual(3);
+      }
+    });
 
-  it("mapa: a cidade de Já estive é mais clara que a faixa 1, e o contorno a destaca", () => {
-    expect(contrastRatio(mapColors.marked, "#000000")).toBeGreaterThan(contrastRatio(mapColors.levels[0], "#000000"));
-    expect(contrastRatio(mapColors.levelStroke, mapColors.marked)).toBeGreaterThanOrEqual(3);
-  });
+    it(`${theme}: a cidade de Já estive é mais apagada que a faixa 1`, () => {
+      const canvas = colors[theme].canvas;
+      expect(contrastRatio(colors[theme].marked, canvas)).toBeLessThan(contrastRatio(levels[0], canvas));
+    });
+
+    it(`${theme}: a pílula do lugar tem a nota legível e se destaca do mapa base (3:1)`, () => {
+      expect(contrastRatio(colors[theme]["on-accent"], colors[theme].accent)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+      expect(contrastRatio(colors[theme].accent, mapBackgrounds[theme])).toBeGreaterThanOrEqual(3);
+    });
+  }
 });
 
 describe("faixas do mapa (seção 7.4: sequenciais e seguras para daltônicos)", () => {
