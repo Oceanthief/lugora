@@ -2,7 +2,7 @@ import { isDisputedArea } from "./countries";
 import type { MarkedCity } from "./marked-cities";
 import type { MyVisitedPlace } from "./visited-places";
 
-/** Visitas mínimas para mostrar o eixo Onde (parâmetro, seção 7.12). */
+/** Visitas mínimas para mostrar o eixo Onde (seção 7.12). O valor que vale vem do banco (`profile_axis_min_visits`). */
 export const MIN_VISITS_FOR_TRAVEL_SHARE = 10;
 
 export type ProfileStats = {
@@ -68,9 +68,12 @@ export type TravelSummary =
  * de visitas. Sem nenhuma viagem, a tela convida a registrar uma; com poucas,
  * "menos de 1%" em vez de um 0% arredondado que esconderia a viagem.
  */
-export function describeTravel(stats: ProfileStats): TravelSummary {
-  if (stats.visits < MIN_VISITS_FOR_TRAVEL_SHARE) {
-    return { kind: "locked", missing: MIN_VISITS_FOR_TRAVEL_SHARE - stats.visits };
+export function describeTravel(
+  stats: Pick<ProfileStats, "visits" | "travelVisits">,
+  minVisits: number = MIN_VISITS_FOR_TRAVEL_SHARE,
+): TravelSummary {
+  if (stats.visits < minVisits) {
+    return { kind: "locked", missing: minVisits - stats.visits };
   }
   if (stats.travelVisits === 0) return { kind: "none" };
   const percent = Math.round((stats.travelVisits / stats.visits) * 100);

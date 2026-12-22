@@ -9,6 +9,9 @@ export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 30;
 export const CITY_SEARCH_MIN_LENGTH = 2;
 
+/** Os @ que já são endereços do perfil (/perfil/completar, /perfil/ja-estive): ninguém pode tê-los. O banco repete a regra. */
+export const RESERVED_USERNAMES: readonly string[] = ["completar", "ja-estive"];
+
 /** Finalidades opcionais (seção 9.1). O aceite essencial é a caixa da política. */
 export const OPTIONAL_PURPOSES = ["precise_location", "emails", "analytics"] as const;
 export type OptionalPurpose = (typeof OPTIONAL_PURPOSES)[number];
@@ -35,6 +38,7 @@ export type SignupError =
   | "nameTooLong"
   | "usernameInvalid"
   | "usernameTaken"
+  | "usernameReserved"
   | "cityRequired"
   | "ageRequired"
   | "policyRequired";
@@ -72,6 +76,10 @@ export function isValidUsername(username: string): boolean {
   return new RegExp(`^[a-z0-9_]{${USERNAME_MIN_LENGTH},${USERNAME_MAX_LENGTH}}$`).test(username);
 }
 
+export function isReservedUsername(username: string): boolean {
+  return RESERVED_USERNAMES.includes(username);
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** O nome não fica em branco e tem até 80 caracteres. Vale no cadastro e nas Configurações. */
@@ -89,6 +97,7 @@ export function validateSignup(draft: SignupDraft): SignupErrors {
   if (nameError) errors.name = nameError;
 
   if (!isValidUsername(draft.username)) errors.username = "usernameInvalid";
+  else if (isReservedUsername(draft.username)) errors.username = "usernameReserved";
   if (!UUID.test(draft.cityId)) errors.city = "cityRequired";
   if (!draft.ageConfirmed) errors.ageConfirmed = "ageRequired";
   if (!draft.policyAccepted) errors.policyAccepted = "policyRequired";
@@ -119,6 +128,7 @@ export function signupFailureFrom(error: { code?: string; message?: string }): S
       : { kind: "alreadySignedUp" };
   }
   if (error.code === "23514") {
+    if (message.includes("profiles_username_reserved")) return { kind: "field", errors: { username: "usernameReserved" } };
     if (message.includes("profiles_username_check")) return { kind: "field", errors: { username: "usernameInvalid" } };
     if (message.includes("profiles_name_check")) return { kind: "field", errors: { name: "nameRequired" } };
   }
