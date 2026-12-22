@@ -24,6 +24,18 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - No CI, o teste de fluxo do Quero ir falhou uma vez, sem relação com a entrega, e passou ao rodar de novo. Ficou anotado nos riscos do estado.
   - Teste no celular, conferido na nuvem só com leitura: o Victor testou e funcionou. Na nuvem ficou a foto da Entrega 1, com os dois arquivos, e nenhum arquivo sem cadastro; nenhuma foto nova ficou salva depois do PR.
   - **Entrega 2 concluída** (PR #35, merge pelo Claude com o CI verde). Com ela, a **Fatia 7 terminou**.
+- **Fatia 8 começou**, com o plano aprovado pelo Victor em três entregas: Configurações e direitos da LGPD, perfil público e visual do perfil. A **Entrega 1** está pronta no PR #36 (rascunho) e espera o SQL aprovado, a migração na nuvem e o teste no celular.
+  - Decisões do Victor: a capa do perfil é automática (a foto do primeiro favorito, só para quem pode ver essa foto); a aba Listas fica para a Fase 2; e o selo "1º a registrar" entra nesta fatia.
+  - Ao ler a fatia, apareceu uma lacuna do roadmap: a página do lugar (`/lugar/[id]`) está no glossário e nos testes de aceitação 1, 6 e 9, mas em nenhuma fatia. Ficou como decisão pendente no estado.
+  - A tela `/configuracoes` muda o nome, a visibilidade padrão, "mostrar minha cidade" e os consentimentos. O banco deixou de aceitar mudança no @ e na cidade pela API (decisão de 15/12/2026), e três testes antigos do banco foram ajustados a isso.
+  - Exportar e excluir ([ADR 0018](decisoes/0018-exportar-e-excluir-a-conta.md)): sem a chave `service_role`, quem junta os dados e apaga a conta são funções do banco que só mexem nos dados de quem está logado. Os arquivos das fotos saem antes, pela API do Storage, e o banco recusa excluir enquanto sobrar algum. As fotos vão no arquivo como links de 24 horas, porque a Vercel não deixa a resposta passar de 4,5 MB.
+  - O consentimento não pôde usar o "upsert" da API, que regravaria todas as colunas; virou a função `set_consent`.
+  - O primeiro teste de fluxo da exclusão achou dois avisos com o papel de alerta na tela: o do erro e o do Next, que anuncia a troca de página. O teste passou a procurar o aviso pelo id.
+  - Na suíte inteira de fluxo, 2 testes do "Já estive" falharam uma vez: o mapa ficou carregando e o e-mail de teste caiu a conexão. Rodados de novo, passaram. É a memória curta do PC, não a entrega.
+  - Testes: 647 de banco (45 novos), 514 de lógica (16 novos) e 23 de fluxo (3 novos).
+  - A Política de Privacidade ainda dizia que as telas para exportar, excluir e retirar um consentimento viriam depois; passou a apontar para as Configurações. Também passou a citar as fotos, que faltavam desde a Fatia 7.
+  - Nuvem: antes, conferido só com leitura que o dono das funções pode apagar um login. O Victor aprovou o SQL e o Claude aplicou a migração `account_settings`. Conferido de novo: as quatro funções só atendem quem está logado, a API muda o nome, a visibilidade padrão e "mostrar minha cidade", mas não o @ nem a cidade, e o banco segue com 357 MB.
+- O Victor mostrou o site do Viajantes App como referência. Três ideias podem servir ao Lugora: "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares. Esperam o Victor dizer se viram registro com a skill `ideia`.
 
 ## 17/12/2026
 

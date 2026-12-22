@@ -79,6 +79,13 @@ async function ProfileContent() {
           ) : null}
         </div>
       </div>
+      {/* O nome, a privacidade, os consentimentos, exportar os dados e excluir a conta. */}
+      <Link
+        href="/configuracoes"
+        className={`mt-4 flex min-h-11 items-center justify-center rounded-control border border-line px-4 text-sm font-semibold ${focusRing}`}
+      >
+        {text.settingsLink}
+      </Link>
 
       <h2 className="sr-only">{text.statsLabel}</h2>
       <dl className="mt-6 grid grid-cols-2 gap-3">

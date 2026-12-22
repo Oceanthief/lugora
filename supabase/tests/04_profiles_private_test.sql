@@ -38,14 +38,14 @@ select results_eq(
   $$ values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid) $$,
   'A lista a tabela inteira e só enxerga a própria linha'
 );
-select results_eq(
-  $$ update public.profiles_private set home_city_id = '99999999-0000-4000-8000-00000000000b' where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' returning home_city_id $$,
-  $$ values ('99999999-0000-4000-8000-00000000000b'::uuid) $$,
-  'A muda a própria cidade'
+-- A cidade de residência não muda depois do cadastro (decisão de 15/12/2026, Fatia 8).
+select throws_ok(
+  $$ update public.profiles_private set home_city_id = '99999999-0000-4000-8000-00000000000b' where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$,
+  '42501', null, 'A não muda a própria cidade de residência'
 );
 select is_empty(
-  $$ update public.profiles_private set home_city_id = '99999999-0000-4000-8000-00000000000a' where user_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' returning user_id $$,
-  'A não muda a cidade de B'
+  $$ update public.profiles_private set show_home_city = true where user_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' returning user_id $$,
+  'A não muda as escolhas de B'
 );
 select throws_ok(
   $$ update public.profiles_private set age_confirmed_at = now() where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$,

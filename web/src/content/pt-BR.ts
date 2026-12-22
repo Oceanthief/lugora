@@ -511,6 +511,57 @@ export const strings = {
       policyRequired: "Para continuar, aceite a Política de Privacidade.",
     },
   },
+  settings: {
+    title: "Configurações",
+    loading: "Carregando…",
+    signedOutTitle: "Entre para ver as suas configurações",
+    signedOutText: "O seu nome, a privacidade e os seus dados ficam aqui.",
+    signIn: "Entrar",
+    backToProfile: "Voltar ao perfil",
+    profileTitle: "Perfil",
+    name: "Nome",
+    saveName: "Salvar nome",
+    savingName: "Salvando…",
+    nameSaved: "Nome salvo.",
+    fixedFields: (username: string, city: string | null) =>
+      city
+        ? `O nome de usuário (@${username}) e a cidade onde você mora (${city}) não mudam depois do cadastro.`
+        : `O nome de usuário (@${username}) não muda depois do cadastro.`,
+    privacyTitle: "Privacidade",
+    defaultVisibility: "Quem pode ver as suas próximas visitas",
+    defaultVisibilityHint:
+      "É o que vem marcado ao registrar, e dá para mudar em cada visita. Lugar de categoria sensível sempre começa em \"Só eu\".",
+    showHomeCity: "Mostrar a cidade onde moro no meu perfil",
+    showHomeCityHint: "Desligado, ninguém vê a sua cidade. Ligado, ela aparece para quem abrir o seu perfil.",
+    consentsTitle: "Consentimentos",
+    consentsIntro: "Dê ou retire cada um quando quiser.",
+    saving: "Salvando…",
+    saved: "Salvo.",
+    failed: "Não conseguimos salvar. Tente de novo em instantes.",
+    dataTitle: "Seus dados",
+    exportText:
+      "Um arquivo com tudo o que é seu no Lugora: perfil, visitas, viagens, Quero ir, cidades marcadas, avisos e fotos. As fotos vêm como links que valem por 24 horas.",
+    exportAction: "Baixar meus dados",
+    deleteTitle: "Excluir conta",
+    deleteText:
+      "Apaga a sua conta, as suas visitas, as fotos e tudo o que é seu. Não dá para desfazer. Os lugares que você criou continuam no Lugora, sem o seu nome.",
+    deleteAction: "Excluir minha conta",
+    deleteConfirmLabel: (username: string) => `Para confirmar, digite o seu nome de usuário (@${username})`,
+    deleteConfirm: "Excluir para sempre",
+    deleting: "Excluindo…",
+    cancel: "Cancelar",
+    deleteMismatch: "O nome de usuário não confere.",
+    deleteFailed: "Não conseguimos excluir a conta. Tente de novo em instantes.",
+    errors: {
+      nameRequired: "Digite o seu nome.",
+      nameTooLong: "O nome pode ter até 80 caracteres.",
+    },
+  },
+  accountDeleted: {
+    title: "Conta excluída",
+    text: "A sua conta e tudo o que era seu saíram do Lugora. Obrigado por ter usado o app.",
+    home: "Ir para o início",
+  },
   completeLater: {
     title: "Completar depois",
     loading: "Carregando…",
@@ -590,6 +641,7 @@ export const strings = {
           "A data em que você confirmou ter 18 anos ou mais.",
           "Sua resposta a cada consentimento, com a versão desta política.",
           "As visitas que você registrar, com a visibilidade que você escolher.",
+          "As fotos das suas visitas, sem os metadados do arquivo, com a descrição, se você escrever uma. Por enquanto, só você vê.",
           "Os lugares da sua lista Quero ir, com o link de onde você viu, se você colar um. Só você vê.",
           "As cidades que você marcar em Já estive, com o ano, se você escolher um. Só você vê.",
           "Os lugares que você criar. Passado o prazo de publicação da visita, mesmo que ela seja “só eu”, eles aparecem para todo mundo, sem dizer que foi você. Se você excluir a conta, eles continuam, sem ligação com você.",
@@ -603,7 +655,7 @@ export const strings = {
       },
       {
         title: "O que é opcional",
-        text: "Você escolhe no cadastro e pode retirar cada um quando quiser:",
+        text: "Você escolhe no cadastro e pode mudar cada um quando quiser, em Configurações:",
         items: [
           "Localização precisa do celular: para sugerir lugares perto de você e confirmar que você esteve lá.",
           "E-mails: novidades do Lugora. O código de acesso não depende disso.",
@@ -617,7 +669,7 @@ export const strings = {
       },
       {
         title: "Seus direitos",
-        text: "Você pode ver, corrigir, exportar e excluir os seus dados, inclusive as fotos. As telas para isso, e para retirar um consentimento, chegam antes de o app abrir ao público.",
+        text: "Em Configurações, no seu perfil, você corrige o nome, dá ou retira cada consentimento, baixa um arquivo com os seus dados e exclui a conta, inclusive as fotos. No arquivo, as fotos vêm como links que valem por 24 horas.",
         items: [],
       },
       {
@@ -652,6 +704,7 @@ export const strings = {
     signedInAs: (email: string) => `Você entrou como ${email}`,
     privacyLink: "Política de Privacidade",
     signOut: "Sair",
+    settingsLink: "Configurações",
     homeCity: (city: string) => `Mora em ${city} (só você vê)`,
     statsLabel: "Seus números",
     countries: "Países",

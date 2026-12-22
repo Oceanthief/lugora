@@ -1,6 +1,6 @@
 # Estado do projeto
 
-**Atualizado em 17/12/2026.** Retrato de agora do Lugora. Todo agente lê este arquivo antes de qualquer tarefa (ver [agentes.md](agentes.md)). A história fica no [diário](diario.md).
+**Atualizado em 22/12/2026.** Retrato de agora do Lugora. Todo agente lê este arquivo antes de qualquer tarefa (ver [agentes.md](agentes.md)). A história fica no [diário](diario.md).
 
 ## Objetivo
 
@@ -17,7 +17,8 @@
 | 5 Lugares novos e sinalizações | **Concluída** em 16/12/2026, em duas entregas: criar lugar (PR #29) e informar problema (PR #30), com merge pelo Claude e o CI verde. O Victor testou no celular, e o lugar criado, as visitas e o aviso foram conferidos na nuvem. 507 testes de banco, 401 de lógica e 11 de fluxo. |
 | 6 Cidades já visitadas e abas do mapa | **Concluída** em 17/12/2026, em três entregas, com merge pelo Claude e o CI verde: "Já estive" (PR #31), visual novo do mapa (PR #32) e mapa de países (PR #33). O Victor testou as três no celular, e o que ele gravou foi conferido na nuvem. 554 testes de banco, 454 de lógica, 179 do pipeline e 14 de fluxo. |
 | 7 Fotos | **Concluída** em 22/12/2026, em duas entregas, com merge pelo Claude e o CI verde: foto no registro (PR #34) e "Completar depois" com a foto no cartão do mapa (PR #35). O Victor testou as duas no celular, e a nuvem foi conferida só com leitura. 602 testes de banco, 498 de lógica e 20 de fluxo. |
-| 8 a 10 | A fazer. |
+| 8 Perfil, estatísticas e privacidade | **Em andamento** desde 22/12/2026, em três entregas: Configurações e direitos da LGPD (Entrega 1, PR #36 em rascunho), perfil público (Entrega 2) e visual do perfil (Entrega 3). As decisões do Victor estão abaixo e no roadmap. |
+| 9 e 10 | A fazer. |
 
 
 **Verificação da Fatia 4 no PC (04/12/2026):**
@@ -40,7 +41,7 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-Nenhum.
+- **#36** (Entrega 1 da Fatia 8), em rascunho: Configurações, exportar os dados e excluir a conta. A migração `20261222190052_account_settings` foi aplicada na nuvem em 22/12/2026, com o SQL aprovado pelo Victor. Falta o teste no celular.
 
 Em 22/12/2026 entraram na `main` o #34 e o #35 (as duas entregas da Fatia 7), com merge pelo Claude e o CI verde. A branch `fatia/07-completar-depois` continua no GitHub: o preview dela, já liberado no Turnstile, é a entrada da homologação até a próxima fatia. A `fatia/07-fotos-no-registro` e a `fatia/06-mapa-de-paises` não são mais necessárias.
 
@@ -60,9 +61,9 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 | --- | --- | --- |
 | PC | http://localhost:3000 | Precisa do Docker, de `npx supabase start` e de `npm run dev`. Com muitos programas abertos, falta memória |
 | Celular na mesma Wi-Fi | `http://IP-do-PC:3000` | Abre, mas sem GPS e sem instalar, porque não é HTTPS |
-| Preview da Vercel | https://lugora-git-fatia-06-mapa-de-paises-oceanthief.vercel.app | Branch da Entrega 3 da Fatia 6. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio) |
+| Preview da Vercel | https://lugora-git-fatia-07-completar-depois-oceanthief.vercel.app | Branch da Entrega 2 da Fatia 7. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio). O preview da `fatia/08-configuracoes` entra no lugar depois de liberado no Turnstile |
 | Supabase na nuvem | projeto `lugora-homologacao` | Ativo desde 15/12/2026, com todas as migrações, a configuração do login, o SMTP do Resend e o captcha ligado. Dados: 219 países, 53 territórios, 93.539 cidades (87.968 do exterior, só com o ponto) e 19.420 lugares (357 MB de 500 MB, em 17/12/2026). Volta a pausar depois de 7 dias sem uso |
-| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, inclui os previews das branches da Fatia 4.3, da Fatia 5 e das três entregas da Fatia 6 |
+| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, inclui os previews das branches da Fatia 4.3, da Fatia 5, das três entregas da Fatia 6 e das duas da Fatia 7 |
 
 ## Decisões da entrevista de 03/12/2026
 
@@ -103,6 +104,12 @@ Estão no [ADR 0016](decisoes/0016-mapa-de-paises.md). Na aba Viagens, a cor de 
 
 O GPS da foto só sugere lugares para quem ligou "Localização precisa do celular", o mesmo consentimento do "Perto de você". Sem ele, a foto sugere só a data. A posição não é guardada.
 
+## Decisões da Fatia 8 (22/12/2026)
+
+- **Capa do perfil:** automática. É a foto do primeiro favorito, e quem vê o perfil só a vê se puder ver essa foto. Sem foto, uma faixa de cor.
+- **Aba Listas:** fica para a Fase 2, junto com as listas públicas.
+- **Selo "1º a registrar":** entra agora, no banco e no Diário do perfil, com a regra do teste de aceitação 9.
+
 ## Decisões dos protótipos
 
 **Visual, em 16/12/2026.** Os detalhes estão em [identidade.md](design/identidade.md#direções-das-próximas-telas).
@@ -132,16 +139,19 @@ O GPS da foto só sugere lugares para quem ligou "Localização precisa do celul
 
 ## Próximos passos, em ordem
 
-1. **Fatia 8** (perfil, estatísticas e privacidade): ler a fatia no roadmap e propor o plano ao Victor.
-2. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
-3. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
-4. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
-5. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
-6. Victor, sem pressa: juntar fotos próprias ou com licença para as telas do README e do portfólio. As dos protótipos são de outros autores e não podem ser publicadas.
+1. **Fatia 8, Entrega 1 (PR #36):** a migração já está na nuvem. Falta o Victor liberar o preview da branch no Turnstile e testar no celular; depois, o Claude confere a nuvem só com leitura e faz o merge.
+2. **Decisão do Victor, pendente:** a página do lugar (`/lugar/[id]`) está no glossário e nos testes de aceitação 1, 6 e 9 da seção 9.5, mas em nenhuma fatia do roadmap. Falta decidir onde ela entra.
+3. **Ideias do Viajantes App** (site de turismo de natureza visto em 22/12/2026): "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares ("aceita pet"). Esperam o Victor dizer se viram registro com a skill `ideia`.
+4. **Fatia 8, Entregas 2 e 3:** o perfil público e o visual do perfil.
+5. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
+6. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
+7. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
+8. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
+9. Victor, sem pressa: juntar fotos próprias ou com licença para as telas do README e do portfólio. As dos protótipos são de outros autores e não podem ser publicadas.
 
 ## Riscos conhecidos
 
-- **Fotos e excluir conta:** excluir uma conta apaga as fotos do banco, mas não os arquivos do Storage. A tela de excluir conta, antes de o app abrir ao público, precisa apagá-los (ADR 0017).
+- **Fotos e excluir conta:** excluir uma conta apagava as fotos do banco, mas não os arquivos do Storage (ADR 0017). A Entrega 1 da Fatia 8 resolve ([ADR 0018](decisoes/0018-exportar-e-excluir-a-conta.md)): os arquivos saem antes da conta, e o banco recusa a exclusão enquanto houver arquivo. A migração já está na nuvem; sai desta lista com o merge do PR #36.
 - **Arquivos de foto sem cadastro:** a API do Storage ainda permite, com precisão e mexendo direto nela, deixar arquivos sem cadastro na própria pasta (ADR 0017). A cada conferência da nuvem, contar os arquivos da pasta `photos` sem foto cadastrada; antes de abrir ao público, limpar.
 - **GPS das fotos no celular:** o Android novo e o iPhone (na foto tirada na hora) às vezes tiram o GPS antes de entregar a foto ao navegador. Aí, o app só sugere a data.
 - **Teste instável do Quero ir:** no CI do #35, o teste de fluxo do Quero ir falhou uma vez e passou ao rodar de novo. Ao entrar de novo logo depois de sair da conta, a ida para `/entrar` foi interrompida por outra ida para `/perfil`. Se voltar a falhar, olhar o `signOut` dos testes de fluxo.
