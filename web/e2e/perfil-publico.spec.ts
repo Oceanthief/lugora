@@ -67,7 +67,7 @@ test("outra pessoa vê só as visitas públicas já publicadas, sem a cidade de 
   await completeSignup(page, "publico-b");
   await page.goto(`/perfil/${username}`);
 
-  await expect(visible(page.getByRole("heading", { name: "Pessoa publico-a" }))).toBeVisible();
+  await expect(visible(page.getByRole("heading", { name: "Pessoa publico-a", level: 1 }))).toBeVisible();
   // Teste de aceitação 1 e 9.3: a visita "só eu" não conta, e a cidade de residência não aparece.
   await expect(profileNumber(page, "Lugares")).toHaveText("1");
   await expect(profileNumber(page, "Visitas")).toHaveText("1");
