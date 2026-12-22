@@ -129,6 +129,15 @@ export const strings = {
     markerLabel: (name: string, category: string, rating: string) =>
       `${name}, ${category}, nota ${rating}`,
     visitedOn: (date: string) => `Última visita em ${date}`,
+    photo: {
+      loading: "Carregando a foto…",
+      failed: "Não conseguimos carregar a foto.",
+      alt: (place: string) => `Foto da sua visita a ${place}`,
+      remove: "Tirar foto",
+      removeWarning: "Tirar esta foto? Não dá para desfazer.",
+      removeConfirm: "Tirar",
+      removeFailed: "Não conseguimos tirar a foto. Tente de novo em instantes.",
+    },
     trip: {
       title: "Viagem em andamento",
       text: (date: string) =>
@@ -502,6 +511,22 @@ export const strings = {
       policyRequired: "Para continuar, aceite a Política de Privacidade.",
     },
   },
+  completeLater: {
+    title: "Completar depois",
+    loading: "Carregando…",
+    signedOutTitle: "Entre para completar os seus registros",
+    signedOutText: "Os lugares que você registrou sem foto aparecem aqui.",
+    signIn: "Entrar",
+    backToProfile: "Voltar ao perfil",
+    intro: "Os lugares que ainda não têm foto. A foto entra na sua visita mais recente a cada um.",
+    empty: "Todos os seus lugares têm foto.",
+    cityTitle: (count: number, city: string) =>
+      count === 1 ? `1 lugar de ${city} sem foto` : `${count} lugares de ${city} sem foto`,
+    lastVisit: (date: string) => `Última visita em ${date}`,
+    photosLegend: (place: string) => `Fotos de ${place}`,
+    send: (count: number) => (count === 1 ? "Enviar a foto" : `Enviar as ${count} fotos`),
+    reloadNote: "Com a foto salva, o lugar sai desta lista na próxima vez que você abrir a tela.",
+  },
   markedCities: {
     title: "Já estive",
     loading: "Carregando…",
@@ -639,6 +664,10 @@ export const strings = {
       count === 1 ? "1 cidade marcada. Só você vê." : `${count} cidades marcadas. Só você vê.`,
     markedAdd: "Marcar cidades",
     markedEdit: "Ver e marcar cidades",
+    completeTitle: "Completar depois",
+    completeCount: (count: number) => (count === 1 ? "1 lugar sem foto." : `${count} lugares sem foto.`),
+    completeNone: "Todos os seus lugares têm foto.",
+    completeAction: "Pôr fotos",
     travelerTitle: "Seu jeito de viajar",
     travelShare: (percent: number) =>
       `${percent}% das suas visitas foram em viagem.`,

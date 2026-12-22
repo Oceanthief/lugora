@@ -6,7 +6,9 @@ import { Suspense } from "react";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { SignOutButton } from "@/components/sign-out-button";
 import { strings } from "@/content/pt-BR";
+import { countPlacesToComplete } from "@/lib/complete-later";
 import { computeProfileStats, describeTravel, type TravelSummary } from "@/lib/stats";
+import { getPlacesToComplete } from "@/lib/supabase/complete-later";
 import { getMyMarkedCities } from "@/lib/supabase/marked-cities";
 import { getMyProfile } from "@/lib/supabase/profile";
 import { getCurrentUser } from "@/lib/supabase/session";
@@ -48,6 +50,8 @@ async function ProfileContent() {
   // As cidades marcadas em "Já estive" também são só dela.
   const [places, markedCities] = await Promise.all([getMyVisitedPlaces(), getMyMarkedCities()]);
   const stats = computeProfileStats(places, markedCities);
+  // "Completar depois" (seção 7.1): os lugares sem nenhuma foto.
+  const toComplete = countPlacesToComplete(await getPlacesToComplete(user.id, places));
 
   const numbers = [
     { label: text.countries, value: stats.countryCodes.length },
@@ -98,6 +102,23 @@ async function ProfileContent() {
           {markedCities.length > 0 ? text.markedEdit : text.markedAdd}
         </Link>
       </div>
+
+      {places.length > 0 ? (
+        <div className="mt-3 rounded-card bg-surface p-4">
+          <h2 className="font-semibold">{text.completeTitle}</h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            {toComplete > 0 ? text.completeCount(toComplete) : text.completeNone}
+          </p>
+          {toComplete > 0 ? (
+            <Link
+              href="/perfil/completar"
+              className={`mt-3 flex min-h-11 items-center justify-center rounded-control border border-line px-4 text-sm font-semibold ${focusRing}`}
+            >
+              {text.completeAction}
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="mt-3 rounded-card bg-glow p-4 text-on-glow">
         <h2 className="font-semibold">{text.travelerTitle}</h2>

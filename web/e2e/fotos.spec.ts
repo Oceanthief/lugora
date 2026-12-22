@@ -162,3 +162,83 @@ test.describe("fotos no registro", () => {
     expect(notPhoto.status()).toBe(400);
   });
 });
+
+// Fatia 7, Entrega 2: a foto no cartão do mapa e "Completar depois". A lista conta lugares: um lugar
+// sai dela quando qualquer visita a ele tem foto, e a foto nova vai para a visita mais recente.
+test.describe("fotos depois do registro", () => {
+  test("o lugar sem foto vai para Completar depois, e a foto entra na visita", async ({ page }) => {
+    const email = await newAccount(page, "completar");
+    await goTo(page, "/registrar");
+    await choosePlace(page, "lanchonete teste e2e", "Lanchonete Teste E2E");
+    await chooseChip(page, "3,5");
+    await visible(page.getByRole("button", { name: "Salvar visita" })).click();
+    await expect(page.getByRole("region", { name: "Visita salva" })).toBeVisible();
+
+    await goTo(page, "/perfil");
+    await expect(visible(page.getByText("1 lugar sem foto."))).toBeVisible();
+    await visible(page.getByRole("link", { name: "Pôr fotos" })).click();
+    await page.waitForURL("**/perfil/completar");
+
+    const city = visible(page.getByRole("region", { name: "1 lugar de Juiz de Fora sem foto" }));
+    const item = city.getByRole("listitem").filter({ hasText: "Lanchonete Teste E2E" });
+    await expect(item).toContainText("Última visita em");
+    await item.getByTestId("photo-input").setInputFiles(FIXTURE);
+    await item.getByLabel(/Descrição da foto 1/).fill("Balcão da lanchonete");
+    // A visita é pública: a foto pode ir para a galeria.
+    await expect(item.getByLabel("Mostrar na galeria do lugar")).toBeChecked();
+    await item.getByRole("button", { name: "Enviar a foto" }).click();
+    await expect(item).toContainText("Foto salva.");
+    await expect(item.getByRole("img", { name: "Balcão da lanchonete" })).toBeVisible();
+
+    // A foto é da visita do lugar, e o arquivo não tem metadado nenhum.
+    const userId = userIdOf(email);
+    expect(
+      runSql(
+        `select count(*) from public.photos p join public.visits v on v.id = p.visit_id
+         where p.user_id = '${userId}' and p.alt_text = 'Balcão da lanchonete';`,
+      ),
+    ).toBe("1");
+    const src = await item.getByRole("img", { name: "Balcão da lanchonete" }).getAttribute("src");
+    await expectNoMetadata(page.request, src ?? "");
+
+    // Ao abrir de novo, o lugar saiu da lista.
+    await page.reload();
+    await expect(visible(page.getByText("Todos os seus lugares têm foto."))).toBeVisible();
+    await expect(page.getByText("Lanchonete Teste E2E")).toHaveCount(0);
+  });
+
+  test("a foto aparece no cartão do lugar no mapa e sai com confirmação", async ({ page }) => {
+    const email = await newAccount(page, "fotomapa");
+    await goTo(page, "/registrar");
+    await attachPhoto(page);
+    await visible(page.getByLabel(/Descrição da foto 1/)).fill("Fachada da lanchonete");
+    await choosePlace(page, "lanchonete teste e2e", "Lanchonete Teste E2E");
+    await chooseChip(page, "4,0");
+    await visible(page.getByRole("button", { name: "Salvar visita" })).click();
+    await expect(page.getByRole("region", { name: "Visita salva" })).toContainText("Foto salva.");
+
+    await goTo(page, "/mapa");
+    await page.getByRole("button", { name: "Ver lista" }).click();
+    await page.locator("#map-list").getByRole("button", { name: /^Lanchonete Teste E2E/ }).click();
+    const card = page.getByRole("region", { name: "Lanchonete Teste E2E" });
+    const photo = card.getByRole("img", { name: "Fachada da lanchonete" });
+    await expect(photo).toBeVisible();
+    expect(await photo.getAttribute("src")).toContain("/storage/v1/object/sign/photos/");
+
+    // O primeiro toque só avisa; "Cancelar" mantém a foto.
+    await card.getByRole("button", { name: "Tirar foto" }).click();
+    await expect(card.getByRole("alert")).toHaveText("Tirar esta foto? Não dá para desfazer.");
+    await card.getByRole("button", { name: "Cancelar" }).click();
+    await expect(photo).toBeVisible();
+
+    await card.getByRole("button", { name: "Tirar foto" }).click();
+    await card.getByRole("button", { name: "Tirar", exact: true }).click();
+    await expect(photo).toHaveCount(0);
+    await expect(card.getByRole("img")).toHaveCount(0);
+    const userId = userIdOf(email);
+    expect(runSql(`select count(*) from public.photos where user_id = '${userId}';`)).toBe("0");
+    expect(
+      runSql(`select count(*) from storage.objects where bucket_id = 'photos' and owner_id = '${userId}';`),
+    ).toBe("0");
+  });
+});

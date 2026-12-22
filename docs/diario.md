@@ -16,6 +16,14 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - Nuvem: o Victor aprovou o SQL e o Claude aplicou a migração `create_photos`. Conferido só com leitura: a pasta privada, as seis regras de acesso, os dois gatilhos e os limites; o banco segue com 357 MB.
   - Teste no celular, conferido na nuvem só com leitura: 1 foto, com a foto e a miniatura em WebP, e nenhum arquivo sem cadastro. O Victor perguntou por que a foto não aparece no lugar, no mapa: isso é da Entrega 2.
   - **Entrega 1 concluída** (PR #34, merge pelo Claude com o CI verde).
+- **Entrega 2 da Fatia 7** pronta no PR #35 (rascunho): a foto no cartão do lugar no mapa, com "Tirar foto" depois de uma confirmação, e a tela "Completar depois", com a entrada no Perfil. Sem migração.
+  - Decisão do Victor: a lista conta lugares, não visitas. Um lugar sai dela quando qualquer visita a ele tem foto, e a foto nova vai para a visita mais recente.
+  - O primeiro teste de fluxo achou um erro no Perfil: a consulta filtrava as fotos pela pessoa, mas essa coluna não sai pela API. O RLS já só entrega as fotos da própria pessoa; o filtro saiu.
+  - Os prints mostraram o cartão do mapa e a tela nova nos dois temas, no celular e no computador.
+  - Testes: 498 de lógica (13 novos) e 20 de fluxo (2 novos).
+  - No CI, o teste de fluxo do Quero ir falhou uma vez, sem relação com a entrega, e passou ao rodar de novo. Ficou anotado nos riscos do estado.
+  - Teste no celular, conferido na nuvem só com leitura: o Victor testou e funcionou. Na nuvem ficou a foto da Entrega 1, com os dois arquivos, e nenhum arquivo sem cadastro; nenhuma foto nova ficou salva depois do PR.
+  - **Entrega 2 concluída** (PR #35, merge pelo Claude com o CI verde). Com ela, a **Fatia 7 terminou**.
 
 ## 17/12/2026
 

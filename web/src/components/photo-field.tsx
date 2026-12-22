@@ -33,18 +33,22 @@ export function PhotoField({
   today,
   showGalleryOption,
   fieldClass,
+  hiddenLegend,
 }: {
   photos: readonly PhotoDraft[];
   /** Recebe uma função, como o setState: a preparação é assíncrona, e a lista pode mudar no meio. */
   onChange: (update: (photos: readonly PhotoDraft[]) => readonly PhotoDraft[]) => void;
-  /** As sugestões da foto: a data e, com o consentimento de localização, o lugar. */
-  onHints: (hints: PhotoHints) => void;
+  /** As sugestões da foto: a data e, com o consentimento de localização, o lugar. Só no registro. */
+  onHints?: (hints: PhotoHints) => void;
   maxPhotos: number;
   maxUploadMb: number;
   today: string;
   /** A galeria só recebe fotos de visitas públicas (seção 7.7). */
   showGalleryOption: boolean;
   fieldClass: string;
+  /** Fora do registro (em "Completar depois"), a visita já existe: o título fica só para o leitor de
+   * tela, e o aviso das sugestões sai. */
+  hiddenLegend?: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preparing, setPreparing] = useState(false);
@@ -72,7 +76,7 @@ export function PhotoField({
         showInGallery: true,
       };
       onChange((list) => [...list, draft]);
-      if (hints.visitedOn || hints.position) onHints(hints);
+      if (onHints && (hints.visitedOn || hints.position)) onHints(hints);
     }
     setPreparing(false);
   }
@@ -89,13 +93,19 @@ export function PhotoField({
   const full = photos.length >= maxPhotos;
 
   return (
-    <fieldset aria-describedby="photos-suggestion">
-      <legend className="font-medium">
-        {text.title} <span className="font-normal text-ink-muted">({text.hint(maxPhotos)})</span>
-      </legend>
-      <p id="photos-suggestion" className="mt-1 text-sm text-ink-muted">
-        {text.suggestion}
-      </p>
+    <fieldset aria-describedby={hiddenLegend ? undefined : "photos-suggestion"}>
+      {hiddenLegend ? (
+        <legend className="sr-only">{hiddenLegend}</legend>
+      ) : (
+        <>
+          <legend className="font-medium">
+            {text.title} <span className="font-normal text-ink-muted">({text.hint(maxPhotos)})</span>
+          </legend>
+          <p id="photos-suggestion" className="mt-1 text-sm text-ink-muted">
+            {text.suggestion}
+          </p>
+        </>
+      )}
 
       {photos.length > 0 ? (
         <ul className="mt-3 flex flex-col gap-3">
