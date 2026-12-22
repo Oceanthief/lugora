@@ -469,7 +469,8 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 - [x] Exportar meus dados: um arquivo JSON com tudo o que é da pessoa, e as fotos como links que valem por 24 horas ([ADR 0018](decisoes/0018-exportar-e-excluir-a-conta.md)).
 - [x] Excluir a conta, digitando o @ para confirmar: os arquivos das fotos saem primeiro, depois a conta e tudo o que é dela. Os lugares que a pessoa criou ficam, sem o nome dela.
 - [x] A Política de Privacidade aponta para as Configurações e passa a citar as fotos.
-- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular. A migração está na nuvem desde 22/12/2026: as quatro funções só atendem quem está logado, a API não muda mais o @ nem a cidade, e o banco segue com 357 MB. Falta o teste no celular.
+- [x] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor. A migração está na nuvem desde 22/12/2026: as quatro funções só atendem quem está logado, a API não muda mais o @ nem a cidade, e o banco segue com 357 MB. A Entrega 1 entrou na `main` em 22/12/2026 (PR #36), só com os testes automáticos, por decisão do Victor.
+- [ ] Testar a Entrega 1 no celular, junto com a Entrega 2, no preview da branch nova liberado no Turnstile.
 
 **Entrega 2, perfil público:**
 

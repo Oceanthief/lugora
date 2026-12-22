@@ -36,6 +36,8 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - A Política de Privacidade ainda dizia que as telas para exportar, excluir e retirar um consentimento viriam depois; passou a apontar para as Configurações. Também passou a citar as fotos, que faltavam desde a Fatia 7.
   - Nuvem: antes, conferido só com leitura que o dono das funções pode apagar um login. O Victor aprovou o SQL e o Claude aplicou a migração `account_settings`. Conferido de novo: as quatro funções só atendem quem está logado, a API muda o nome, a visibilidade padrão e "mostrar minha cidade", mas não o @ nem a cidade, e o banco segue com 357 MB.
 - O Victor mostrou o site do Viajantes App como referência. Três ideias podem servir ao Lugora: "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares. Esperam o Victor dizer se viram registro com a skill `ideia`.
+- **Pesquisa** pedida pelo Victor: o Viajantes App a fundo (não é concorrente direto; o paywall de 23/11 foi desfeito em 09/12 depois da revolta nas lojas), o que as pessoas elogiam e reclamam no Polarsteps, been, Pin Traveler, Wanderlog, Beli, Swarm e na Linha do tempo do Google, e a recapitulação dos lugares de JF (102 curados, 80 de comer e beber; base do Overture duas releases atrás). Está no PR #37 (rascunho), em [docs/pesquisas](pesquisas/2026-12-22-viajantes-app-e-concorrentes.md).
+- **Entrega 1 da Fatia 8 concluída** (PR #36, merge pelo Claude com o CI verde). Por decisão do Victor, o merge foi feito **só com os testes automáticos**; o teste no celular fica para o preview da Entrega 2, quando ele entrar no Turnstile. O CI da `main` passou depois do merge.
 
 ## 17/12/2026
 
