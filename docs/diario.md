@@ -2,6 +2,21 @@
 
 O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada curta por sessão, com links para PRs e documentos. O retrato de agora fica em [estado-do-projeto.md](estado-do-projeto.md).
 
+## 22/12/2026
+
+- **Fatia 7 começou**, com o plano aprovado pelo Victor em duas entregas: foto no registro e "Completar depois". A **Entrega 1** está pronta no PR #34 (rascunho) e espera o SQL aprovado, a migração na nuvem e o teste no celular.
+  - Decisão do Victor: o GPS da foto segue o consentimento de localização. Sem ele, só a data é sugerida.
+  - A Vercel recusa pedidos acima de 4,5 MB, e uma foto de celular passa disso. Por isso, o navegador lê a data e o GPS e reduz a foto; o servidor recodifica em WebP com o `sharp` e confere que não sobrou metadado ([ADR 0017](decisoes/0017-envio-de-fotos.md)).
+  - O caminho dos arquivos virou uma coluna calculada pelo banco: o primeiro jeito, com o gatilho, obrigava o app a mandar um caminho que o banco ia trocar.
+  - A foto de exemplo dos testes é sintética, com data e GPS em cima de um lugar fictício. Um teste de fluxo a envia direto à rota, sem passar pela redução do navegador, e confere o arquivo salvo (teste de aceitação 8).
+  - Os prints mostraram as miniaturas redondas, com o canto dos botões; passaram a usar o canto dos cartões.
+  - A revisão de segurança automática, depois do push, achou um jeito de passar do limite de fotos pela API: cadastrar, subir os arquivos, tirar só o cadastro e repetir. Corrigido antes da nuvem: o cadastro só sai depois dos arquivos. Uma segunda rodada achou a brecha de um envio e uma exclusão no mesmo instante; os dois passaram a pegar a mesma trava, conferida com duas conexões ao mesmo tempo no banco local.
+  - Testes: 602 de banco (46 novos), 485 de lógica (24 novos) e 18 de fluxo (4 novos).
+  - O projeto da nuvem estava pausado pelo plano grátis, depois de dias sem uso; o Victor clicou em "Resume project", e os dados voltaram intactos.
+  - Nuvem: o Victor aprovou o SQL e o Claude aplicou a migração `create_photos`. Conferido só com leitura: a pasta privada, as seis regras de acesso, os dois gatilhos e os limites; o banco segue com 357 MB.
+  - Teste no celular, conferido na nuvem só com leitura: 1 foto, com a foto e a miniatura em WebP, e nenhum arquivo sem cadastro. O Victor perguntou por que a foto não aparece no lugar, no mapa: isso é da Entrega 2.
+  - **Entrega 1 concluída** (PR #34, merge pelo Claude com o CI verde).
+
 ## 17/12/2026
 
 - **Entrega 3 da Fatia 6 concluída** (PR #33, merge pelo Claude com o CI verde): o mapa de países. Com ela, a **Fatia 6 terminou**.

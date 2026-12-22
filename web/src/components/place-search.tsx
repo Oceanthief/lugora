@@ -3,7 +3,7 @@
 // Client Component: a lista muda enquanto a pessoa digita, e o GPS só existe no
 // navegador. Quem fala com o banco é a Server Action, no servidor.
 
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { nearbyPlaces, searchPlaces } from "@/app/registrar/actions";
 import { NewPlaceForm } from "@/components/new-place-form";
@@ -20,10 +20,13 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 
 type SearchStatus = "idle" | "searching" | "done" | "failed";
 type LocationStatus = "idle" | "locating" | "on" | "failed";
+/** De onde veio a posição da lista de perto: o GPS do aparelho ou o da foto. */
+type NearbySource = "device" | "photo";
 
 export function PlaceSearch({
   userId,
   canUseLocation,
+  photoPosition = null,
   selected,
   onSelect,
   newPlace = null,
@@ -34,6 +37,8 @@ export function PlaceSearch({
 }: {
   userId: string;
   canUseLocation: boolean;
+  /** Onde a foto foi tirada. Só chega aqui com o consentimento de localização, como o GPS do aparelho. */
+  photoPosition?: Position | null;
   selected: PlaceResult | null;
   onSelect: (place: PlaceResult | null) => void;
   /** O lugar novo já preenchido, à espera de salvar a visita. */
@@ -53,12 +58,14 @@ export function PlaceSearch({
   // "Perto de você": aparece com o GPS ligado enquanto nada está digitado.
   const [nearby, setNearby] = useState<PlaceResult[]>([]);
   const [nearbyStatus, setNearbyStatus] = useState<SearchStatus>("idle");
+  const [nearbySource, setNearbySource] = useState<NearbySource>("device");
   // "Não achei o lugar": guarda o nome digitado e a posição de quando o formulário abriu.
   const [creating, setCreating] = useState<{ name: string; device: DevicePosition | null } | null>(null);
 
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Uma resposta lenta não pode sobrescrever a de uma busca mais nova.
   const lastRequest = useRef(0);
+  const lastNearby = useRef(0);
 
   function search(value: string, delay: number) {
     if (timer.current) clearTimeout(timer.current);
@@ -103,26 +110,40 @@ export function PlaceSearch({
         setLocationStatus("on");
         // Refaz a busca para trazer as distâncias do que já está na tela.
         search(query, 0);
-        void loadNearby(current);
+        void loadNearby(current, "device");
       },
       () => setLocationStatus("failed"),
       { timeout: 10_000, maximumAge: 60_000 },
     );
   }
 
-  async function loadNearby(current: DevicePosition) {
+  async function loadNearby(current: Position, source: NearbySource) {
+    lastNearby.current += 1;
+    const request = lastNearby.current;
+    setNearbySource(source);
     setNearbyStatus("searching");
     const result = await nearbyPlaces({ latitude: current.latitude, longitude: current.longitude }, userId);
     if (result.sessionChanged) {
       window.location.reload();
       return;
     }
+    // A lista mais nova vale: a da foto não apaga a do GPS pedida depois, e vice-versa.
+    if (request !== lastNearby.current) return;
     setNearby(result.places);
     setNearbyStatus(result.failed ? "failed" : "done");
   }
 
+  // A foto com GPS traz a lista de perto de onde ela foi tirada. A posição não é guardada.
+  const loadPhotoNearby = useEffectEvent((position: Position) => {
+    if (canUseLocation) void loadNearby(position, "photo");
+  });
+  useEffect(() => {
+    if (photoPosition) loadPhotoNearby(photoPosition);
+  }, [photoPosition]);
+
   // Digitou: vale a busca. Apagou: a lista de perto volta, sem pedir de novo ao banco.
   const showingNearby = query.trim().length < PLACE_SEARCH_MIN_LENGTH && nearbyStatus !== "idle";
+  const fromPhoto = nearbySource === "photo";
   const list = showingNearby ? nearby : places;
 
   function clearSearch() {
@@ -220,7 +241,7 @@ export function PlaceSearch({
 
           {showingNearby ? (
             <h2 id="nearby-title" className="mt-4 text-sm font-semibold">
-              {text.nearbyTitle}
+              {fromPhoto ? text.photos.nearbyTitle : text.nearbyTitle}
             </h2>
           ) : null}
 
@@ -228,7 +249,11 @@ export function PlaceSearch({
             <ul aria-labelledby={showingNearby ? "nearby-title" : undefined} className="mt-2 flex flex-col gap-1">
               {list.map((place) => (
                 <li key={place.id}>
-                  <PlaceOption place={place} onChoose={choose} />
+                  <PlaceOption
+                    place={place}
+                    onChoose={choose}
+                    distanceText={showingNearby && fromPhoto ? text.photos.distance : undefined}
+                  />
                 </li>
               ))}
             </ul>
@@ -236,7 +261,9 @@ export function PlaceSearch({
 
           {/* Leitores de tela anunciam o resultado da busca. */}
           <p role="status" className="mt-2 text-sm text-ink-muted">
-            {showingNearby ? nearbyText(nearbyStatus, nearby.length) : statusText(status, places.length)}
+            {showingNearby
+              ? nearbyText(nearbyStatus, nearby.length, nearbySource)
+              : statusText(status, places.length)}
           </p>
           {list.length > 0 ? <p className="mt-1 text-xs text-ink-muted">{text.placeCredit}</p> : null}
 
@@ -267,10 +294,11 @@ function statusText(status: SearchStatus, found: number): string {
   return "";
 }
 
-function nearbyText(status: SearchStatus, found: number): string {
-  if (status === "searching") return text.nearbySearching;
-  if (status === "failed") return text.nearbyFailed;
-  if (status === "done") return found === 0 ? text.nearbyNone : text.nearbyFound(found);
+function nearbyText(status: SearchStatus, found: number, source: NearbySource): string {
+  const words = source === "photo" ? text.photos : text;
+  if (status === "searching") return words.nearbySearching;
+  if (status === "failed") return words.nearbyFailed;
+  if (status === "done") return found === 0 ? words.nearbyNone : words.nearbyFound(found);
   return "";
 }
 

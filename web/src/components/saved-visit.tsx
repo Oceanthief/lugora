@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 
 import { closeTrip, publishVisitNow, type SavedVisit } from "@/app/registrar/actions";
+import type { PhotoDraft } from "@/components/photo-field";
+import { PhotoUploads } from "@/components/photo-uploads";
 import { strings } from "@/content/pt-BR";
 import { formatVisitDate } from "@/lib/format";
 
@@ -20,11 +22,14 @@ type Confirming = "publish" | "closeTrip" | null;
 
 export function SavedVisitPanel({
   visit,
+  photos,
   userId,
   today,
   onAnother,
 }: {
   visit: SavedVisit;
+  /** As fotos escolhidas no formulário: sobem agora, com a visita já salva. */
+  photos: readonly PhotoDraft[];
   userId: string;
   today: string;
   onAnother: () => void;
@@ -118,6 +123,8 @@ export function SavedVisitPanel({
       <p role="status" className="mt-2 text-sm font-medium text-danger">
         {failed ? text.actionFailed : ""}
       </p>
+
+      <PhotoUploads visitId={visit.id} userId={userId} drafts={photos} />
 
       <div className="mt-4 flex flex-col gap-2">
         <button type="button" onClick={onAnother} className={primaryButton}>

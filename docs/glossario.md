@@ -14,7 +14,7 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | Cidade | `cities` | ponto para o mapa (`location`); contorno (`boundary`) só nas do Brasil (ADR 0015) |
 | Lugar | `places` | |
 | Visita | `visits` | o coração do produto |
-| Foto | `photos` | sem metadados |
+| Foto | `photos` | sem metadados. Os arquivos ficam na pasta `photos` do Storage, em `path` e `thumbnail_path` (a miniatura), calculados pelo banco |
 | Tag / VisitaTag | `tags` / `visit_tags` | ocasiões, temas e atributos |
 | CidadeMarcada | `marked_cities` | "já estive", sem lugar; só o dono lê |
 | Viagem / ViagemParticipante | `trips` / `trip_members` | |
@@ -86,6 +86,7 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | status (visita) | `completeness` | `quick`, `complete` |
 | mostrar_na_galeria | `show_in_gallery` | consentimento por foto (7.7) |
 | texto_alternativo | `alt_text` | |
+| ordem (foto) | `position` | a próxima posição livre na visita, posta pelo banco |
 | tipo (tag) | `kind` | `occasion`, `theme`, `attribute` |
 | tipo (lista) | `kind` | `want_to_go`, `curated` |
 | link_origem | `source_url` | "onde eu vi" |

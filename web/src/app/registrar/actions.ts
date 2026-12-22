@@ -12,6 +12,7 @@ import {
   type PlaceFlagOutcome,
 } from "@/lib/place-flags";
 import { isValidPosition, PLACE_SEARCH_MIN_LENGTH, toPlaceResult, type PlaceResult, type Position } from "@/lib/places";
+import { PHOTOS_BUCKET } from "@/lib/supabase/photos";
 import { createClient } from "@/lib/supabase/server";
 import { signedUpUser } from "@/lib/supabase/signed-up-user";
 import { getOpenTrip, getVisitSettings } from "@/lib/supabase/visits";
@@ -267,4 +268,28 @@ export async function closeTrip(tripId: string, screenUserId: string): Promise<C
 
   refresh();
   return { ok: true };
+}
+
+export type RemovePhotoResult = { ok: true } | { ok: false; failed?: boolean; sessionChanged?: boolean };
+
+/**
+ * "Tirar a foto": sai do Storage e do cadastro. O banco só deixa tirar a própria e só tira o cadastro
+ * depois que os arquivos saíram; assim, o limite de fotos por visita vale também para o espaço.
+ */
+export async function removePhoto(photoId: string, screenUserId: string): Promise<RemovePhotoResult> {
+  const session = await signedUpUser(screenUserId);
+  if (!("user" in session)) return { ok: false, ...session };
+  if (!isUuid(photoId)) return { ok: false, failed: true };
+
+  const supabase = await createClient();
+  const { data: photo } = await supabase.from("photos").select("path, thumbnail_path").eq("id", photoId).maybeSingle();
+  if (!photo) return { ok: false, failed: true };
+
+  const { error: storageError } = await supabase.storage
+    .from(PHOTOS_BUCKET)
+    .remove([photo.path, photo.thumbnail_path]);
+  if (storageError) return { ok: false, failed: true };
+
+  const { error } = await supabase.from("photos").delete().eq("id", photoId);
+  return error ? { ok: false, failed: true } : { ok: true };
 }

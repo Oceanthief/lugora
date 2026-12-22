@@ -30,7 +30,7 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | concluída |
 | 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | concluída |
 | 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | concluída |
-| 7 | Fotos | Foto salva sem metadados e "completar depois" | M | 4 | a fazer |
+| 7 | Fotos | Foto salva sem metadados e "completar depois" | M | 4 | em andamento |
 | 8 | Perfil, estatísticas e privacidade | O próprio perfil e o perfil visto por outra pessoa | G | 6, 7 | a fazer |
 | 9 | Seguir e feed | Seguir alguém e ver só o que é permitido | M | 8 | a fazer |
 | 10 | Atualização da base e preparação do beta | O app no ar, instalado no celular | G | 9 | a fazer |
@@ -410,7 +410,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 7: Fotos
 
-**Status:** a fazer · **Tamanho:** M
+**Status:** em andamento desde 17/12/2026, em duas entregas; a Entrega 1 terminou em 22/12/2026 (PR #34) · **Tamanho:** M
 
 **Objetivo:** fotos nas visitas, com privacidade garantida e sem travar o registro rápido.
 
@@ -420,11 +420,19 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Tarefas:**
 
-- [ ] Bucket no Supabase Storage, com política de acesso por pasta do usuário.
-- [ ] Rota no servidor do app que lê os metadados (só para sugerir data e lugar), recodifica em WebP sem metadados, gera a miniatura e envia com a sessão do usuário. Sem `service_role`. O script da Fatia 4.1 já recodifica com o `sharp` e confere os metadados; serve de ponto de partida (`web/scripts/fotos-prototipos.mjs`, commit `ded2e3a`).
-- [ ] Até 3 fotos por visita, até 10 MB cada. Texto alternativo opcional.
-- [ ] Campo `show_in_gallery` (consentimento por foto), já pensando na galeria da Fase 2.
-- [ ] Tela "Completar depois".
+**Entrega 1, foto no registro:**
+
+- [x] Bucket no Supabase Storage, com política de acesso por pasta do usuário. A pasta `photos` é privada, só aceita WebP de até 2 MB e só recebe arquivo de foto já cadastrada (`20261217200015_create_photos`).
+- [x] Rota no servidor do app que recodifica em WebP sem metadados, gera a miniatura e envia com a sessão do usuário. Sem `service_role`. Quem lê a data e o GPS para sugerir é o navegador, que também reduz a foto antes de enviar, porque a Vercel recusa pedidos acima de 4,5 MB ([ADR 0017](decisoes/0017-envio-de-fotos.md)).
+- [x] Até 3 fotos por visita, até 10 MB cada (`photo_max_per_visit` e `photo_max_upload_mb`). Texto alternativo opcional, até 250 letras.
+- [x] Campo `show_in_gallery` (consentimento por foto), já pensando na galeria da Fase 2: ligado em visita pública, e o banco desliga nas outras.
+- [x] Sugestões da foto: a data entra no campo, e o GPS lista os lugares perto de onde ela foi tirada, só com o consentimento de localização (decisão do Victor, 17/12/2026).
+- [x] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular. Na nuvem, a pasta `photos` está privada, com as seis regras de acesso e os dois gatilhos, e o banco segue com 357 MB. No celular, o Victor enviou uma foto e testou a remoção: ficou 1 foto, com a foto e a miniatura em WebP (a maior com 95 KB), e nenhum arquivo sem cadastro.
+
+**Entrega 2, "Completar depois":**
+
+- [ ] Tela "Completar depois": as visitas sem foto, agrupadas por cidade, com "Adicionar foto". A entrada fica no Perfil.
+- [ ] A foto mais recente aparece no cartão do lugar no mapa, com a opção de tirá-la.
 
 **Aceite:** teste de aceitação 8 da seção 9.5 (arquivo salvo sem metadados), automatizado com uma foto de exemplo que tem GPS.
 
