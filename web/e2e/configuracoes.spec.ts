@@ -36,6 +36,10 @@ test.describe("configurações", () => {
   test("muda o nome, a visibilidade padrão e o consentimento de localização", async ({ page }) => {
     const email = await newAccount(page, "config", { allowLocation: true });
     const userId = userIdOf(email);
+    // O Registrar aberto antes fica guardado na memória: na volta, ele precisa mostrar as escolhas novas.
+    await goTo(page, "/registrar");
+    await expect(visible(page.getByRole("radio", { name: "Pública" }))).toBeChecked();
+    await expect(visible(page.getByRole("button", { name: "Usar minha localização" }))).toBeVisible();
     await openSettings(page);
 
     // O nome muda; o @ e a cidade, não (decisão de 15/12/2026).
@@ -67,18 +71,21 @@ test.describe("configurações", () => {
       ),
     ).toBe("f");
 
-    // Depois de recarregar, a tela mostra o que ficou gravado.
-    await page.reload();
-    await expect(visible(page.getByLabel("Nome", { exact: true }))).toHaveValue("Nome Novo E2E");
-    await expect(visible(page.getByRole("radio", { name: "Só eu" }))).toBeChecked();
-    await expect(visible(page.getByLabel(/Localização precisa/))).not.toBeChecked();
-
-    // O perfil mostra o nome novo, e o Registrar já vem com "Só eu".
+    // Sem recarregar: o perfil mostra o nome novo, e o Registrar guardado na memória já vem com
+    // "Só eu" e sem o botão da localização.
     await visible(page.getByRole("link", { name: "Voltar ao perfil" })).click();
     await page.waitForURL(/\/perfil$/);
     await expect(visible(page.getByRole("heading", { name: "Nome Novo E2E", level: 1 }))).toBeVisible();
     await goTo(page, "/registrar");
     await expect(visible(page.getByRole("radio", { name: "Só eu" }))).toBeChecked();
+    await expect(visible(page.getByRole("button", { name: "Usar minha localização" }))).toHaveCount(0);
+
+    // Depois de recarregar, as Configurações mostram o que ficou gravado.
+    await openSettings(page);
+    await page.reload();
+    await expect(visible(page.getByLabel("Nome", { exact: true }))).toHaveValue("Nome Novo E2E");
+    await expect(visible(page.getByRole("radio", { name: "Só eu" }))).toBeChecked();
+    await expect(visible(page.getByLabel(/Localização precisa/))).not.toBeChecked();
   });
 
   test("exporta os dados num arquivo, com a visita e o link da foto", async ({ page }) => {
