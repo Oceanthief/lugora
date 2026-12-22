@@ -470,14 +470,16 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 - [x] Excluir a conta, digitando o @ para confirmar: os arquivos das fotos saem primeiro, depois a conta e tudo o que é dela. Os lugares que a pessoa criou ficam, sem o nome dela.
 - [x] A Política de Privacidade aponta para as Configurações e passa a citar as fotos.
 - [x] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor. A migração está na nuvem desde 22/12/2026: as quatro funções só atendem quem está logado, a API não muda mais o @ nem a cidade, e o banco segue com 357 MB. A Entrega 1 entrou na `main` em 22/12/2026 (PR #36), só com os testes automáticos, por decisão do Victor.
-- [ ] Testar a Entrega 1 no celular, junto com a Entrega 2, no preview da branch nova liberado no Turnstile.
+- [x] Testar a Entrega 1 no celular. Feito pelo Victor em 22/12/2026, depois do merge: funcionou tudo.
 
 **Entrega 2, perfil público:**
 
-- [ ] Perfil de outra pessoa (`/perfil/[username]`), só para quem está logado.
-- [ ] Perfil próprio × perfil público (9.3): números só com as visitas que quem vê pode ver; mapa público grosso, de cidades e países, sem os pontos dos lugares e sem as cidades marcadas; o rótulo da cidade só com `show_home_city` ligado; eixo Onde depois de 10 visitas visíveis.
-- [ ] Funções de agregados que aplicam a regra "só o que quem vê pode ver", num lugar só e fora do schema `public` (ADR 0005), com um ADR novo.
-- [ ] Reservar os nomes de usuário `completar` e `ja-estive`, que já são rotas do perfil. Antes, conferir na nuvem se alguém os usa.
+- [x] Perfil de outra pessoa (`/perfil/[username]`), só para quem está logado. Um @ que não existe dá a página não encontrada.
+- [x] Perfil próprio × perfil público (9.3): números só com as visitas que quem vê pode ver; mapa público grosso, de cidades e países, sem os pontos dos lugares e sem as cidades marcadas; o rótulo da cidade só com `show_home_city` ligado; eixo Onde a partir do parâmetro `profile_axis_min_visits` (10) de visitas visíveis.
+- [x] Funções de agregados que aplicam a regra "só o que quem vê pode ver", num lugar só ([ADR 0019](decisoes/0019-regra-de-visibilidade-compartilhada.md)): `private.visit_visible_to_viewer`, usada pela política de `visits` e por `profile_summary` e `profile_map`.
+- [x] "Ver como os outros veem" no perfil próprio (decisão do Victor, 22/12/2026): abre a própria visão pública, com uma faixa explicando o que não aparece.
+- [x] Reservar os nomes de usuário `completar` e `ja-estive`, que já são rotas do perfil. Antes de aplicar na nuvem, conferir se alguém os usa.
+- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
 
 **Entrega 3, visual do perfil:**
 
