@@ -54,8 +54,9 @@ test("outra pessoa vê só as visitas públicas já publicadas, sem a cidade de 
   await expect(visible(page.getByText("É assim que os outros veem o seu perfil."))).toBeVisible();
   await expect(profileNumber(page, "Lugares")).toHaveText("1");
   await expect(profileNumber(page, "Visitas")).toHaveText("1");
-  await expect(page.getByText(/^Mora em/)).toHaveCount(0);
-  await expect(page.getByText("Padaria Teste E2E")).toHaveCount(0);
+  // Só o que está visível: o Next guarda a página anterior (o meu perfil) escondida no DOM.
+  await expect(visible(page.getByText(/^Mora em/))).toHaveCount(0);
+  await expect(visible(page.getByText("Padaria Teste E2E"))).toHaveCount(0);
   await visible(page.getByRole("link", { name: "Voltar ao meu perfil" })).click();
   await page.waitForURL(/\/perfil$/);
 
