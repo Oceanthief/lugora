@@ -9,15 +9,17 @@ import { use, useLayoutEffect, useRef, useState, useTransition, type FormEvent }
 
 import { saveVisit, type SavedVisit } from "@/app/registrar/actions";
 import { chipBase, softChipClass } from "@/components/chip-styles";
+import { PhotoField, type PhotoDraft } from "@/components/photo-field";
 import { PlaceSearch } from "@/components/place-search";
 import { ReportPlaceProblem } from "@/components/report-place-problem";
 import { SavedVisitPanel } from "@/components/saved-visit";
 import { strings } from "@/content/pt-BR";
 import { isSensitiveCategory } from "@/lib/categories";
-import { formatRating, toISODate } from "@/lib/format";
+import { formatRating, formatVisitDate, toISODate } from "@/lib/format";
 import type { NewPlace } from "@/lib/new-place";
 import { occasions, type Occasion } from "@/lib/occasions";
-import type { PlaceResult } from "@/lib/places";
+import type { PhotoHints } from "@/lib/photos";
+import type { PlaceResult, Position } from "@/lib/places";
 import {
   defaultVisibilityFor,
   RATING_OPTIONS,
@@ -44,6 +46,8 @@ type VisitFormProps = {
   canUseLocation: boolean;
   defaultVisibility: Visibility;
   maxOccasions: number;
+  maxPhotos: number;
+  maxUploadMb: number;
 };
 
 export function VisitForm(props: VisitFormProps) {
@@ -52,7 +56,7 @@ export function VisitForm(props: VisitFormProps) {
   // da página; no navegador, segue direto.
   use(io());
   const [today] = useState(() => toISODate(new Date()));
-  const [saved, setSaved] = useState<SavedVisit | null>(null);
+  const [saved, setSaved] = useState<{ visit: SavedVisit; photos: readonly PhotoDraft[] } | null>(null);
   const startFresh = useRef(false);
 
   // O Next mantém esta tela viva ao trocar de aba, então um rascunho não se
@@ -69,7 +73,8 @@ export function VisitForm(props: VisitFormProps) {
   if (saved) {
     return (
       <SavedVisitPanel
-        visit={saved}
+        visit={saved.visit}
+        photos={saved.photos}
         userId={props.userId}
         today={today}
         onAnother={() => {
@@ -84,9 +89,9 @@ export function VisitForm(props: VisitFormProps) {
     <VisitFields
       {...props}
       today={today}
-      onSaved={(visit) => {
+      onSaved={(visit, photos) => {
         startFresh.current = true;
-        setSaved(visit);
+        setSaved({ visit, photos });
       }}
     />
   );
@@ -98,13 +103,22 @@ function VisitFields({
   canUseLocation,
   defaultVisibility,
   maxOccasions,
+  maxPhotos,
+  maxUploadMb,
   today,
   onSaved,
-}: VisitFormProps & { today: string; onSaved: (visit: SavedVisit) => void }) {
+}: VisitFormProps & { today: string; onSaved: (visit: SavedVisit, photos: readonly PhotoDraft[]) => void }) {
   const [place, setPlace] = useState<PlaceResult | null>(null);
   // O lugar que não existe na base: só é criado ao salvar, junto com a visita.
   const [newPlace, setNewPlace] = useState<NewPlace | null>(null);
   const [visitedOn, setVisitedOn] = useState(today);
+  // A pessoa mexeu na data: a da foto vira só uma sugestão, sem trocar o que ela escolheu.
+  const [dateTouched, setDateTouched] = useState(false);
+  const [photos, setPhotos] = useState<readonly PhotoDraft[]>([]);
+  // O que a primeira foto com metadados sugeriu. A posição só serve para a busca e não é guardada.
+  const [photoDate, setPhotoDate] = useState<string | null>(null);
+  const [photoPosition, setPhotoPosition] = useState<Position | null>(null);
+  const hintsTaken = useRef(false);
   const [rating, setRating] = useState<number | null>(null);
   const [selected, setSelected] = useState<readonly Occasion[]>([]);
   // null enquanto a pessoa não escolhe: o banco aplica o padrão.
@@ -115,6 +129,19 @@ function VisitFields({
 
   const isSensitive = newPlace ? isSensitiveCategory(newPlace.category) : Boolean(place?.isSensitive);
   const shownVisibility = visibility ?? defaultVisibilityFor({ isSensitive }, defaultVisibility);
+
+  function applyPhotoHints(hints: PhotoHints) {
+    // Vale a primeira foto com metadados; as outras não mudam o que já foi sugerido. Fica num ref porque
+    // várias fotos escolhidas juntas chegam antes de a tela atualizar.
+    if (hintsTaken.current) return;
+    hintsTaken.current = true;
+    if (hints.visitedOn) {
+      setPhotoDate(hints.visitedOn);
+      if (!dateTouched) setVisitedOn(hints.visitedOn);
+    }
+    // O GPS da foto segue o consentimento de localização, como o "Perto de você" (decisão de 17/12/2026).
+    if (hints.position && canUseLocation) setPhotoPosition(hints.position);
+  }
 
   function choosePlace(next: PlaceResult | null) {
     setPlace(next);
@@ -147,7 +174,7 @@ function VisitFields({
         return;
       }
       if (result.ok) {
-        onSaved(result.visit);
+        onSaved(result.visit, photos);
         return;
       }
       setErrors(result.errors);
@@ -157,10 +184,22 @@ function VisitFields({
 
   return (
     <form noValidate onSubmit={handleSubmit} className="mt-6 flex flex-col gap-6">
+      <PhotoField
+        photos={photos}
+        onChange={setPhotos}
+        onHints={applyPhotoHints}
+        maxPhotos={maxPhotos}
+        maxUploadMb={maxUploadMb}
+        today={today}
+        showGalleryOption={shownVisibility === "public"}
+        fieldClass={fieldClass}
+      />
+
       <div>
         <PlaceSearch
           userId={userId}
           canUseLocation={canUseLocation}
+          photoPosition={photoPosition}
           selected={place}
           onSelect={choosePlace}
           newPlace={newPlace}
@@ -192,12 +231,28 @@ function VisitFields({
           type="date"
           max={today}
           value={visitedOn}
-          onChange={(event) => setVisitedOn(event.target.value)}
+          onChange={(event) => {
+            setDateTouched(true);
+            setVisitedOn(event.target.value);
+          }}
           aria-invalid={errors.visitedOn ? true : undefined}
-          aria-describedby={errors.visitedOn ? "date-error" : undefined}
+          aria-describedby={errors.visitedOn ? "date-error" : photoDate === visitedOn ? "date-from-photo" : undefined}
           className={fieldClass}
         />
         <FieldError id="date-error" error={errors.visitedOn} />
+        {photoDate === null ? null : photoDate === visitedOn ? (
+          <p id="date-from-photo" className="mt-2 text-sm text-ink-muted">
+            {text.photos.dateApplied}
+          </p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setVisitedOn(photoDate)}
+            className={`mt-2 min-h-11 rounded-control border border-line px-4 text-sm font-semibold ${focusRing}`}
+          >
+            {text.photos.useDate(formatVisitDate(photoDate))}
+          </button>
+        )}
       </div>
 
       <fieldset aria-describedby={errors.rating ? "rating-error" : undefined}>

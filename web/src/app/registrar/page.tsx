@@ -43,6 +43,8 @@ async function RegisterContent() {
         canUseLocation={canUseLocation}
         defaultVisibility={settings.defaultVisibility}
         maxOccasions={settings.maxOccasions}
+        maxPhotos={settings.maxPhotos}
+        maxUploadMb={settings.maxUploadMb}
       />
     </>
   );
