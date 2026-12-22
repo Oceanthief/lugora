@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 
-import { BottomNav } from "@/components/bottom-nav";
+import { BottomNav, BottomNavBar } from "@/components/bottom-nav";
 import { strings } from "@/content/pt-BR";
 import { colors, tokensCss } from "@/lib/design-tokens";
 
@@ -47,7 +48,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="relative h-full overflow-y-auto pb-[calc(6.5rem+env(safe-area-inset-bottom))]">
           {children}
         </main>
-        <BottomNav />
+        {/* A barra lê o endereço atual (usePathname). Em rotas dinâmicas, como
+            /perfil/[username], isso só se conhece na hora do pedido, e o Next
+            exige um Suspense em volta; a reserva é a mesma barra sem aba marcada. */}
+        <Suspense fallback={<BottomNavBar pathname="" />}>
+          <BottomNav />
+        </Suspense>
       </body>
     </html>
   );

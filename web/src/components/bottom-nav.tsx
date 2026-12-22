@@ -20,6 +20,16 @@ const focusRing = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-
 export function BottomNav() {
   const pathname = usePathname();
 
+  return <BottomNavBar pathname={pathname} />;
+}
+
+/**
+ * A barra em si, sem depender do endereço. O layout usa esta versão como
+ * reserva do Suspense: numa rota dinâmica, o Next não sabe o endereço ao
+ * gerar a casca estática, então a barra aparece sem aba marcada e a marca
+ * chega com o restante da página. Com `pathname` vazio, nenhuma aba fica ativa.
+ */
+export function BottomNavBar({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label={strings.nav.label}

@@ -77,6 +77,7 @@ type PinSpot = { element: HTMLElement; location: LngLat; anchor: "bottom" | "cen
 
 export function VisitMap({
   ref,
+  inline = false,
   places,
   cities,
   markedCities,
@@ -87,6 +88,8 @@ export function VisitMap({
   onBackgroundClick,
 }: {
   ref?: Ref<VisitMapHandle>;
+  /** Dentro de uma página que rola, num bloco de altura fixa (perfil público): sem as margens da tela inteira. */
+  inline?: boolean;
   places: readonly MyVisitedPlace[];
   cities: readonly CitySummary[];
   markedCities: readonly MarkedCity[];
@@ -219,14 +222,18 @@ export function VisitMap({
       const { clientWidth, clientHeight } = map.getContainer();
       const left = clientWidth >= DESKTOP_WIDTH ? DESKTOP_LIST_PADDING : SIDE_PADDING;
       const widestView = (360 * (clientWidth - left - SIDE_PADDING)) / Math.max(WORLD_SIZE, clientHeight);
-      const points = [...places, ...markedCities].map((item) => item.location);
+      // No mapa público não há lugares nem cidades marcadas: as cidades é que enquadram.
+      const points = [...places, ...markedCities, ...(places.length === 0 ? cities : [])].map((item) => item.location);
       const bounds = boundsOf(busiestStretch(points, widestView));
       // Aba ainda vazia: o primeiro lugar ou a primeira cidade que chegar é que enquadra.
       if (bounds) {
         framedTabRef.current = tab;
         map.fitBounds(bounds, {
           // Em cima, a margem cobre as abas; embaixo, os cartões (viagem e legenda) e a barra que flutua.
-          padding: { top: 96, right: SIDE_PADDING, bottom: Math.round(Math.min(340, clientHeight * 0.45)), left },
+          // No bloco do perfil público, só uma margem pequena em volta.
+          padding: inline
+            ? SIDE_PADDING
+            : { top: 96, right: SIDE_PADDING, bottom: Math.round(Math.min(340, clientHeight * 0.45)), left },
           maxZoom: places.length > 0 ? PLACE_MAX_ZOOM : CITY_MAX_ZOOM,
           duration: 0,
         });
@@ -239,7 +246,7 @@ export function VisitMap({
       map.off("moveend", update);
       for (const marker of markers) marker.remove();
     };
-  }, [loaded, spots, places, markedCities, tab]);
+  }, [loaded, spots, places, cities, markedCities, tab, inline]);
 
   // No celular, o cartão cobre a parte de baixo da tela: o pino escolhido sobe para ficar acima dele.
   function ease(map: MapLibreMap, location: LngLat, zoom: number) {
@@ -275,7 +282,11 @@ export function VisitMap({
           do Tailwind. */}
       <div
         ref={containerRef}
-        className="h-full w-full text-ink [&_.maplibregl-ctrl-attrib]:bg-surface/85! [&_.maplibregl-ctrl-attrib]:text-ink! [&_.maplibregl-ctrl-attrib_a]:text-ink! [&_.maplibregl-ctrl-bottom-right]:mb-[calc(5.5rem+env(safe-area-inset-bottom))] [&_.maplibregl-ctrl-top-left]:mt-[4.5rem] lg:[&_.maplibregl-ctrl-top-left]:ml-[22rem] [&_.maplibregl-marker:has([aria-pressed=true])]:z-[2] [&_.maplibregl-marker:has([data-pin=big])]:z-[1]"
+        className={`h-full w-full text-ink [&_.maplibregl-ctrl-attrib]:bg-surface/85! [&_.maplibregl-ctrl-attrib]:text-ink! [&_.maplibregl-ctrl-attrib_a]:text-ink! [&_.maplibregl-marker:has([aria-pressed=true])]:z-[2] [&_.maplibregl-marker:has([data-pin=big])]:z-[1] ${
+          inline
+            ? ""
+            : "[&_.maplibregl-ctrl-bottom-right]:mb-[calc(5.5rem+env(safe-area-inset-bottom))] [&_.maplibregl-ctrl-top-left]:mt-[4.5rem] lg:[&_.maplibregl-ctrl-top-left]:ml-[22rem]"
+        }`}
       />
       {view.showPlaces
         ? places.map((place) => {

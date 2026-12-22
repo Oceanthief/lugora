@@ -336,7 +336,7 @@ function SelectionCard({
  * os países usam as mesmas cores com outras faixas: a tabela ganha uma linha para eles. "Já estive"
  * é a cidade ou o país sem lugar registrado, por isso o 0.
  */
-function Legend({ levels, countryLevels }: { levels: readonly number[]; countryLevels: readonly number[] | null }) {
+export function Legend({ levels, countryLevels }: { levels: readonly number[]; countryLevels: readonly number[] | null }) {
   const rows: [label: string, levels: readonly number[]][] = countryLevels
     ? [
         [text.legendCity, levels],

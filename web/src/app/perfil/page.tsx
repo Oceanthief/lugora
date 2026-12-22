@@ -11,6 +11,7 @@ import { computeProfileStats, describeTravel, type TravelSummary } from "@/lib/s
 import { getPlacesToComplete } from "@/lib/supabase/complete-later";
 import { getMyMarkedCities } from "@/lib/supabase/marked-cities";
 import { getMyProfile } from "@/lib/supabase/profile";
+import { getProfileAxisMinVisits } from "@/lib/supabase/public-profile";
 import { getCurrentUser } from "@/lib/supabase/session";
 import { getMyVisitedPlaces } from "@/lib/supabase/visits";
 
@@ -48,7 +49,7 @@ async function ProfileContent() {
   // Só as visitas da própria pessoa: é ela quem está vendo, então todas contam,
   // inclusive as "só eu" e as que ainda não apareceram para os outros (seção 9.3).
   // As cidades marcadas em "Já estive" também são só dela.
-  const [places, markedCities] = await Promise.all([getMyVisitedPlaces(), getMyMarkedCities()]);
+  const [places, markedCities, minVisits] = await Promise.all([getMyVisitedPlaces(), getMyMarkedCities(), getProfileAxisMinVisits()]);
   const stats = computeProfileStats(places, markedCities);
   // "Completar depois" (seção 7.1): os lugares sem nenhuma foto.
   const toComplete = countPlacesToComplete(await getPlacesToComplete(user.id, places));
@@ -80,12 +81,21 @@ async function ProfileContent() {
         </div>
       </div>
       {/* O nome, a privacidade, os consentimentos, exportar os dados e excluir a conta. */}
-      <Link
-        href="/configuracoes"
-        className={`mt-4 flex min-h-11 items-center justify-center rounded-control border border-line px-4 text-sm font-semibold ${focusRing}`}
-      >
-        {text.settingsLink}
-      </Link>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <Link
+          href="/configuracoes"
+          className={`flex min-h-11 items-center justify-center rounded-control border border-line px-4 text-center text-sm font-semibold ${focusRing}`}
+        >
+          {text.settingsLink}
+        </Link>
+        {/* A visão pública do próprio perfil (seção 9.3): só o que os outros podem ver. */}
+        <Link
+          href={`/perfil/${profile.username}`}
+          className={`flex min-h-11 items-center justify-center rounded-control border border-line px-4 text-center text-sm font-semibold ${focusRing}`}
+        >
+          {text.viewAsOthers}
+        </Link>
+      </div>
 
       <h2 className="sr-only">{text.statsLabel}</h2>
       <dl className="mt-6 grid grid-cols-2 gap-3">
@@ -129,7 +139,7 @@ async function ProfileContent() {
 
       <div className="mt-3 rounded-card bg-glow p-4 text-on-glow">
         <h2 className="font-semibold">{text.travelerTitle}</h2>
-        <p className="mt-1">{travelText(describeTravel(stats), homeCity?.name)}</p>
+        <p className="mt-1">{travelText(describeTravel(stats, minVisits), minVisits, homeCity?.name)}</p>
       </div>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
@@ -148,10 +158,10 @@ async function ProfileContent() {
   );
 }
 
-function travelText(summary: TravelSummary, homeCityName = "sua cidade"): string {
+function travelText(summary: TravelSummary, minVisits: number, homeCityName = "sua cidade"): string {
   switch (summary.kind) {
     case "locked":
-      return text.travelShareLocked(summary.missing);
+      return text.travelShareLocked(summary.missing, minVisits);
     case "none":
       return text.travelShareNone(homeCityName);
     case "underOne":
