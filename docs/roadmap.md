@@ -410,7 +410,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 7: Fotos
 
-**Status:** em andamento desde 17/12/2026, em duas entregas; a Entrega 1 terminou em 22/12/2026 (PR #34), e a Entrega 2 está no PR #35 · **Tamanho:** M
+**Status:** concluída em 22/12/2026, em duas entregas (PRs #34 e #35) · **Tamanho:** M
 
 **Objetivo:** fotos nas visitas, com privacidade garantida e sem travar o registro rápido.
 
@@ -433,7 +433,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 - [x] Tela "Completar depois" (`/perfil/completar`): os lugares sem nenhuma foto, agrupados por cidade, com "Adicionar foto". A foto entra na visita mais recente ao lugar (decisão do Victor, 22/12/2026). A entrada fica no Perfil, com a conta dos lugares sem foto.
 - [x] A foto mais recente aparece no cartão do lugar no mapa, com a opção de tirá-la, depois de uma confirmação. A foto só é pedida quando o cartão abre.
-- [ ] Testar no celular e conferir na nuvem, só com leitura. Não há migração nesta entrega.
+- [x] Testado pelo Victor no celular, pelo preview, e conferido na nuvem, só com leitura. Não houve migração nesta entrega. Na nuvem, ficou a foto da Entrega 1, com os dois arquivos, e nenhum arquivo sem cadastro.
 
 **Aceite:** teste de aceitação 8 da seção 9.5 (arquivo salvo sem metadados), automatizado com uma foto de exemplo que tem GPS.
 

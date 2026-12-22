@@ -21,6 +21,9 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - O primeiro teste de fluxo achou um erro no Perfil: a consulta filtrava as fotos pela pessoa, mas essa coluna não sai pela API. O RLS já só entrega as fotos da própria pessoa; o filtro saiu.
   - Os prints mostraram o cartão do mapa e a tela nova nos dois temas, no celular e no computador.
   - Testes: 498 de lógica (13 novos) e 20 de fluxo (2 novos).
+  - No CI, o teste de fluxo do Quero ir falhou uma vez, sem relação com a entrega, e passou ao rodar de novo. Ficou anotado nos riscos do estado.
+  - Teste no celular, conferido na nuvem só com leitura: o Victor testou e funcionou. Na nuvem ficou a foto da Entrega 1, com os dois arquivos, e nenhum arquivo sem cadastro; nenhuma foto nova ficou salva depois do PR.
+  - **Entrega 2 concluída** (PR #35, merge pelo Claude com o CI verde). Com ela, a **Fatia 7 terminou**.
 
 ## 17/12/2026
 
