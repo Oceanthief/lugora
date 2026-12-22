@@ -1,7 +1,7 @@
 -- Fotos (seção 7.6, Fatia 7): só a dona envia, vê e tira as fotos das próprias visitas, até 3 por
 -- visita. O caminho no Storage vem do banco, e a pasta só aceita arquivo de foto cadastrada.
 begin;
-select plan(44);
+select plan(46);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@example.com'),
@@ -296,12 +296,13 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa","role":"authenticated"}';
 
-select isnt_empty(
+select throws_ok(
   format(
-    $$ delete from public.photos where id = %L returning id $$,
+    $$ delete from public.photos where id = %L $$,
     (select id from fx where label = 'foto_1')
   ),
-  'A tira a própria foto'
+  'P0001', 'photo_files_exist',
+  'a foto não sai do cadastro enquanto os arquivos dela estão no Storage'
 );
 select isnt_empty(
   format(
@@ -309,7 +310,14 @@ select isnt_empty(
     (select path from fx where label = 'foto_1'),
     (select thumbnail_path from fx where label = 'foto_1')
   ),
-  'e apaga os arquivos dela'
+  'A apaga os arquivos da própria foto'
+);
+select isnt_empty(
+  format(
+    $$ delete from public.photos where id = %L returning id $$,
+    (select id from fx where label = 'foto_1')
+  ),
+  'e depois tira a foto do cadastro'
 );
 select is_empty(
   $$ select name from storage.objects where bucket_id = 'photos' $$,
@@ -335,7 +343,15 @@ select throws_ok(
   'o arquivo de uma foto tirada não volta'
 );
 
--- A visita sai, as fotos vão junto
+-- A visita sai, as fotos vão junto, mesmo com os arquivos ainda no Storage: o banco apagando sozinho
+-- não passa pela trava da API.
+select lives_ok(
+  format(
+    $$ insert into storage.objects (bucket_id, name, owner_id) values ('photos', %L, 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') $$,
+    (select path from fx where label = 'foto_privada')
+  ),
+  'A guarda o arquivo da foto da visita "só eu"'
+);
 reset role;
 delete from public.visits where id = '77777777-0000-4000-8000-00000000000b';
 select is(
@@ -345,10 +361,9 @@ select is(
 );
 
 -- O gatilho roda com as permissões de quem envia
-select is(
-  (select prosecdef from pg_catalog.pg_proc where proname = 'prepare_photo'),
-  false,
-  'o gatilho das fotos não tem as permissões do dono'
+select is_empty(
+  $$ select proname from pg_catalog.pg_proc where proname in ('prepare_photo', 'keep_photo_with_files') and prosecdef $$,
+  'os gatilhos das fotos não têm as permissões do dono'
 );
 
 select * from finish();

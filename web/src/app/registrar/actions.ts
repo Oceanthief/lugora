@@ -273,8 +273,8 @@ export async function closeTrip(tripId: string, screenUserId: string): Promise<C
 export type RemovePhotoResult = { ok: true } | { ok: false; failed?: boolean; sessionChanged?: boolean };
 
 /**
- * "Tirar a foto": sai do cadastro e do Storage. O banco só deixa tirar a própria. O cadastro sai
- * primeiro; se o arquivo não sair depois, ele fica sem uso, mas ninguém o alcança.
+ * "Tirar a foto": sai do Storage e do cadastro. O banco só deixa tirar a própria e só tira o cadastro
+ * depois que os arquivos saíram; assim, o limite de fotos por visita vale também para o espaço.
  */
 export async function removePhoto(photoId: string, screenUserId: string): Promise<RemovePhotoResult> {
   const session = await signedUpUser(screenUserId);
@@ -282,14 +282,14 @@ export async function removePhoto(photoId: string, screenUserId: string): Promis
   if (!isUuid(photoId)) return { ok: false, failed: true };
 
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("photos")
-    .delete()
-    .eq("id", photoId)
-    .select("path, thumbnail_path")
-    .maybeSingle();
-  if (error || !data) return { ok: false, failed: true };
+  const { data: photo } = await supabase.from("photos").select("path, thumbnail_path").eq("id", photoId).maybeSingle();
+  if (!photo) return { ok: false, failed: true };
 
-  await supabase.storage.from(PHOTOS_BUCKET).remove([data.path, data.thumbnail_path]);
-  return { ok: true };
+  const { error: storageError } = await supabase.storage
+    .from(PHOTOS_BUCKET)
+    .remove([photo.path, photo.thumbnail_path]);
+  if (storageError) return { ok: false, failed: true };
+
+  const { error } = await supabase.from("photos").delete().eq("id", photoId);
+  return error ? { ok: false, failed: true } : { ok: true };
 }

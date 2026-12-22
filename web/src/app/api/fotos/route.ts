@@ -116,7 +116,7 @@ export async function POST(request: Request) {
   ]);
 
   if (photoUpload.error || thumbnailUpload.error) {
-    // Desfaz o que entrou: a foto sai do cadastro e do Storage.
+    // Desfaz o que entrou, nesta ordem: o banco só tira o cadastro depois que os arquivos saem.
     await bucket.remove([row.path, row.thumbnail_path]);
     await supabase.from("photos").delete().eq("id", row.id);
     return fail("failed");

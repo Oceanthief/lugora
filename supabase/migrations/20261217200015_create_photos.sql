@@ -112,6 +112,33 @@ create policy photos_delete_own on public.photos
   for delete to authenticated
   using (user_id = (select auth.uid()));
 
+-- Pela API, a foto só sai do cadastro depois que os arquivos dela saem do Storage. Sem isso, daria
+-- para cadastrar, subir, tirar só o cadastro e repetir: os arquivos ficariam, e o limite de fotos
+-- por visita não valeria para o espaço ocupado. O banco apagando sozinho (uma visita ou uma conta
+-- que sai) não passa por aqui. Roda com as permissões de quem tira: só enxerga os próprios arquivos.
+create function private.keep_photo_with_files()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if current_user = 'authenticated'
+    and exists (
+      select 1 from storage.objects as object
+      where object.bucket_id = 'photos'
+        and object.name in (old.path, old.thumbnail_path)
+    )
+  then
+    raise exception 'photo_files_exist';
+  end if;
+  return old;
+end;
+$$;
+
+create trigger photos_keep_with_files
+  before delete on public.photos
+  for each row execute function private.keep_photo_with_files();
+
 revoke all on table public.photos from anon, authenticated;
 -- user_id vem do padrão (auth.uid()); o caminho, a ordem e a data, do banco. A data de envio não sai
 -- pela API: revelaria a hora do registro, como em visits.
