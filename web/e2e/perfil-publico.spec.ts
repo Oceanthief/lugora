@@ -15,9 +15,16 @@ import {
 
 // Fatia 8, Entrega 2: o perfil de outra pessoa mostra só o que ela pode ver (seção 9.3).
 
-/** Registra uma visita e volta ao estado "Visita salva". */
+/**
+ * Registra uma visita e volta ao estado "Visita salva". O Registrar fica
+ * guardado na memória: se o painel da visita anterior ainda estiver aberto,
+ * "Registrar outra visita" devolve o formulário.
+ */
 async function registerVisit(page: Page, query: string, name: string, visibility?: string) {
   await goTo(page, "/registrar");
+  const again = page.getByRole("button", { name: "Registrar outra visita" });
+  await expect(page.getByLabel("Lugar", { exact: true }).or(again).first()).toBeVisible();
+  if (await again.isVisible()) await again.click();
   await choosePlace(page, query, name);
   await chooseChip(page, "4,0");
   if (visibility) await chooseChip(page, visibility);
