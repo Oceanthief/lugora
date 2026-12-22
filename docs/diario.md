@@ -10,7 +10,7 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - O caminho dos arquivos virou uma coluna calculada pelo banco: o primeiro jeito, com o gatilho, obrigava o app a mandar um caminho que o banco ia trocar.
   - A foto de exemplo dos testes é sintética, com data e GPS em cima de um lugar fictício. Um teste de fluxo a envia direto à rota, sem passar pela redução do navegador, e confere o arquivo salvo (teste de aceitação 8).
   - Os prints mostraram as miniaturas redondas, com o canto dos botões; passaram a usar o canto dos cartões.
-  - A revisão de segurança automática, depois do push, achou um jeito de passar do limite de fotos pela API: cadastrar, subir os arquivos, tirar só o cadastro e repetir. Corrigido antes da nuvem: o cadastro só sai depois dos arquivos.
+  - A revisão de segurança automática, depois do push, achou um jeito de passar do limite de fotos pela API: cadastrar, subir os arquivos, tirar só o cadastro e repetir. Corrigido antes da nuvem: o cadastro só sai depois dos arquivos. Uma segunda rodada achou a brecha de um envio e uma exclusão no mesmo instante; os dois passaram a pegar a mesma trava, conferida com duas conexões ao mesmo tempo no banco local.
   - Testes: 602 de banco (46 novos), 485 de lógica (24 novos) e 18 de fluxo (4 novos).
 
 ## 17/12/2026

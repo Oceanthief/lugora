@@ -362,8 +362,8 @@ select is(
 
 -- O gatilho roda com as permissões de quem envia
 select is_empty(
-  $$ select proname from pg_catalog.pg_proc where proname in ('prepare_photo', 'keep_photo_with_files') and prosecdef $$,
-  'os gatilhos das fotos não têm as permissões do dono'
+  $$ select proname from pg_catalog.pg_proc where proname in ('prepare_photo', 'keep_photo_with_files', 'can_upload_photo_file', 'photo_lock_key') and prosecdef $$,
+  'as funções das fotos não têm as permissões do dono'
 );
 
 select * from finish();

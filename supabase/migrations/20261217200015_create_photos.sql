@@ -116,12 +116,26 @@ create policy photos_delete_own on public.photos
 -- para cadastrar, subir, tirar só o cadastro e repetir: os arquivos ficariam, e o limite de fotos
 -- por visita não valeria para o espaço ocupado. O banco apagando sozinho (uma visita ou uma conta
 -- que sai) não passa por aqui. Roda com as permissões de quem tira: só enxerga os próprios arquivos.
+--
+-- Um envio e uma exclusão ao mesmo tempo não se enxergam, porque nenhum dos dois terminou. Por isso,
+-- os dois pegam a mesma trava da foto (advisory lock, que dura até o fim da transação): quem chega
+-- depois espera o outro terminar e só então confere.
+create function private.photo_lock_key(p_photo_id text)
+returns bigint
+language sql
+immutable
+set search_path = ''
+as $$
+  select pg_catalog.hashtextextended('photos:' || p_photo_id, 0);
+$$;
+
 create function private.keep_photo_with_files()
 returns trigger
 language plpgsql
 set search_path = ''
 as $$
 begin
+  perform pg_catalog.pg_advisory_xact_lock(private.photo_lock_key(old.id::text));
   if current_user = 'authenticated'
     and exists (
       select 1 from storage.objects as object
@@ -162,16 +176,31 @@ create policy photos_objects_select_own on storage.objects
   );
 
 -- Só entra arquivo que tem uma foto cadastrada antes, com o mesmo caminho: assim, o limite de fotos
--- por visita também vale para os arquivos, e ninguém enche a pasta por fora do app.
+-- por visita também vale para os arquivos, e ninguém enche a pasta por fora do app. A conferência pega
+-- a trava da foto antes (a mesma da exclusão, acima) e só então procura o cadastro.
+create function private.can_upload_photo_file(p_name text)
+returns boolean
+language plpgsql
+volatile
+set search_path = ''
+as $$
+begin
+  -- "<pessoa>/<visita>/<foto>.webp" ou "<foto>-mini.webp": o id da foto são os 36 primeiros caracteres
+  -- do nome. Trava compartilhada: a foto e a miniatura sobem juntas sem esperar uma pela outra.
+  perform pg_catalog.pg_advisory_xact_lock_shared(private.photo_lock_key(left(split_part(p_name, '/', 3), 36)));
+  return exists (
+    select 1 from public.photos as photo
+    where p_name in (photo.path, photo.thumbnail_path)
+  );
+end;
+$$;
+
 create policy photos_objects_insert_own on storage.objects
   for insert to authenticated
   with check (
     bucket_id = 'photos'
     and (storage.foldername(name))[1] = (select auth.uid())::text
-    and exists (
-      select 1 from public.photos as photo
-      where objects.name in (photo.path, photo.thumbnail_path)
-    )
+    and private.can_upload_photo_file(name)
   );
 
 -- Sem política de update: um arquivo enviado não é trocado por outro.

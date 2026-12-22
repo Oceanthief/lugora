@@ -40,7 +40,7 @@ Também pesou um fato dos celulares: o Android novo e o iPhone (na foto tirada n
   - Um gatilho confere se a visita é da pessoa, aplica o limite de 3 fotos (`photo_max_per_visit`), põe a posição e desliga a galeria em visita que não é pública.
   - A pasta `photos` do Storage é privada e só aceita WebP de até 2 MB. Cada pessoa só mexe na própria pasta, e só entra arquivo de foto já cadastrada. Os links das fotos são temporários (1 hora).
   - A foto não muda depois de enviada. Errou: tira e envia de novo.
-  - Pela API, a foto só sai do cadastro depois que os arquivos dela saem do Storage. Sem essa trava, daria para cadastrar, subir, tirar só o cadastro e repetir, e o limite de 3 fotos não valeria para o espaço ocupado (achado da revisão de segurança automática).
+  - Pela API, a foto só sai do cadastro depois que os arquivos dela saem do Storage. Sem essa trava, daria para cadastrar, subir, tirar só o cadastro e repetir, e o limite de 3 fotos não valeria para o espaço ocupado (achado da revisão de segurança automática). Um envio e uma exclusão ao mesmo tempo pegam a mesma trava da foto (advisory lock): quem chega depois espera e só então confere. Testado com duas conexões ao mesmo tempo, nos dois sentidos.
 
 ## Consequências
 
