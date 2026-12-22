@@ -16,7 +16,7 @@
 | 4.3 "Quero ir" de verdade (curta) | **Concluída** em 16/12/2026 (PR #27, merge pelo Claude com o CI verde). A lista usa dados reais e só a dona vê. Testada pelo Victor no celular, pelo preview. 370 testes de banco, 370 de lógica e 7 de fluxo. |
 | 5 Lugares novos e sinalizações | **Concluída** em 16/12/2026, em duas entregas: criar lugar (PR #29) e informar problema (PR #30), com merge pelo Claude e o CI verde. O Victor testou no celular, e o lugar criado, as visitas e o aviso foram conferidos na nuvem. 507 testes de banco, 401 de lógica e 11 de fluxo. |
 | 6 Cidades já visitadas e abas do mapa | **Concluída** em 17/12/2026, em três entregas, com merge pelo Claude e o CI verde: "Já estive" (PR #31), visual novo do mapa (PR #32) e mapa de países (PR #33). O Victor testou as três no celular, e o que ele gravou foi conferido na nuvem. 554 testes de banco, 454 de lógica, 179 do pipeline e 14 de fluxo. |
-| 7 Fotos | **Em andamento** desde 17/12/2026, em duas entregas: foto no registro e "Completar depois". A **Entrega 1** está pronta no PR #34 e espera o SQL aprovado, a migração na nuvem e o teste no celular. |
+| 7 Fotos | **Em andamento** desde 17/12/2026, em duas entregas: foto no registro e "Completar depois". A **Entrega 1**, foto no registro, terminou em 22/12/2026 (PR #34, merge pelo Claude com o CI verde): testada pelo Victor no celular e conferida na nuvem. 602 testes de banco, 485 de lógica e 18 de fluxo. Falta a **Entrega 2**. |
 | 8 a 10 | A fazer. |
 
 
@@ -40,7 +40,9 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-- **#34** (rascunho), Fatia 7, Entrega 1: foto no registro. Antes do merge: o Victor aprova o SQL (`create_photos`), o Claude aplica a migração na nuvem, o Victor põe o endereço do preview no Turnstile (`lugora-git-fatia-07-fotos-no-registro-oceanthief.vercel.app`) e testa no celular.
+Nenhum.
+
+Em 22/12/2026 entrou na `main` o #34 (Fatia 7, Entrega 1), com merge pelo Claude e o CI verde. A branch `fatia/07-fotos-no-registro` continua no GitHub: o preview dela, já liberado no Turnstile, é a entrada da homologação até a próxima entrega. A `fatia/06-mapa-de-paises` não é mais necessária.
 
 Em 17/12/2026 entraram na `main` o #31, o #32 e o #33 (as três entregas da Fatia 6), com merge pelo Claude e o CI verde. A branch `fatia/06-mapa-de-paises` continua no GitHub: o preview dela é a entrada da homologação até a próxima fatia. A `fatia/06-visual-do-mapa` não é mais necessária.
 
@@ -130,7 +132,7 @@ O GPS da foto só sugere lugares para quem ligou "Localização precisa do celul
 
 ## Próximos passos, em ordem
 
-1. **Fatia 7** (fotos): fechar a Entrega 1 (PR #34): SQL aprovado, migração na nuvem, Turnstile, teste no celular, conferência na nuvem e merge. Depois, a Entrega 2, "Completar depois" e a foto no cartão do mapa.
+1. **Fatia 7** (fotos), Entrega 2: a tela "Completar depois" e a foto no cartão do lugar no mapa, com a opção de tirá-la. Hoje a foto só aparece logo depois de salvar a visita.
 2. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
 3. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
 4. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.

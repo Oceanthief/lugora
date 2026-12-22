@@ -1,6 +1,6 @@
 # 0017. Envio de fotos: o navegador reduz, o servidor limpa
 
-- **Status:** proposta
+- **Status:** aceita
 - **Data:** 2026-12-22
 
 ## Contexto

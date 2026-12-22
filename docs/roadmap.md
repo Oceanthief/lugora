@@ -410,7 +410,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 7: Fotos
 
-**Status:** em andamento desde 17/12/2026, em duas entregas · **Tamanho:** M
+**Status:** em andamento desde 17/12/2026, em duas entregas; a Entrega 1 terminou em 22/12/2026 (PR #34) · **Tamanho:** M
 
 **Objetivo:** fotos nas visitas, com privacidade garantida e sem travar o registro rápido.
 
@@ -427,7 +427,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 - [x] Até 3 fotos por visita, até 10 MB cada (`photo_max_per_visit` e `photo_max_upload_mb`). Texto alternativo opcional, até 250 letras.
 - [x] Campo `show_in_gallery` (consentimento por foto), já pensando na galeria da Fase 2: ligado em visita pública, e o banco desliga nas outras.
 - [x] Sugestões da foto: a data entra no campo, e o GPS lista os lugares perto de onde ela foi tirada, só com o consentimento de localização (decisão do Victor, 17/12/2026).
-- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
+- [x] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular. Na nuvem, a pasta `photos` está privada, com as seis regras de acesso e os dois gatilhos, e o banco segue com 357 MB. No celular, o Victor enviou uma foto e testou a remoção: ficou 1 foto, com a foto e a miniatura em WebP (a maior com 95 KB), e nenhum arquivo sem cadastro.
 
 **Entrega 2, "Completar depois":**
 

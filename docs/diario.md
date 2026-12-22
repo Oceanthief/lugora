@@ -12,6 +12,10 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - Os prints mostraram as miniaturas redondas, com o canto dos botões; passaram a usar o canto dos cartões.
   - A revisão de segurança automática, depois do push, achou um jeito de passar do limite de fotos pela API: cadastrar, subir os arquivos, tirar só o cadastro e repetir. Corrigido antes da nuvem: o cadastro só sai depois dos arquivos. Uma segunda rodada achou a brecha de um envio e uma exclusão no mesmo instante; os dois passaram a pegar a mesma trava, conferida com duas conexões ao mesmo tempo no banco local.
   - Testes: 602 de banco (46 novos), 485 de lógica (24 novos) e 18 de fluxo (4 novos).
+  - O projeto da nuvem estava pausado pelo plano grátis, depois de dias sem uso; o Victor clicou em "Resume project", e os dados voltaram intactos.
+  - Nuvem: o Victor aprovou o SQL e o Claude aplicou a migração `create_photos`. Conferido só com leitura: a pasta privada, as seis regras de acesso, os dois gatilhos e os limites; o banco segue com 357 MB.
+  - Teste no celular, conferido na nuvem só com leitura: 1 foto, com a foto e a miniatura em WebP, e nenhum arquivo sem cadastro. O Victor perguntou por que a foto não aparece no lugar, no mapa: isso é da Entrega 2.
+  - **Entrega 1 concluída** (PR #34, merge pelo Claude com o CI verde).
 
 ## 17/12/2026
 
