@@ -115,8 +115,9 @@ port = 54324
 # sender_name = "Admin"
 
 [storage]
-# Desligado para poupar memória (PC com 7,7 GB). Religar na Fatia 7 (fotos).
-enabled = false
+# Ligado desde a Fatia 7 (fotos). A pasta das fotos e as regras dela ficam numa migração, para valer
+# também na nuvem.
+enabled = true
 # The maximum file size allowed (e.g. "5MB", "500KB").
 file_size_limit = "50MiB"
 
@@ -128,12 +129,14 @@ file_size_limit = "50MiB"
 # objects_path = "./images"
 
 # Allow connections via S3 compatible clients
+# Desligado: o app envia pela API do Storage, com a sessão da pessoa.
 [storage.s3_protocol]
-enabled = true
+enabled = false
 
 # Image transformation API is available to Supabase Pro plan.
-# [storage.image_transformation]
-# enabled = true
+# Desligado: o app gera a miniatura no servidor (sharp), e o contêiner extra gastaria memória.
+[storage.image_transformation]
+enabled = false
 
 # Store analytical data in S3 for running ETL jobs over Iceberg Catalog
 # This feature is only available on the hosted platform.

@@ -1,5 +1,5 @@
 begin;
-select plan(8);
+select plan(10);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@example.com');
@@ -40,6 +40,18 @@ select is(
   (select value from public.app_parameters where key = 'map_country_levels'),
   '[1, 2, 11, 31]'::jsonb,
   'faixas dos países: 1, 2 a 10, 11 a 30, 31 ou mais'
+);
+
+-- Fotos (seção 7.6).
+select is(
+  (select value from public.app_parameters where key = 'photo_max_per_visit'),
+  '3'::jsonb,
+  'até 3 fotos por visita'
+);
+select is(
+  (select value from public.app_parameters where key = 'photo_max_upload_mb'),
+  '10'::jsonb,
+  'até 10 MB por foto escolhida no aparelho'
 );
 
 select * from finish();

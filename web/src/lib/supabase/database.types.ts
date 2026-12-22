@@ -211,6 +211,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"photos": {
+                  Row: {
+                    "alt_text": string | null,"created_at": string,"height": number,"id": string,"path": string,"position": number,"show_in_gallery": boolean,"thumbnail_path": string,"user_id": string,"visit_id": string,"width": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt_text"?: string | null,"created_at"?: string,"height": number,"id"?: string,"path"?: never,"position"?: number,"show_in_gallery"?: boolean,"thumbnail_path"?: never,"user_id"?: string,"visit_id": string,"width": number
+                  }
+                  Update: {
+                    "alt_text"?: string | null,"created_at"?: string,"height"?: number,"id"?: string,"path"?: never,"position"?: number,"show_in_gallery"?: boolean,"thumbnail_path"?: never,"user_id"?: string,"visit_id"?: string,"width"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "photos_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "photos_visit_id_fkey"
+      columns: ["visit_id"]
+isOneToOne: false
+      referencedRelation: "visits"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"place_confirmations": {
                   Row: {
                     "effective_at": string,"place_id": string
