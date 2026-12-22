@@ -41,7 +41,7 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-- **#36** (Entrega 1 da Fatia 8), em rascunho: Configurações, exportar os dados e excluir a conta. Traz a migração `20261222190052_account_settings`, que espera a aprovação do SQL pelo Victor antes de ir para a nuvem.
+- **#36** (Entrega 1 da Fatia 8), em rascunho: Configurações, exportar os dados e excluir a conta. A migração `20261222190052_account_settings` foi aplicada na nuvem em 22/12/2026, com o SQL aprovado pelo Victor. Falta o teste no celular.
 
 Em 22/12/2026 entraram na `main` o #34 e o #35 (as duas entregas da Fatia 7), com merge pelo Claude e o CI verde. A branch `fatia/07-completar-depois` continua no GitHub: o preview dela, já liberado no Turnstile, é a entrada da homologação até a próxima fatia. A `fatia/07-fotos-no-registro` e a `fatia/06-mapa-de-paises` não são mais necessárias.
 
@@ -139,7 +139,7 @@ O GPS da foto só sugere lugares para quem ligou "Localização precisa do celul
 
 ## Próximos passos, em ordem
 
-1. **Fatia 8, Entrega 1 (PR #36):** o Victor aprova o SQL; o Claude confere a permissão na nuvem, aplica a migração e confere só com leitura. Depois, o preview da branch entra no Turnstile, o Victor testa no celular e o Claude faz o merge.
+1. **Fatia 8, Entrega 1 (PR #36):** a migração já está na nuvem. Falta o Victor liberar o preview da branch no Turnstile e testar no celular; depois, o Claude confere a nuvem só com leitura e faz o merge.
 2. **Decisão do Victor, pendente:** a página do lugar (`/lugar/[id]`) está no glossário e nos testes de aceitação 1, 6 e 9 da seção 9.5, mas em nenhuma fatia do roadmap. Falta decidir onde ela entra.
 3. **Ideias do Viajantes App** (site de turismo de natureza visto em 22/12/2026): "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares ("aceita pet"). Esperam o Victor dizer se viram registro com a skill `ideia`.
 4. **Fatia 8, Entregas 2 e 3:** o perfil público e o visual do perfil.
@@ -151,7 +151,7 @@ O GPS da foto só sugere lugares para quem ligou "Localização precisa do celul
 
 ## Riscos conhecidos
 
-- **Fotos e excluir conta:** excluir uma conta apagava as fotos do banco, mas não os arquivos do Storage (ADR 0017). A Entrega 1 da Fatia 8 resolve ([ADR 0018](decisoes/0018-exportar-e-excluir-a-conta.md)): os arquivos saem antes da conta, e o banco recusa a exclusão enquanto houver arquivo. Sai desta lista quando a migração entrar na nuvem.
+- **Fotos e excluir conta:** excluir uma conta apagava as fotos do banco, mas não os arquivos do Storage (ADR 0017). A Entrega 1 da Fatia 8 resolve ([ADR 0018](decisoes/0018-exportar-e-excluir-a-conta.md)): os arquivos saem antes da conta, e o banco recusa a exclusão enquanto houver arquivo. A migração já está na nuvem; sai desta lista com o merge do PR #36.
 - **Arquivos de foto sem cadastro:** a API do Storage ainda permite, com precisão e mexendo direto nela, deixar arquivos sem cadastro na própria pasta (ADR 0017). A cada conferência da nuvem, contar os arquivos da pasta `photos` sem foto cadastrada; antes de abrir ao público, limpar.
 - **GPS das fotos no celular:** o Android novo e o iPhone (na foto tirada na hora) às vezes tiram o GPS antes de entregar a foto ao navegador. Aí, o app só sugere a data.
 - **Teste instável do Quero ir:** no CI do #35, o teste de fluxo do Quero ir falhou uma vez e passou ao rodar de novo. Ao entrar de novo logo depois de sair da conta, a ida para `/entrar` foi interrompida por outra ida para `/perfil`. Se voltar a falhar, olhar o `signOut` dos testes de fluxo.

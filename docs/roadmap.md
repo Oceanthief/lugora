@@ -468,7 +468,8 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 - [x] Visibilidade padrão das visitas novas, mostrar a cidade no perfil e os consentimentos opcionais, incluindo retirar o de localização, que a busca usa desde a Fatia 3 (seção 9.1). Cada consentimento vale pela resposta mais recente, na versão atual da política (`set_consent`).
 - [x] Exportar meus dados: um arquivo JSON com tudo o que é da pessoa, e as fotos como links que valem por 24 horas ([ADR 0018](decisoes/0018-exportar-e-excluir-a-conta.md)).
 - [x] Excluir a conta, digitando o @ para confirmar: os arquivos das fotos saem primeiro, depois a conta e tudo o que é dela. Os lugares que a pessoa criou ficam, sem o nome dela.
-- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
+- [x] A Política de Privacidade aponta para as Configurações e passa a citar as fotos.
+- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular. A migração está na nuvem desde 22/12/2026: as quatro funções só atendem quem está logado, a API não muda mais o @ nem a cidade, e o banco segue com 357 MB. Falta o teste no celular.
 
 **Entrega 2, perfil público:**
 
