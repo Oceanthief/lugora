@@ -2,6 +2,7 @@ import "server-only";
 
 import { toSaoPauloDate } from "@/lib/format";
 import { DEFAULT_CITY_LEVELS, DEFAULT_COUNTRY_LEVELS, isLevelList } from "@/lib/map-levels";
+import { DEFAULT_MAX_PHOTOS, DEFAULT_MAX_UPLOAD_MB } from "@/lib/photos";
 import { DEFAULT_MAX_OCCASIONS, isVisibility, type Visibility } from "@/lib/visit-draft";
 import { toMyVisitedPlace, type MyVisitedPlace } from "@/lib/visited-places";
 
@@ -11,17 +12,29 @@ export type VisitSettings = {
   /** O padrão do perfil (seção 7.5). Lugar sensível nasce "só eu" de todo jeito. */
   defaultVisibility: Visibility;
   maxOccasions: number;
+  /** Fotos por visita e o tamanho máximo de cada uma no aparelho, em MB (seção 7.6). */
+  maxPhotos: number;
+  maxUploadMb: number;
 };
 
 export async function getVisitSettings(userId: string): Promise<VisitSettings> {
   const supabase = await createClient();
-  const [{ data: profile }, { data: parameter }] = await Promise.all([
+  const [{ data: profile }, { data: parameters }] = await Promise.all([
     supabase.from("profiles_private").select("default_visibility").eq("user_id", userId).maybeSingle(),
-    supabase.from("app_parameters").select("value").eq("key", "visit_max_tags").maybeSingle(),
+    supabase
+      .from("app_parameters")
+      .select("key, value")
+      .in("key", ["visit_max_tags", "photo_max_per_visit", "photo_max_upload_mb"]),
   ]);
+  const parameter = (key: string, fallback: number) => {
+    const value = parameters?.find((row) => row.key === key)?.value;
+    return typeof value === "number" && value > 0 ? value : fallback;
+  };
   return {
     defaultVisibility: isVisibility(profile?.default_visibility) ? profile.default_visibility : "public",
-    maxOccasions: typeof parameter?.value === "number" ? parameter.value : DEFAULT_MAX_OCCASIONS,
+    maxOccasions: parameter("visit_max_tags", DEFAULT_MAX_OCCASIONS),
+    maxPhotos: parameter("photo_max_per_visit", DEFAULT_MAX_PHOTOS),
+    maxUploadMb: parameter("photo_max_upload_mb", DEFAULT_MAX_UPLOAD_MB),
   };
 }
 

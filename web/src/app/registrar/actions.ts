@@ -12,6 +12,7 @@ import {
   type PlaceFlagOutcome,
 } from "@/lib/place-flags";
 import { isValidPosition, PLACE_SEARCH_MIN_LENGTH, toPlaceResult, type PlaceResult, type Position } from "@/lib/places";
+import { PHOTOS_BUCKET } from "@/lib/supabase/photos";
 import { createClient } from "@/lib/supabase/server";
 import { signedUpUser } from "@/lib/supabase/signed-up-user";
 import { getOpenTrip, getVisitSettings } from "@/lib/supabase/visits";
@@ -266,5 +267,29 @@ export async function closeTrip(tripId: string, screenUserId: string): Promise<C
   if (error) return { ok: false, failed: true };
 
   refresh();
+  return { ok: true };
+}
+
+export type RemovePhotoResult = { ok: true } | { ok: false; failed?: boolean; sessionChanged?: boolean };
+
+/**
+ * "Tirar a foto": sai do cadastro e do Storage. O banco só deixa tirar a própria. O cadastro sai
+ * primeiro; se o arquivo não sair depois, ele fica sem uso, mas ninguém o alcança.
+ */
+export async function removePhoto(photoId: string, screenUserId: string): Promise<RemovePhotoResult> {
+  const session = await signedUpUser(screenUserId);
+  if (!("user" in session)) return { ok: false, ...session };
+  if (!isUuid(photoId)) return { ok: false, failed: true };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("photos")
+    .delete()
+    .eq("id", photoId)
+    .select("path, thumbnail_path")
+    .maybeSingle();
+  if (error || !data) return { ok: false, failed: true };
+
+  await supabase.storage.from(PHOTOS_BUCKET).remove([data.path, data.thumbnail_path]);
   return { ok: true };
 }
