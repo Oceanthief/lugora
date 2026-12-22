@@ -140,6 +140,7 @@ O GPS da foto só sugere lugares para quem ligou "Localização precisa do celul
 ## Riscos conhecidos
 
 - **Fotos e excluir conta:** excluir uma conta apaga as fotos do banco, mas não os arquivos do Storage. A tela de excluir conta, antes de o app abrir ao público, precisa apagá-los (ADR 0017).
+- **Arquivos de foto sem cadastro:** a API do Storage ainda permite, com precisão e mexendo direto nela, deixar arquivos sem cadastro na própria pasta (ADR 0017). A cada conferência da nuvem, contar os arquivos da pasta `photos` sem foto cadastrada; antes de abrir ao público, limpar.
 - **GPS das fotos no celular:** o Android novo e o iPhone (na foto tirada na hora) às vezes tiram o GPS antes de entregar a foto ao navegador. Aí, o app só sugere a data.
 - **Espaço no plano grátis:** o banco da nuvem tem 500 MB e já usa 357 MB (17/12/2026), quase tudo nos contornos de cidades e países. Os contornos do mapa de países ficam num arquivo do app, fora do banco (ADR 0016).
 - **Captcha e branches novas:** as variáveis da Vercel valem para todo preview, mas o widget do Turnstile só aceita os endereços cadastrados. No preview de uma branch nova, o login fica bloqueado até o endereço dela entrar no widget.
