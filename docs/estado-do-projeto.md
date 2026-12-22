@@ -17,7 +17,7 @@
 | 5 Lugares novos e sinalizações | **Concluída** em 16/12/2026, em duas entregas: criar lugar (PR #29) e informar problema (PR #30), com merge pelo Claude e o CI verde. O Victor testou no celular, e o lugar criado, as visitas e o aviso foram conferidos na nuvem. 507 testes de banco, 401 de lógica e 11 de fluxo. |
 | 6 Cidades já visitadas e abas do mapa | **Concluída** em 17/12/2026, em três entregas, com merge pelo Claude e o CI verde: "Já estive" (PR #31), visual novo do mapa (PR #32) e mapa de países (PR #33). O Victor testou as três no celular, e o que ele gravou foi conferido na nuvem. 554 testes de banco, 454 de lógica, 179 do pipeline e 14 de fluxo. |
 | 7 Fotos | **Concluída** em 22/12/2026, em duas entregas, com merge pelo Claude e o CI verde: foto no registro (PR #34) e "Completar depois" com a foto no cartão do mapa (PR #35). O Victor testou as duas no celular, e a nuvem foi conferida só com leitura. 602 testes de banco, 498 de lógica e 20 de fluxo. |
-| 8 Perfil, estatísticas e privacidade | **Em andamento** desde 22/12/2026, em três entregas: Configurações e direitos da LGPD (Entrega 1, PR #36 em rascunho), perfil público (Entrega 2) e visual do perfil (Entrega 3). As decisões do Victor estão abaixo e no roadmap. |
+| 8 Perfil, estatísticas e privacidade | **Em andamento** desde 22/12/2026, em três entregas. A **Entrega 1** (Configurações e direitos da LGPD) entrou na `main` em 22/12/2026 (PR #36, merge pelo Claude com o CI verde, só com os testes automáticos, por decisão do Victor; o teste no celular não foi feito). Faltam o perfil público (Entrega 2) e o visual do perfil (Entrega 3). As decisões do Victor estão abaixo e no roadmap. 647 testes de banco, 514 de lógica e 23 de fluxo. |
 | 9 e 10 | A fazer. |
 
 
@@ -41,7 +41,9 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-- **#36** (Entrega 1 da Fatia 8), em rascunho: Configurações, exportar os dados e excluir a conta. A migração `20261222190052_account_settings` foi aplicada na nuvem em 22/12/2026, com o SQL aprovado pelo Victor. Falta o teste no celular.
+- **#37** (rascunho, só documentação): a [pesquisa de 22/12/2026](pesquisas/2026-12-22-viajantes-app-e-concorrentes.md) sobre o Viajantes App, os concorrentes e a base de Juiz de Fora. Espera a leitura do Victor.
+
+Em 22/12/2026 entrou na `main` o #36 (Entrega 1 da Fatia 8), com merge pelo Claude e o CI verde, **só com os testes automáticos**, por decisão do Victor. A migração `20261222190052_account_settings` já estava na nuvem, com o SQL aprovado. O teste no celular não foi feito: o preview da `fatia/08-configuracoes` ainda não está no Turnstile. A branch continua no GitHub.
 
 Em 22/12/2026 entraram na `main` o #34 e o #35 (as duas entregas da Fatia 7), com merge pelo Claude e o CI verde. A branch `fatia/07-completar-depois` continua no GitHub: o preview dela, já liberado no Turnstile, é a entrada da homologação até a próxima fatia. A `fatia/07-fotos-no-registro` e a `fatia/06-mapa-de-paises` não são mais necessárias.
 
@@ -139,10 +141,10 @@ O GPS da foto só sugere lugares para quem ligou "Localização precisa do celul
 
 ## Próximos passos, em ordem
 
-1. **Fatia 8, Entrega 1 (PR #36):** a migração já está na nuvem. Falta o Victor liberar o preview da branch no Turnstile e testar no celular; depois, o Claude confere a nuvem só com leitura e faz o merge.
+1. **Fatia 8, Entrega 2 (perfil público):** propor o plano ao Victor e começar. O teste da Entrega 1 no celular (Configurações, baixar os dados, excluir uma conta de teste) fica junto com o da Entrega 2, no preview da branch nova, depois de liberá-lo no Turnstile.
 2. **Decisão do Victor, pendente:** a página do lugar (`/lugar/[id]`) está no glossário e nos testes de aceitação 1, 6 e 9 da seção 9.5, mas em nenhuma fatia do roadmap. Falta decidir onde ela entra.
 3. **Ideias do Viajantes App** (site de turismo de natureza visto em 22/12/2026): "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares ("aceita pet"). Esperam o Victor dizer se viram registro com a skill `ideia`.
-4. **Fatia 8, Entregas 2 e 3:** o perfil público e o visual do perfil.
+4. **Fatia 8, Entrega 3:** o visual do perfil. Antes dela, a decisão sobre `/lugar/[id]`.
 5. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
 6. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
 7. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
@@ -151,7 +153,7 @@ O GPS da foto só sugere lugares para quem ligou "Localização precisa do celul
 
 ## Riscos conhecidos
 
-- **Fotos e excluir conta:** excluir uma conta apagava as fotos do banco, mas não os arquivos do Storage (ADR 0017). A Entrega 1 da Fatia 8 resolve ([ADR 0018](decisoes/0018-exportar-e-excluir-a-conta.md)): os arquivos saem antes da conta, e o banco recusa a exclusão enquanto houver arquivo. A migração já está na nuvem; sai desta lista com o merge do PR #36.
+- **Entrega 1 da Fatia 8 sem teste no celular:** as Configurações, o download dos dados e a exclusão da conta entraram na `main` só com os testes automáticos (23 de fluxo, no Chrome do CI). No celular, conferir: trocar o nome, mudar a visibilidade padrão, ligar e desligar um consentimento, baixar o arquivo JSON e excluir uma conta de teste (não a do Victor), vendo na nuvem que não sobrou linha nem arquivo. Fazer junto com o teste da Entrega 2.
 - **Arquivos de foto sem cadastro:** a API do Storage ainda permite, com precisão e mexendo direto nela, deixar arquivos sem cadastro na própria pasta (ADR 0017). A cada conferência da nuvem, contar os arquivos da pasta `photos` sem foto cadastrada; antes de abrir ao público, limpar.
 - **GPS das fotos no celular:** o Android novo e o iPhone (na foto tirada na hora) às vezes tiram o GPS antes de entregar a foto ao navegador. Aí, o app só sugere a data.
 - **Teste instável do Quero ir:** no CI do #35, o teste de fluxo do Quero ir falhou uma vez e passou ao rodar de novo. Ao entrar de novo logo depois de sair da conta, a ida para `/entrar` foi interrompida por outra ida para `/perfil`. Se voltar a falhar, olhar o `signOut` dos testes de fluxo.
