@@ -16,7 +16,8 @@
 | 4.3 "Quero ir" de verdade (curta) | **Concluída** em 16/12/2026 (PR #27, merge pelo Claude com o CI verde). A lista usa dados reais e só a dona vê. Testada pelo Victor no celular, pelo preview. 370 testes de banco, 370 de lógica e 7 de fluxo. |
 | 5 Lugares novos e sinalizações | **Concluída** em 16/12/2026, em duas entregas: criar lugar (PR #29) e informar problema (PR #30), com merge pelo Claude e o CI verde. O Victor testou no celular, e o lugar criado, as visitas e o aviso foram conferidos na nuvem. 507 testes de banco, 401 de lógica e 11 de fluxo. |
 | 6 Cidades já visitadas e abas do mapa | **Concluída** em 17/12/2026, em três entregas, com merge pelo Claude e o CI verde: "Já estive" (PR #31), visual novo do mapa (PR #32) e mapa de países (PR #33). O Victor testou as três no celular, e o que ele gravou foi conferido na nuvem. 554 testes de banco, 454 de lógica, 179 do pipeline e 14 de fluxo. |
-| 7 a 10 | A fazer. |
+| 7 Fotos | **Em andamento** desde 17/12/2026, em duas entregas: foto no registro e "Completar depois". A **Entrega 1** está pronta no PR #34 e espera o SQL aprovado, a migração na nuvem e o teste no celular. |
+| 8 a 10 | A fazer. |
 
 
 **Verificação da Fatia 4 no PC (04/12/2026):**
@@ -39,7 +40,7 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-Nenhum.
+- **#34** (rascunho), Fatia 7, Entrega 1: foto no registro. Antes do merge: o Victor aprova o SQL (`create_photos`), o Claude aplica a migração na nuvem, o Victor põe o endereço do preview no Turnstile (`lugora-git-fatia-07-fotos-no-registro-oceanthief.vercel.app`) e testa no celular.
 
 Em 17/12/2026 entraram na `main` o #31, o #32 e o #33 (as três entregas da Fatia 6), com merge pelo Claude e o CI verde. A branch `fatia/06-mapa-de-paises` continua no GitHub: o preview dela é a entrada da homologação até a próxima fatia. A `fatia/06-visual-do-mapa` não é mais necessária.
 
@@ -96,6 +97,10 @@ Um lugar que nunca teve visita no Lugora só fecha com 2 avisos de pessoas difer
 
 Estão no [ADR 0016](decisoes/0016-mapa-de-paises.md). Na aba Viagens, a cor de cada país conta os lugares visitados em viagem, os mesmos que a lista mostra embaixo dele.
 
+## Decisão sobre o GPS das fotos (17/12/2026)
+
+O GPS da foto só sugere lugares para quem ligou "Localização precisa do celular", o mesmo consentimento do "Perto de você". Sem ele, a foto sugere só a data. A posição não é guardada.
+
 ## Decisões dos protótipos
 
 **Visual, em 16/12/2026.** Os detalhes estão em [identidade.md](design/identidade.md#direções-das-próximas-telas).
@@ -125,7 +130,7 @@ Estão no [ADR 0016](decisoes/0016-mapa-de-paises.md). Na aba Viagens, a cor de 
 
 ## Próximos passos, em ordem
 
-1. **Fatia 7** (fotos): ler a fatia e as seções que ela cita e propor um plano curto ao Victor.
+1. **Fatia 7** (fotos): fechar a Entrega 1 (PR #34): SQL aprovado, migração na nuvem, Turnstile, teste no celular, conferência na nuvem e merge. Depois, a Entrega 2, "Completar depois" e a foto no cartão do mapa.
 2. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
 3. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
 4. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
@@ -134,6 +139,8 @@ Estão no [ADR 0016](decisoes/0016-mapa-de-paises.md). Na aba Viagens, a cor de 
 
 ## Riscos conhecidos
 
+- **Fotos e excluir conta:** excluir uma conta apaga as fotos do banco, mas não os arquivos do Storage. A tela de excluir conta, antes de o app abrir ao público, precisa apagá-los (ADR 0017).
+- **GPS das fotos no celular:** o Android novo e o iPhone (na foto tirada na hora) às vezes tiram o GPS antes de entregar a foto ao navegador. Aí, o app só sugere a data.
 - **Espaço no plano grátis:** o banco da nuvem tem 500 MB e já usa 357 MB (17/12/2026), quase tudo nos contornos de cidades e países. Os contornos do mapa de países ficam num arquivo do app, fora do banco (ADR 0016).
 - **Captcha e branches novas:** as variáveis da Vercel valem para todo preview, mas o widget do Turnstile só aceita os endereços cadastrados. No preview de uma branch nova, o login fica bloqueado até o endereço dela entrar no widget.
 - **Certificado do banco:** o script `pipelines/preparar-nuvem.ps1` exige conexão criptografada, mas não confere o certificado do servidor (`verify-full`). Para a produção (Fatia 10), baixar o certificado do Supabase e conferir.

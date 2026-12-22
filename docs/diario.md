@@ -2,6 +2,16 @@
 
 O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada curta por sessão, com links para PRs e documentos. O retrato de agora fica em [estado-do-projeto.md](estado-do-projeto.md).
 
+## 22/12/2026
+
+- **Fatia 7 começou**, com o plano aprovado pelo Victor em duas entregas: foto no registro e "Completar depois". A **Entrega 1** está pronta no PR #34 (rascunho) e espera o SQL aprovado, a migração na nuvem e o teste no celular.
+  - Decisão do Victor: o GPS da foto segue o consentimento de localização. Sem ele, só a data é sugerida.
+  - A Vercel recusa pedidos acima de 4,5 MB, e uma foto de celular passa disso. Por isso, o navegador lê a data e o GPS e reduz a foto; o servidor recodifica em WebP com o `sharp` e confere que não sobrou metadado ([ADR 0017](decisoes/0017-envio-de-fotos.md)).
+  - O caminho dos arquivos virou uma coluna calculada pelo banco: o primeiro jeito, com o gatilho, obrigava o app a mandar um caminho que o banco ia trocar.
+  - A foto de exemplo dos testes é sintética, com data e GPS em cima de um lugar fictício. Um teste de fluxo a envia direto à rota, sem passar pela redução do navegador, e confere o arquivo salvo (teste de aceitação 8).
+  - Os prints mostraram as miniaturas redondas, com o canto dos botões; passaram a usar o canto dos cartões.
+  - Testes: 600 de banco (44 novos), 485 de lógica (24 novos) e 18 de fluxo (4 novos).
+
 ## 17/12/2026
 
 - **Entrega 3 da Fatia 6 concluída** (PR #33, merge pelo Claude com o CI verde): o mapa de países. Com ela, a **Fatia 6 terminou**.
