@@ -463,6 +463,12 @@ isOneToOne: false
               "id": string,"is_verified": boolean,"place_id": string,"publish_on": string,"visibility": string
             }[]
                            },
+"delete_my_account":
+{ Args: { "p_username": string }; Returns: undefined
+                           },
+"export_my_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "flag_place":
 { Args: { "p_kind": string,"p_place_id": string,"p_suggested_category"?: string }; Returns: undefined
                            },
@@ -473,6 +479,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "city_id": string,"country_code": string,"country_name": string,"is_territory": boolean,"latitude": number,"longitude": number,"name": string,"state": string,"visited_year": number
             }[]
+                           },
+"my_photo_files":
+{ Args: Record<PropertyKey, never>; Returns: string[]
                            },
 "my_visit_publish_on":
 { Args: { "p_visit_id": string }; Returns: string
@@ -504,6 +513,9 @@ isOneToOne: false
 { Args: { "p_query": string }; Returns: {
               "country_code": string,"country_name": string,"id": string,"name": string,"state": string
             }[]
+                           },
+"set_consent":
+{ Args: { "p_granted": boolean,"p_purpose": string }; Returns: undefined
                            },
 "similar_places":
 { Args: { "p_latitude": number,"p_longitude": number,"p_name": string }; Returns: {

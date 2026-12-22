@@ -1,5 +1,5 @@
 begin;
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@example.com'),
@@ -48,13 +48,10 @@ select throws_ok(
   $$ update public.profiles set id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc' where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$,
   '42501', null, 'A não troca o id do próprio perfil'
 );
+-- O @ não muda depois do cadastro (decisão de 15/12/2026, Fatia 8).
 select throws_ok(
-  $$ update public.profiles set username = 'Com Espaco' where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$,
-  '23514', null, 'o @ só aceita minúsculas, números e sublinhado'
-);
-select throws_ok(
-  $$ update public.profiles set username = 'pessoa_b' where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$,
-  '23505', null, 'duas pessoas não têm o mesmo @'
+  $$ update public.profiles set username = 'novo_a' where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$,
+  '42501', null, 'A não muda o próprio @ depois do cadastro'
 );
 select throws_ok(
   $$ insert into public.profiles (id, name, username) values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'Falsa', 'falsa') $$,
@@ -98,6 +95,16 @@ select results_eq(
 select isnt_empty(
   $$ select id from public.profiles where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$,
   'o perfil de A continua existindo'
+);
+
+-- As regras do @ valem também para quem passa por cima do RLS, como a função do cadastro.
+select throws_ok(
+  $$ update public.profiles set username = 'Com Espaco' where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$,
+  '23514', null, 'o @ só aceita minúsculas, números e sublinhado'
+);
+select throws_ok(
+  $$ update public.profiles set username = 'pessoa_b' where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$,
+  '23505', null, 'duas pessoas não têm o mesmo @'
 );
 
 -- Sem login
