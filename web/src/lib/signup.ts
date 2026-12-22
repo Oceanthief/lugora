@@ -74,12 +74,19 @@ export function isValidUsername(username: string): boolean {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** O nome não fica em branco e tem até 80 caracteres. Vale no cadastro e nas Configurações. */
+export function validateName(name: string): "nameRequired" | "nameTooLong" | null {
+  const trimmed = name.trim();
+  if (!trimmed) return "nameRequired";
+  if (trimmed.length > NAME_MAX_LENGTH) return "nameTooLong";
+  return null;
+}
+
 export function validateSignup(draft: SignupDraft): SignupErrors {
   const errors: SignupErrors = {};
 
-  const name = draft.name.trim();
-  if (!name) errors.name = "nameRequired";
-  else if (name.length > NAME_MAX_LENGTH) errors.name = "nameTooLong";
+  const nameError = validateName(draft.name);
+  if (nameError) errors.name = nameError;
 
   if (!isValidUsername(draft.username)) errors.username = "usernameInvalid";
   if (!UUID.test(draft.cityId)) errors.city = "cityRequired";
