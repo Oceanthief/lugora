@@ -30,8 +30,8 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 4.3 | "Quero ir" de verdade (curta) | Salvar um lugar com o link de onde você viu, e só você ver a lista | P | 4 | concluída |
 | 5 | Lugares novos e sinalizações | Criar um lugar e sinalizar "fechou" | M | 4 | concluída |
 | 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | concluída |
-| 7 | Fotos | Foto salva sem metadados e "completar depois" | M | 4 | em andamento |
-| 8 | Perfil, estatísticas e privacidade | O próprio perfil e o perfil visto por outra pessoa | G | 6, 7 | a fazer |
+| 7 | Fotos | Foto salva sem metadados e "completar depois" | M | 4 | concluída |
+| 8 | Perfil, estatísticas e privacidade | O próprio perfil e o perfil visto por outra pessoa | G | 6, 7 | em andamento |
 | 9 | Seguir e feed | Seguir alguém e ver só o que é permitido | M | 8 | a fazer |
 | 10 | Atualização da base e preparação do beta | O app no ar, instalado no celular | G | 9 | a fazer |
 
@@ -445,7 +445,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 8: Perfil, estatísticas e privacidade
 
-**Status:** a fazer · **Tamanho:** G
+**Status:** em andamento desde 22/12/2026, em três entregas · **Tamanho:** G
 
 **Objetivo:** o perfil como vitrine pessoal, sem vazar o que a pessoa escondeu, e os direitos da LGPD funcionando.
 
@@ -453,21 +453,42 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Ler antes:** [7.12 Perfil de viajante](visao/07-regras/12-perfil-de-viajante.md) · [9. Privacidade (9.1 e 9.3)](visao/09-privacidade-seguranca-e-lgpd.md) · [7.4 Mapa](visao/07-regras/04-mapa.md)
 
+**Decisões do Victor (22/12/2026):**
+
+- **Capa:** automática. É a foto do primeiro favorito, e quem vê o perfil só a vê se puder ver essa foto. Sem foto, uma faixa de cor.
+- **Aba Listas:** fica para a Fase 2, junto com as listas públicas.
+- **Selo "1º a registrar":** entra agora, no banco e no Diário do perfil, com a regra do teste de aceitação 9.
+
 **Tarefas:**
 
-- [ ] Perfil próprio × perfil público (9.3): mapa público grosso, `show_home_city` desligado por padrão, eixo Onde depois de 10 visitas.
-- [ ] Configurações: visibilidade padrão, mostrar cidade, consentimentos, incluindo retirar o de localização, que a busca usa desde a Fatia 3 (seção 9.1).
-- [ ] Exportar meus dados (JSON) e excluir conta, incluindo as fotos no armazenamento.
-- [ ] Funções de agregados que aplicam a regra "só o que quem vê pode ver", fora do schema `public` (ADR 0005).
-- [ ] Visual do perfil escolhido na Fatia 4.1: topo com capa, favoritos, e as abas Diário (lista por mês), Listas e Quero ir. A aba Quero ir só aparece para a dona, porque a lista é privada. [Detalhes](design/identidade.md#perfil-fatia-8).
+**Entrega 1, Configurações e direitos da LGPD:**
+
+- [x] Tela de Configurações (`/configuracoes`), com a entrada no Perfil.
+- [x] Editar o nome do perfil, com as mesmas validações do cadastro (ideia 5, decisão de 15/12/2026). O nome de usuário e a cidade de residência não mudam depois do cadastro: o banco deixa de aceitar a mudança pela API.
+- [x] Visibilidade padrão das visitas novas, mostrar a cidade no perfil e os consentimentos opcionais, incluindo retirar o de localização, que a busca usa desde a Fatia 3 (seção 9.1). Cada consentimento vale pela resposta mais recente, na versão atual da política (`set_consent`).
+- [x] Exportar meus dados: um arquivo JSON com tudo o que é da pessoa, e as fotos como links que valem por 24 horas ([ADR 0018](decisoes/0018-exportar-e-excluir-a-conta.md)).
+- [x] Excluir a conta, digitando o @ para confirmar: os arquivos das fotos saem primeiro, depois a conta e tudo o que é dela. Os lugares que a pessoa criou ficam, sem o nome dela.
+- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
+
+**Entrega 2, perfil público:**
+
+- [ ] Perfil de outra pessoa (`/perfil/[username]`), só para quem está logado.
+- [ ] Perfil próprio × perfil público (9.3): números só com as visitas que quem vê pode ver; mapa público grosso, de cidades e países, sem os pontos dos lugares e sem as cidades marcadas; o rótulo da cidade só com `show_home_city` ligado; eixo Onde depois de 10 visitas visíveis.
+- [ ] Funções de agregados que aplicam a regra "só o que quem vê pode ver", num lugar só e fora do schema `public` (ADR 0005), com um ADR novo.
+- [ ] Reservar os nomes de usuário `completar` e `ja-estive`, que já são rotas do perfil. Antes, conferir na nuvem se alguém os usa.
+
+**Entrega 3, visual do perfil:**
+
+- [ ] Visual do perfil escolhido na Fatia 4.1: topo com capa, favoritos, e as abas Diário (lista por mês) e Quero ir. A aba Quero ir só aparece para a dona, porque a lista é privada. No computador, o topo vira uma coluna fixa à esquerda. [Detalhes](design/identidade.md#perfil-fatia-8).
 - [ ] Capa, bio e quatro lugares favoritos (decisão de 04/12/2026, Fatia 4.1). Quem vê o perfil de outra pessoa só vê os favoritos que vêm de visitas que pode ver.
-- [ ] Editar o nome do perfil, com as mesmas validações do cadastro (ideia 5, decisão de 15/12/2026). O nome de usuário e a cidade de residência não mudam depois do cadastro.
+- [ ] As fotos no Diário, para quem pode ver a visita.
+- [ ] Selo "1º a registrar" no Diário. Em visita que os outros não podem ver, eles não veem o selo (teste de aceitação 9).
 
 **Aceite:** testes de aceitação 7 e 9 da seção 9.5, mais:
 
-- Dada a exclusão de conta, então não sobra nenhuma linha nem arquivo do usuário.
+- Dada a exclusão de conta, então não sobra nenhuma linha nem arquivo do usuário. Automatizado na Entrega 1, no pgTAP e no teste de fluxo.
 
-**Fora do escopo:** eixo Como (Fase 3), sequência semanal (Fase 2).
+**Fora do escopo:** eixo Como (Fase 3), sequência semanal (Fase 2), aba Listas (Fase 2, decisão de 22/12/2026).
 
 **Você vai aprender:** privacidade por desenho; agregação segura; como atender os direitos do titular na prática.
 

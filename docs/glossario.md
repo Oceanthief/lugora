@@ -95,6 +95,14 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | tipo (sinalização) | `kind` | `closed_permanently`, `closed_temporarily`, `moved`, `wrong_category`, `duplicate`, `not_exists` |
 | visitavel / sensivel | `is_visitable` / `is_sensitive` | |
 
+## Direitos do titular (seção 9.1)
+
+| Documento | Código | Observação |
+| --- | --- | --- |
+| Exportar meus dados | `export_my_data()` e `GET /api/meus-dados` | um arquivo JSON com tudo o que é da pessoa; as fotos vêm como links que valem por 24 horas (ADR 0018) |
+| Excluir conta | `delete_my_account(@)` | só depois que os arquivos listados por `my_photo_files()` saem do Storage (ADR 0018) |
+| Dar ou retirar um consentimento | `set_consent(finalidade, aceito)` | grava a resposta na versão atual da política |
+
 ## Eventos (seção 12)
 
 | Documento | Código |
@@ -169,7 +177,7 @@ Só no banco, sem ícone nem nome na tela: `labor_union`, `political_organizatio
 
 ## Rotas do app (português, porque são interface)
 
-`/mapa` · `/feed` · `/registrar` · `/quero-ir` · `/perfil` · `/perfil/ja-estive` · `/perfil/[username]` · `/lugar/[id]` · `/configuracoes` · `/entrar` · `/cadastro` · `/cadastro/ja-estive` · `/privacidade` · `/sobre` · `/estilos` (temporária, Fatia 1)
+`/mapa` · `/feed` · `/registrar` · `/quero-ir` · `/perfil` · `/perfil/ja-estive` · `/perfil/completar` · `/perfil/[username]` · `/lugar/[id]` · `/configuracoes` · `/conta-excluida` · `/entrar` · `/cadastro` · `/cadastro/ja-estive` · `/privacidade` · `/sobre` · `/estilos` (temporária, Fatia 1)
 
 ## Termos da interface
 
