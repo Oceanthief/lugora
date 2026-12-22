@@ -641,6 +641,7 @@ export const strings = {
           "A data em que você confirmou ter 18 anos ou mais.",
           "Sua resposta a cada consentimento, com a versão desta política.",
           "As visitas que você registrar, com a visibilidade que você escolher.",
+          "As fotos das suas visitas, sem os metadados do arquivo, com a descrição, se você escrever uma. Por enquanto, só você vê.",
           "Os lugares da sua lista Quero ir, com o link de onde você viu, se você colar um. Só você vê.",
           "As cidades que você marcar em Já estive, com o ano, se você escolher um. Só você vê.",
           "Os lugares que você criar. Passado o prazo de publicação da visita, mesmo que ela seja “só eu”, eles aparecem para todo mundo, sem dizer que foi você. Se você excluir a conta, eles continuam, sem ligação com você.",
@@ -654,7 +655,7 @@ export const strings = {
       },
       {
         title: "O que é opcional",
-        text: "Você escolhe no cadastro e pode retirar cada um quando quiser:",
+        text: "Você escolhe no cadastro e pode mudar cada um quando quiser, em Configurações:",
         items: [
           "Localização precisa do celular: para sugerir lugares perto de você e confirmar que você esteve lá.",
           "E-mails: novidades do Lugora. O código de acesso não depende disso.",
@@ -668,7 +669,7 @@ export const strings = {
       },
       {
         title: "Seus direitos",
-        text: "Você pode ver, corrigir, exportar e excluir os seus dados, inclusive as fotos. As telas para isso, e para retirar um consentimento, chegam antes de o app abrir ao público.",
+        text: "Em Configurações, no seu perfil, você corrige o nome, dá ou retira cada consentimento, baixa um arquivo com os seus dados e exclui a conta, inclusive as fotos. No arquivo, as fotos vêm como links que valem por 24 horas.",
         items: [],
       },
       {
