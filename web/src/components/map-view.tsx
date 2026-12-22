@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { closeTrip } from "@/app/registrar/actions";
 import { CategoryIcon } from "@/components/category-icon";
 import { ClosedBadge } from "@/components/place-option";
+import { PlacePhoto } from "@/components/place-photo";
 import { RatingPill } from "@/components/rating-pill";
 import { Confirmable } from "@/components/saved-visit";
 import { cityName, selectionKey, VisitMap, type MapSelection, type VisitMapHandle } from "@/components/visit-map";
@@ -233,7 +234,7 @@ export function MapView({
         ) : null}
       </div>
 
-      {shown ? <SelectionCard selection={shown} onClose={close} /> : null}
+      {shown ? <SelectionCard selection={shown} userId={userId} onClose={close} /> : null}
     </>
   );
 }
@@ -253,7 +254,15 @@ function stillInTab(
  * O que foi tocado no mapa: no celular, embaixo; no computador, à direita
  * (identidade.md). Ao abrir, o foco vai para o título; Esc fecha.
  */
-function SelectionCard({ selection, onClose }: { selection: MapSelection; onClose: () => void }) {
+function SelectionCard({
+  selection,
+  userId,
+  onClose,
+}: {
+  selection: MapSelection;
+  userId: string;
+  onClose: () => void;
+}) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const key = selectionKey(selection);
 
@@ -273,21 +282,25 @@ function SelectionCard({ selection, onClose }: { selection: MapSelection; onClos
     <div className={`pointer-events-none absolute inset-x-4 ${aboveAttribution} z-20 mx-auto max-w-sm lg:inset-x-auto lg:top-20 lg:right-4 lg:bottom-auto lg:w-96`}>
       <section aria-labelledby="map-selection" className={`${card} relative`}>
         {selection.kind === "place" ? (
-          <div className="flex items-start gap-3 pr-10">
-            <CategoryIcon category={selection.place.category} />
-            <div className="min-w-0 flex-1">
-              <h2 id="map-selection" ref={titleRef} tabIndex={-1} className="text-lg leading-tight font-semibold break-words outline-none">
-                {selection.place.name}
-              </h2>
-              <p className="text-sm text-ink-muted">{categoryLabel(selection.place.category)}</p>
-              <p className="mt-2 text-sm text-ink-muted">{text.visitedOn(formatVisitDate(selection.place.lastVisitedOn))}</p>
-              {selection.place.visitCount > 1 ? (
-                <p className="text-sm text-ink-muted">{text.visits(selection.place.visitCount)}</p>
-              ) : null}
-              {selection.place.isClosed ? <ClosedBadge /> : null}
+          <>
+            <div className="flex items-start gap-3 pr-10">
+              <CategoryIcon category={selection.place.category} />
+              <div className="min-w-0 flex-1">
+                <h2 id="map-selection" ref={titleRef} tabIndex={-1} className="text-lg leading-tight font-semibold break-words outline-none">
+                  {selection.place.name}
+                </h2>
+                <p className="text-sm text-ink-muted">{categoryLabel(selection.place.category)}</p>
+                <p className="mt-2 text-sm text-ink-muted">{text.visitedOn(formatVisitDate(selection.place.lastVisitedOn))}</p>
+                {selection.place.visitCount > 1 ? (
+                  <p className="text-sm text-ink-muted">{text.visits(selection.place.visitCount)}</p>
+                ) : null}
+                {selection.place.isClosed ? <ClosedBadge /> : null}
+              </div>
+              <RatingPill rating={selection.place.rating} />
             </div>
-            <RatingPill rating={selection.place.rating} />
-          </div>
+            {/* A chave faz cada lugar começar do zero, sem a foto do lugar anterior. */}
+            <PlacePhoto key={selection.place.id} placeId={selection.place.id} placeName={selection.place.name} userId={userId} />
+          </>
         ) : (
           <div className="flex items-start gap-3 pr-10">
             {selection.kind === "city" ? <LevelSwatch level={selection.city.level} /> : <MarkedSwatch />}
