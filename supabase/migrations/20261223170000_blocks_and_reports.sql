@@ -347,8 +347,15 @@ begin
     select profile.id into owner_id from public.profiles as profile where profile.id = new.target_id;
   elsif new.target_type = 'visit' then
     select visit.user_id into owner_id from public.visits as visit where visit.id = new.target_id;
+  elsif new.target_type = 'photo' then
+    -- A API não lê photos.user_id; a dona vem pela visita, com a mesma política.
+    select visit.user_id into owner_id
+      from public.photos as photo
+      join public.visits as visit on visit.id = photo.visit_id
+     where photo.id = new.target_id;
   else
-    select photo.user_id into owner_id from public.photos as photo where photo.id = new.target_id;
+    -- Tipo desconhecido: deixa o check da tabela recusar.
+    return new;
   end if;
 
   if owner_id is null then

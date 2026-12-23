@@ -18,7 +18,7 @@ test("denunciar o perfil, bloquear a pessoa (some do feed e do /perfil) e desblo
   await goTo(pageA, "/registrar");
   await choosePlace(pageA, "lanchonete teste e2e", "Lanchonete Teste E2E");
   await chooseChip(pageA, "4,0");
-  await chooseChip(pageA, "Público");
+  await chooseChip(pageA, "Pública");
   await visible(pageA.getByRole("button", { name: "Salvar visita" })).click();
   const saved = pageA.getByRole("region", { name: "Visita salva" });
   await saved.getByRole("button", { name: "Publicar agora" }).click();
