@@ -519,7 +519,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 - [x] Coluna `profiles.is_private`, mudada só pela dona, com o interruptor "Perfil privado" nas Configurações. Os @ `seguindo` e `seguidores` ficam reservados.
 - [x] Botão "Seguir / Pedir para seguir / Deixar de seguir / Cancelar pedido" no perfil de outra pessoa; números de seguir nos dois perfis (função `follow_counts`); listas `/perfil/seguindo` e `/perfil/seguidores`, com os pedidos para responder; "Encontrar pessoas" no Feed, pelo nome ou pelo @.
 - [x] Teste de aceitação 3 no banco e no fluxo: B não segue A e não vê; C segue e vê; o pedido pendente não libera nada.
-- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
+- [x] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor. A migração `20261223125240_follow_users` está na nuvem desde 23/12/2026, aplicada por ele com `npx supabase db push --remote`. A Entrega 1 entrou na `main` em 23/12/2026 (PR #41), só com os testes automáticos. O teste no celular fica para o preview desta branch, quando entrar no Turnstile.
 
 **Entrega 2, feed e "Em alta":**
 
