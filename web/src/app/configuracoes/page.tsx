@@ -4,9 +4,11 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { BioSettings, ConsentSettings, NameSettings, PrivacySettings } from "@/components/account-settings";
+import { BlockedPeople } from "@/components/blocked-people";
 import { DeleteAccount } from "@/components/delete-account";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { strings } from "@/content/pt-BR";
+import { getBlockedPeople } from "@/lib/supabase/moderation";
 import { getCurrentUser } from "@/lib/supabase/session";
 import { getAccountSettings } from "@/lib/supabase/settings";
 
@@ -35,7 +37,7 @@ async function SettingsContent() {
   const user = await getCurrentUser();
   if (!user) return <SignInPrompt title={text.signedOutTitle} text={text.signedOutText} action={text.signIn} />;
 
-  const settings = await getAccountSettings(user.id);
+  const [settings, blocked] = await Promise.all([getAccountSettings(user.id), getBlockedPeople()]);
   if (!settings) redirect("/cadastro");
 
   return (
@@ -56,6 +58,7 @@ async function SettingsContent() {
           isPrivate={settings.isPrivate}
         />
         <ConsentSettings userId={user.id} consents={settings.consents} />
+        <BlockedPeople userId={user.id} people={blocked} />
 
         <section aria-labelledby="settings-data" className="rounded-card bg-surface p-4">
           <h2 id="settings-data" className="font-semibold">

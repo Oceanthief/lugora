@@ -125,7 +125,7 @@ async function FeedContent({ searchParams }: { searchParams: SearchParams }) {
             {items.map((item, index) => (
               <Fragment key={item.id}>
                 <li>
-                  <FeedCard item={item} eager={index === 0} />
+                  <FeedCard item={item} eager={index === 0} userId={user.id} />
                 </li>
                 {/* No celular, o "Em alta" entra depois da segunda visita; no computador, fica ao lado. */}
                 {index === TRENDING_AFTER - 1 ||

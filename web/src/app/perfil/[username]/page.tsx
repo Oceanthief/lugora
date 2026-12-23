@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Diary } from "@/components/diary";
 import { FavoritesRow } from "@/components/favorites-row";
 import { FollowButton } from "@/components/follow-button";
+import { ModerationMenu } from "@/components/moderation-menu";
 import { ProfileHeader } from "@/components/profile-header";
 import { PublicMap } from "@/components/public-map";
 import { SignInPrompt } from "@/components/sign-in-prompt";
@@ -134,15 +135,24 @@ async function PublicProfileContent({ params }: { params: Params }) {
           {isPrivate ? <span className="font-medium text-ink-muted">{text.privateTag}</span> : null}
         </p>
         {isOwn ? null : (
-          <div className="mt-3">
-            {/* A chave com as duas pessoas faz outra conta, no mesmo aparelho, começar do zero. */}
-            <FollowButton
-              key={`${user.id}:${profile.userId}`}
+          <div className="mt-3 flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              {/* A chave com as duas pessoas faz outra conta, no mesmo aparelho, começar do zero. */}
+              <FollowButton
+                key={`${user.id}:${profile.userId}`}
+                userId={user.id}
+                targetUserId={profile.userId}
+                targetName={profile.name}
+                isPrivate={isPrivate}
+                initialState={followState}
+              />
+            </div>
+            {/* Denunciar e bloquear, em qualquer perfil (seção 7.13). */}
+            <ModerationMenu
+              key={`moderation:${user.id}:${profile.userId}`}
               userId={user.id}
-              targetUserId={profile.userId}
-              targetName={profile.name}
-              isPrivate={isPrivate}
-              initialState={followState}
+              person={{ id: profile.userId, name: profile.name }}
+              items={[{ target: "profile", id: profile.userId, label: strings.moderation.reportProfile }]}
             />
           </div>
         )}
