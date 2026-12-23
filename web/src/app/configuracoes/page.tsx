@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { ConsentSettings, NameSettings, PrivacySettings } from "@/components/account-settings";
+import { BioSettings, ConsentSettings, NameSettings, PrivacySettings } from "@/components/account-settings";
 import { DeleteAccount } from "@/components/delete-account";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { strings } from "@/content/pt-BR";
@@ -48,6 +48,7 @@ async function SettingsContent() {
       {/* A chave com a pessoa faz outra conta, no mesmo aparelho, começar do zero. */}
       <div key={user.id} className="mt-4 flex flex-col gap-3">
         <NameSettings userId={user.id} name={settings.name} username={settings.username} homeCity={settings.homeCity} />
+        <BioSettings userId={user.id} bio={settings.bio} />
         <PrivacySettings
           userId={user.id}
           defaultVisibility={settings.defaultVisibility}

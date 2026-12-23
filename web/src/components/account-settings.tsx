@@ -5,6 +5,7 @@
 import { useState, useTransition } from "react";
 
 import {
+  updateBio,
   updateConsent,
   updateDefaultVisibility,
   updateName,
@@ -13,6 +14,7 @@ import {
 } from "@/app/configuracoes/actions";
 import { softChipClass } from "@/components/chip-styles";
 import { strings } from "@/content/pt-BR";
+import { BIO_MAX_LENGTH } from "@/lib/profile-visual";
 import { NAME_MAX_LENGTH, OPTIONAL_PURPOSES, type OptionalPurpose } from "@/lib/signup";
 import { VISIBILITY_OPTIONS, type Visibility } from "@/lib/visit-draft";
 
@@ -258,6 +260,70 @@ export function ConsentSettings({
         ))}
       </div>
       <StatusText status={status} />
+    </section>
+  );
+}
+
+/** A bio do perfil (identidade.md, "Perfil"): opcional, curta, e qualquer pessoa logada lê. */
+export function BioSettings({ userId, bio }: { userId: string; bio: string | null }) {
+  const [value, setValue] = useState(bio ?? "");
+  const [error, setError] = useState<keyof typeof text.errors | null>(null);
+  const [status, setStatus] = useState<"idle" | "saved" | "failed">("idle");
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <section aria-labelledby="settings-bio" className={card}>
+      <h2 id="settings-bio" className="font-semibold">
+        {text.bioTitle}
+      </h2>
+      <form
+        className="mt-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (pending) return;
+          setStatus("idle");
+          setError(null);
+          startTransition(async () => {
+            const result = await updateBio(value, userId);
+            if (!result.ok && "error" in result) {
+              setError(result.error);
+              return;
+            }
+            setStatus(handled(result) ? "saved" : "failed");
+          });
+        }}
+      >
+        <label htmlFor="settings-bio-field" className="font-medium">
+          {text.bio}
+        </label>
+        <textarea
+          id="settings-bio-field"
+          value={value}
+          rows={3}
+          maxLength={BIO_MAX_LENGTH}
+          onChange={(event) => {
+            setValue(event.target.value);
+            setStatus("idle");
+          }}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "settings-bio-error" : "settings-bio-note"}
+          className={`${fieldClass} py-3`}
+        />
+        {error ? (
+          <p id="settings-bio-error" className="mt-2 text-sm font-medium text-danger">
+            {text.errors[error]}
+          </p>
+        ) : null}
+        <p id="settings-bio-note" className="mt-2 text-sm text-ink-muted">
+          {text.bioHint}
+        </p>
+        <button type="submit" aria-disabled={pending} className={`mt-3 ${secondaryButton}`}>
+          {pending ? text.savingBio : text.saveBio}
+        </button>
+        <p role="status" className={`mt-2 text-sm ${status === "failed" ? "font-medium text-danger" : "text-ink-muted"}`}>
+          {status === "saved" ? text.bioSaved : status === "failed" ? text.failed : ""}
+        </p>
+      </form>
     </section>
   );
 }
