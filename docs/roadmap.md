@@ -547,7 +547,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 10: Atualização da base e preparação do beta
 
-**Status:** a fazer · **Tamanho:** G
+**Status:** em andamento (desde 23/12/2026, em cinco entregas) · **Tamanho:** G
 
 **Objetivo:** deixar o app pronto para as primeiras pessoas de verdade.
 
@@ -555,15 +555,17 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Ler antes:** [10. Arquitetura (atualização incremental e atribuição)](visao/10-arquitetura-e-stack.md) · [12. Métricas](visao/12-metricas-do-produto.md) · [11. Fase 0](visao/11-fase-0-plano-do-teste-concierge.md) · [9.1 LGPD](visao/09-privacidade-seguranca-e-lgpd.md)
 
+**Decisões do Victor (23/12/2026), com o plano aprovado em cinco entregas:** (1) métricas e páginas públicas; (2) atualização incremental do Overture; (3) login e e-mail (SMTP com domínio próprio, limites do login, login com Google); (4) produção e aceite; (5) importar a Fase 0. A Fase 0 ainda não aconteceu: a fatia fecha com o importador pronto e testado com dados fictícios, e a importação real vira item do portão do beta. O domínio é compra do Victor; o contato dos termos é um e-mail do projeto, no domínio. O plano grátis do Supabase permite dois projetos: o "Oceanthief's Project" sai para dar lugar ao de produção. O login com Google fica.
+
 **Tarefas:**
 
 - [ ] Atualização mensal incremental pelo changelog do Overture: idempotente, registrada em `overture_imports`, com `removed` virando sinalização (D2).
 - [ ] Projeto Supabase de produção, migrações aplicadas pela CLI, e a Vercel apontando para ele.
 - [ ] Login com Google, como opção além do código por e-mail (decidido na Fatia 2).
 - [ ] Provedor de e-mail próprio (SMTP) para o código de acesso: o do Supabase é só para testes (ADR 0009).
-- [ ] Termos de uso e política de privacidade em linguagem simples (revisar com um advogado antes de abrir ao público). Parte do rascunho em `/privacidade`, que ainda precisa de um contato para dúvidas.
-- [ ] Página Sobre com a atribuição (seção 10).
-- [ ] Tabela `events` gravando os eventos da seção 12.
+- [x] Termos de uso e política de privacidade em linguagem simples (revisar com um advogado antes de abrir ao público). `/termos` novo e `/privacidade` revisada (fotos, seguir, bloqueios, denúncias, eventos), ligadas entre si, no cadastro e no rodapé do perfil; versão `2026-12-rascunho` nos aceites. O contato para dúvidas espera o domínio (Entrega 3).
+- [x] Página Sobre com a atribuição (seção 10): `/sobre`, com os créditos do OpenStreetMap, do Overture e das fontes dos lugares; os textos das licenças e o aviso da Foursquare em `LICENSES/`.
+- [x] Tabela `events` gravando os eventos da seção 12, por gatilhos no banco e pela função `track_event` para os eventos de tela (ADR 0020); sem leitura pela API; ligados à pessoa só com o consentimento de análises; na exportação; agregado semanal em `private.weekly_metrics`. `map_viewed` já é gravado pelo app; `map_shared`, `gallery_viewed` e os convites esperam as funções.
 - [ ] Importar os registros da Fase 0 e medir quantos lugares digitados pelas pessoas a base encontrou (cobertura real).
 
 **Aceite:** todos os 9 testes de aceitação da seção 9.5 passando contra o projeto de homologação, e o checklist do portão do beta abaixo.
