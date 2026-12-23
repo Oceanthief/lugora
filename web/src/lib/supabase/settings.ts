@@ -9,6 +9,8 @@ import { createClient } from "./server";
 export type AccountSettings = {
   name: string;
   username: string;
+  /** A bio do perfil, opcional. */
+  bio: string | null;
   /** A cidade onde a pessoa mora, que não muda depois do cadastro. Só ela vê. */
   homeCity: string | null;
   defaultVisibility: Visibility;
@@ -20,7 +22,7 @@ export type AccountSettings = {
 export async function getAccountSettings(userId: string): Promise<AccountSettings | null> {
   const supabase = await createClient();
   const [{ data: profile }, { data: privateData }, { data: consents }] = await Promise.all([
-    supabase.from("profiles").select("name, username").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("name, username, bio").eq("id", userId).maybeSingle(),
     supabase
       .from("profiles_private")
       .select("default_visibility, show_home_city, cities(name, state)")
@@ -34,6 +36,7 @@ export async function getAccountSettings(userId: string): Promise<AccountSetting
   return {
     name: profile.name,
     username: profile.username,
+    bio: profile.bio,
     homeCity: city ? (city.state ? `${city.name}, ${city.state}` : city.name) : null,
     defaultVisibility: isVisibility(privateData.default_visibility) ? privateData.default_visibility : "public",
     showHomeCity: privateData.show_home_city,
