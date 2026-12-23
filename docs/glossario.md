@@ -135,6 +135,16 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | Números de seguir | `follow_counts(@)` | seguidores e seguindo, só relações aceitas; aparecem para todo mundo |
 | Listas de quem segue e de seguidores | `/perfil/seguindo`, `/perfil/seguidores` | só a própria pessoa vê (política `follows_select_own`) |
 | Encontrar pessoas | (app, no Feed) | pelo nome ou pelo @, até 10 resultados |
+
+## Feed e "Em alta" (seção 7.13; decisão de 04/12/2026)
+
+| Documento | Código | Observação |
+| --- | --- | --- |
+| Feed | `feed_visits` | view com `security_invoker`: as visitas de quem a pessoa segue, pela política de `visits`; sem as próprias; sem a data de publicação |
+| Página do feed | `feed_page_size` | em `app_parameters`; 20; "Carregar mais" pede a próxima (`?mais=2`) |
+| Em alta na cidade | `trending_places()` | lugares da cidade de residência de quem chama com mais pessoas diferentes em visitas públicas já publicadas na janela; com a foto de uma visita pública |
+| Janela, mínimo e tamanho do Em alta | `trending_window_days`, `trending_min_people`, `trending_max_places` | em `app_parameters`; 28 dias, 2 pessoas, 8 lugares |
+| Seus últimos lugares | (app, coluna do computador) | as últimas visitas da própria pessoa |
 | Foto visível | `photos_select_visible` | quem pode ver a visita vê as fotos dela; o Storage segue a mesma regra |
 
 ## Eventos (seção 12)

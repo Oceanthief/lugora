@@ -12,6 +12,9 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - O feed continua com os dados de exemplo até a Entrega 2; só ganhou a busca de pessoas.
   - O CI pegou três coisas: o gatilho mudava o status das cargas sem sessão (agora só age com `auth.uid()`); o teste 14, da Fatia 2, dizia que a API não escrevia em `follows`; e o Supabase local manda um código por e-mail a cada 60 s, então a conta A do teste de fluxo ficou logada num navegador próprio.
 - O Victor aplicou a migração da Entrega 1 na nuvem (na primeira tentativa, fora da pasta do projeto, a CLI escolheu o outro projeto da conta e parou antes de conectar; nada mudou lá). **Entrega 1 da Fatia 9 concluída** (PR #41, merge pelo Claude com o CI verde, só com os testes automáticos).
+- **Entrega 2 da Fatia 9** (feed e "Em alta") pronta no PR #42 (rascunho): view `feed_visits` com `security_invoker`, função `trending_places` com privilégio (a data de publicação e a cidade de residência não saem pela API), quatro parâmetros novos, o feed real no visual A da Fatia 4.1 com "Carregar mais", e o "Em alta" em fileira no celular e em coluna no computador. Espera o SQL aprovado, a migração na nuvem e o teste no celular.
+  - O feed pede à view só os ids e os números; pessoa, lugar, fotos e ocasiões vêm em pedidos separados, cada um pelo próprio RLS, para não depender de a API descobrir as relações de uma view.
+  - "Carregar mais" é um link (`?mais=2`): funciona sem JavaScript e dá um endereço para voltar.
 
 ## 22/12/2026
 
