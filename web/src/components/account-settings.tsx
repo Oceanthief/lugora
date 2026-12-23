@@ -9,6 +9,7 @@ import {
   updateConsent,
   updateDefaultVisibility,
   updateName,
+  updatePrivateProfile,
   updateShowHomeCity,
   type SettingsResult,
 } from "@/app/configuracoes/actions";
@@ -124,13 +125,16 @@ export function PrivacySettings({
   userId,
   defaultVisibility,
   showHomeCity,
+  isPrivate,
 }: {
   userId: string;
   defaultVisibility: Visibility;
   showHomeCity: boolean;
+  isPrivate: boolean;
 }) {
   const [visibility, setVisibility] = useState(defaultVisibility);
   const [showCity, setShowCity] = useState(showHomeCity);
+  const [privateProfile, setPrivateProfile] = useState(isPrivate);
   const [status, setStatus] = useState<Status>("idle");
   const [, startTransition] = useTransition();
 
@@ -201,6 +205,30 @@ export function PrivacySettings({
           <span className="font-medium">{text.showHomeCity}</span>
           <span id="settings-show-city-note" className="block text-sm text-ink-muted">
             {text.showHomeCityHint}
+          </span>
+        </span>
+      </label>
+
+      {/* Perfil privado (seção 7.13): seguir passa a exigir aprovação. */}
+      <label className="mt-4 flex min-h-11 items-start gap-3">
+        <input
+          type="checkbox"
+          checked={privateProfile}
+          onChange={(event) => {
+            const next = event.target.checked;
+            save(
+              () => setPrivateProfile(next),
+              () => setPrivateProfile(!next),
+              () => updatePrivateProfile(next, userId),
+            );
+          }}
+          aria-describedby="settings-private-note"
+          className={`mt-0.5 size-5 shrink-0 accent-accent ${focusRing}`}
+        />
+        <span>
+          <span className="font-medium">{text.privateProfile}</span>
+          <span id="settings-private-note" className="block text-sm text-ink-muted">
+            {text.privateProfileHint}
           </span>
         </span>
       </label>

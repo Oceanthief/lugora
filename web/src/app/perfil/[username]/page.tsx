@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { Diary } from "@/components/diary";
 import { FavoritesRow } from "@/components/favorites-row";
+import { FollowButton } from "@/components/follow-button";
 import { ProfileHeader } from "@/components/profile-header";
 import { PublicMap } from "@/components/public-map";
 import { SignInPrompt } from "@/components/sign-in-prompt";
@@ -15,6 +16,7 @@ import { coverPhoto, favoriteSlots, groupByMonth } from "@/lib/profile-visual";
 import { summarizePublicCities, summarizePublicCountries, usernameFromRoute } from "@/lib/public-profile";
 import { describeTravel } from "@/lib/stats";
 import { getBio, getDiary, getFavorites, getMaxFavorites } from "@/lib/supabase/diary";
+import { getFollowCounts, getFollowState, getIsPrivate } from "@/lib/supabase/follows";
 import { hasProfile } from "@/lib/supabase/profile";
 import { getProfileAxisMinVisits, getPublicProfile, getPublicProfileMap } from "@/lib/supabase/public-profile";
 import { getCurrentUser } from "@/lib/supabase/session";
@@ -66,11 +68,14 @@ async function PublicProfileContent({ params }: { params: Params }) {
   const isOwn = profile.userId === user.id;
   // O que passa pelo RLS: só as visitas, as fotos e os favoritos que quem vê pode ver. Para a própria
   // dona, o RLS entregaria tudo; aqui ela vê o que uma desconhecida veria.
-  const [diary, favorites, maxFavorites, bio] = await Promise.all([
+  const [diary, favorites, maxFavorites, bio, followCounts, followState, isPrivate] = await Promise.all([
     getDiary(profile.userId, profile.username, { asOthersSee: isOwn }),
     getFavorites(profile.userId),
     getMaxFavorites(),
     getBio(profile.userId),
+    getFollowCounts(profile.username),
+    isOwn ? Promise.resolve("none" as const) : getFollowState(user.id, profile.userId),
+    getIsPrivate(profile.userId),
   ]);
   const slots = favoriteSlots(favorites, diary);
   const cover = coverPhoto(slots);
@@ -121,6 +126,26 @@ async function PublicProfileContent({ params }: { params: Params }) {
           numbersLabel={text.statsLabel(profile.name)}
         />
         <p className="mt-2 text-sm text-ink-muted">{text.statsNote}</p>
+
+        {/* Seguir (seção 7.13): os números são públicos; o botão, só no perfil de outra pessoa. */}
+        <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm font-semibold">
+          <span>{text.followingCount(followCounts.following)}</span>
+          <span>{text.followersCount(followCounts.followers)}</span>
+          {isPrivate ? <span className="font-medium text-ink-muted">{text.privateTag}</span> : null}
+        </p>
+        {isOwn ? null : (
+          <div className="mt-3">
+            {/* A chave com as duas pessoas faz outra conta, no mesmo aparelho, começar do zero. */}
+            <FollowButton
+              key={`${user.id}:${profile.userId}`}
+              userId={user.id}
+              targetUserId={profile.userId}
+              targetName={profile.name}
+              isPrivate={isPrivate}
+              initialState={followState}
+            />
+          </div>
+        )}
 
         <div className="mt-3 rounded-card bg-surface p-4">
           <h2 className="font-semibold">{text.travelerTitle(profile.name)}</h2>
