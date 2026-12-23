@@ -211,6 +211,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"favorite_places": {
+                  Row: {
+                    "created_at": string,"place_id": string,"position": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"place_id": string,"position": number,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"place_id"?: string,"position"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "favorite_places_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "favorite_places_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"photos": {
                   Row: {
                     "alt_text": string | null,"created_at": string,"height": number,"id": string,"path": string,"position": number,"show_in_gallery": boolean,"thumbnail_path": string,"user_id": string,"visit_id": string,"width": number
@@ -317,14 +343,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"id": string,"name": string,"updated_at": string,"username": string
+                    "bio": string | null,"created_at": string,"id": string,"name": string,"updated_at": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id": string,"name": string,"updated_at"?: string,"username": string
+                    "bio"?: string | null,"created_at"?: string,"id": string,"name": string,"updated_at"?: string,"username": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"name"?: string,"updated_at"?: string,"username"?: string
+                    "bio"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"updated_at"?: string,"username"?: string
                   }
                   Relationships: [
                     
@@ -486,6 +512,11 @@ isOneToOne: false
 "my_visit_publish_on":
 { Args: { "p_visit_id": string }; Returns: string
                            },
+"first_to_register_visits":
+{ Args: { "p_username": string }; Returns: {
+              "visit_id": string
+            }[]
+                           },
 "my_visited_places":
 { Args: Record<PropertyKey, never>; Returns: {
               "away_visit_count": number,"category": string,"city_id": string,"city_latitude": number,"city_longitude": number,"city_name": string,"city_state": string,"country_code": string,"is_closed": boolean,"is_resident": boolean,"last_visited_on": string,"latitude": number,"longitude": number,"name": string,"place_id": string,"rating": number,"visit_count": number
@@ -526,6 +557,9 @@ isOneToOne: false
                            },
 "set_consent":
 { Args: { "p_granted": boolean,"p_purpose": string }; Returns: undefined
+                           },
+"set_favorite_places":
+{ Args: { "p_place_ids": string[] }; Returns: undefined
                            },
 "similar_places":
 { Args: { "p_latitude": number,"p_longitude": number,"p_name": string }; Returns: {
