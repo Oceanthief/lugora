@@ -78,15 +78,14 @@ function toEntries(rows: FollowRow[] | null): FollowEntry[] {
       const status =
         row.status === "pending" || row.status === "active" ? row.status : null;
       if (!profile || !status) return [];
-      return [
-        {
-          userId: profile.id,
-          name: profile.name,
-          username: profile.username,
-          isPrivate: profile.is_private,
-          status,
-        },
-      ];
+      const entry: FollowEntry = {
+        userId: profile.id,
+        name: profile.name,
+        username: profile.username,
+        isPrivate: profile.is_private,
+        status,
+      };
+      return [entry];
     })
     .sort(
       (a, b) =>
