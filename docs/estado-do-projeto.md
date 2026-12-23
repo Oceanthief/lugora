@@ -43,7 +43,7 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-- **#45** `fatia/10-preparacao-do-beta` → `main`: Fatia 10, Entrega 2 (atualização incremental do Overture). Rascunho; espera o SQL aprovado, a migração `20261223230000_import_flags` na nuvem e a primeira rodada real do script, pelo Victor, contra a homologação.
+- **#45** `fatia/10-preparacao-do-beta` → `main`: Fatia 10, Entrega 2 (atualização incremental do Overture). Rascunho. A migração `20261223230000_import_flags` está na nuvem desde 23/12/2026; espera a primeira rodada real do script, pelo Victor, com `preparar-nuvem.ps1 -Atualizar 2026-11-18.0 -Simular`, e o merge.
 
 Em 23/12/2026 entrou na `main` o #44 (Entrega 1 da Fatia 10), com merge pelo Claude e o CI verde, só com os testes automáticos. A migração `20261223210000_events_and_legal` já estava na nuvem, aplicada pelo Victor. A branch `fatia/10-preparacao-do-beta` segue como a branch da fatia.
 
@@ -177,7 +177,7 @@ Plano em três entregas aprovado com as quatro recomendações do Claude:
 
 1. **Fatia 8, teste no celular:** o Victor põe `lugora-git-fatia-08-visual-do-perfil-oceanthief.vercel.app` no widget do Turnstile e testa no celular as Entregas 2 e 3: bio, favoritos, capa, Diário, aba Quero ir, "Ver como os outros veem" e o @ dele aberto por outra conta. Com isso, a Fatia 8 fecha. Regerar o `database.types.ts` com o Docker e conferir o diff.
 2. **Fatia 9, teste no celular:** o Victor põe `lugora-git-fatia-09-seguir-e-feed-oceanthief.vercel.app` no widget do Turnstile e testa as três entregas com duas contas: seguir, perfil privado e pedido, feed com foto e "Em alta", denunciar, bloquear e desbloquear. Com isso, a Fatia 9 fecha.
-3. **Fatia 10, Entrega 2 (atualização incremental do Overture):** PR #45 em rascunho. O Victor aprova o SQL, aplica a migração na nuvem (`npx supabase db push --remote`, na pasta do projeto) e roda `python atualizar_lugares.py --release 2026-11-18.0 --simular` contra a homologação, com a senha só no `.env` do pipeline. Depois a release 2026-12-16.0. As Entregas 3 e 4 esperam o domínio, as credenciais do Google e o projeto de produção, que são do Victor.
+3. **Fatia 10, Entrega 2 (atualização incremental do Overture):** PR #45 em rascunho, migração na nuvem. O Victor roda `powershell -ExecutionPolicy Bypass -File pipelines\preparar-nuvem.ps1 -Atualizar 2026-11-18.0 -Simular` (a senha é digitada escondida), depois sem `-Simular`, depois a release 2026-12-16.0; então o merge. As Entregas 3 e 4 esperam o domínio, as credenciais do Google e o projeto de produção, que são do Victor.
 4. **Decisão do Victor, pendente:** a página do lugar (`/lugar/[id]`) está no glossário e nos testes de aceitação 1, 6 e 9 da seção 9.5, mas em nenhuma fatia do roadmap. Falta decidir onde ela entra.
 5. **Ideias do Viajantes App** (site de turismo de natureza visto em 22/12/2026): "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares ("aceita pet"). Esperam o Victor dizer se viram registro com a skill `ideia`.
 6. **Links do lugar no perfil:** quando `/lugar/[id]` tiver fatia, os favoritos e o Diário passam a abrir a página do lugar.

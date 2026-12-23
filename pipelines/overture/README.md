@@ -149,7 +149,7 @@ python atualizar_lugares.py --release 2026-12-16.0 --completo   # baixa o snapsh
 | Removido | Se um adicionado do mesmo mês tem o mesmo nome a até 50 m, é o mesmo lugar com outro GERS: o identificador troca e o antigo fica em `merged_gers_ids`. Senão, vira um aviso "fechou de vez" do pipeline (`place_flags.source = 'import'`), que conta junto com os avisos das pessoas; dois avisos pendentes fecham o lugar |
 | Alterado | Só se mudou nome, posição, endereço ou categoria. Mudança só em fontes, telefones ou sites é ignorada. As correções das pessoas (D3) ficam, e o que não mudou não é regravado |
 
-- **Precisa** da carga inicial já feita (`importar_lugares.py`) e do `.env` com `LUGORA_DB_URL`. Pela primeira vez na nuvem, use `--simular` antes.
+- **Precisa** da carga inicial já feita (`importar_lugares.py`) e do `.env` com `LUGORA_DB_URL`. Na nuvem, quem roda é o Victor, pelo `pipelines\preparar-nuvem.ps1 -Atualizar 2026-11-18.0` (com `-Simular` e `-Completo`), que pede a senha escondida e não precisa do Docker. Pela primeira vez, use `--simular` antes.
 - **Idempotente:** a mesma release não roda duas vezes sem `--forcar`, e repetir dá o mesmo resultado. Cada execução grava uma linha em `overture_imports`, com `previous_release`, `source` (`changelog` ou `snapshot`) e `attached` (D6).
 - **O changelog compara só com a release imediatamente anterior.** Para pular releases, ou se o mês ficou para trás, use `--completo` com a release mais nova: baixa o snapshot inteiro e compara com o banco. O Overture mantém só os últimos dois meses de releases nos buckets públicos.
 - **Nomes parecidos** entre os novos e a base vão para a mesma fila de revisão da carga inicial, e as decisões já tomadas valem.

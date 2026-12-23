@@ -33,6 +33,7 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - O changelog do Overture compara só com a release imediatamente anterior e lista as colunas alteradas; mudança só em fontes, telefones e sites é ignorada, porque o Lugora não guarda isso.
   - Um registro removido é procurado, pelo nome e a 50 m, entre os adicionados do mesmo mês antes de virar aviso: o Overture troca o identificador de um lugar com alguma frequência.
   - O aviso do pipeline conta na mesma soma que os das pessoas, mas o atalho da visita antiga (ADR 0014) fica só com quem avisa pelo app.
+  - A migração `20261223230000_import_flags` entrou na nuvem em 23/12/2026 (Victor). O `python` não existe no PATH do PowerShell dele, e a senha da nuvem não passa pelo `.env`: o `preparar-nuvem.ps1` ganhou o modo `-Atualizar`, sem Docker e sem testes, com `-Simular`, `-Completo` e `-Python` para o caminho do interpretador.
   - A regravação de um registro alterado precisava preservar a história do lugar (`merged_gers_ids`, `other_names`), que o changelog não traz; a carga inicial não tinha esse problema, porque trazia tudo.
 
 ## 22/12/2026
