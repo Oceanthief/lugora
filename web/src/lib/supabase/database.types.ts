@@ -470,7 +470,26 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "feed_visits": {
+                  Row: {
+                    "id": string,"place_id": string,"rating": number,"user_id": string,"visited_on": string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "visits_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "places"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "visits_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             "close_trip":
@@ -509,6 +528,11 @@ isOneToOne: false
 "follow_counts":
 { Args: { "p_username": string }; Returns: {
               "followers": number,"following": number
+            }[]
+                           },
+"trending_places":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "category": string,"city_name": string,"name": string,"people": number,"photo_alt_text": string | null,"photo_height": number | null,"photo_id": string | null,"photo_path": string | null,"photo_thumbnail_path": string | null,"photo_width": number | null,"place_id": string
             }[]
                            },
 "my_photo_files":
