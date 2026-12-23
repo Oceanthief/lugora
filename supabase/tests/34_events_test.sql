@@ -61,8 +61,9 @@ select lives_ok($$ select public.track_event('map_viewed') $$, 'A abriu o mapa')
 -- A registra uma visita, marca uma cidade, guarda um Quero ir, segue B e avisa que um lugar fechou.
 insert into public.visits (place_id, visited_on, rating, visibility) values ('88888888-0000-4000-8000-000000000001', current_date, 4, 'public');
 insert into public.marked_cities (city_id, visited_year) values ('99999999-0000-4000-8000-000000000001', 2020);
-with nova as (insert into public.lists (kind) values ('want_to_go') returning id)
-insert into public.list_items (list_id, place_id) select id, '88888888-0000-4000-8000-000000000001' from nova;
+insert into public.lists (kind) values ('want_to_go');   -- em dois passos: a política do item só vê a lista já gravada
+insert into public.list_items (list_id, place_id)
+  values ((select list.id from public.lists as list where list.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), '88888888-0000-4000-8000-000000000001');
 insert into public.follows (followee_id) values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 select public.flag_place('88888888-0000-4000-8000-000000000001', 'closed_permanently');
 select public.flag_place('88888888-0000-4000-8000-000000000001', 'wrong_category', 'bakery');
