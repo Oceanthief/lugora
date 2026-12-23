@@ -483,10 +483,11 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Entrega 3, visual do perfil:**
 
-- [ ] Visual do perfil escolhido na Fatia 4.1: topo com capa, favoritos, e as abas Diário (lista por mês) e Quero ir. A aba Quero ir só aparece para a dona, porque a lista é privada. No computador, o topo vira uma coluna fixa à esquerda. [Detalhes](design/identidade.md#perfil-fatia-8).
-- [ ] Capa, bio e quatro lugares favoritos (decisão de 04/12/2026, Fatia 4.1). Quem vê o perfil de outra pessoa só vê os favoritos que vêm de visitas que pode ver.
-- [ ] As fotos no Diário, para quem pode ver a visita.
-- [ ] Selo "1º a registrar" no Diário. Em visita que os outros não podem ver, eles não veem o selo (teste de aceitação 9).
+- [x] Visual do perfil escolhido na Fatia 4.1: topo com capa, favoritos, e as abas Diário (lista por mês) e Quero ir. A aba Quero ir só aparece para a dona, porque a lista é privada. No computador, o topo vira uma coluna fixa à esquerda. [Detalhes](design/identidade.md#perfil-fatia-8).
+- [x] Capa, bio e quatro lugares favoritos (decisão de 04/12/2026, Fatia 4.1). Quem vê o perfil de outra pessoa só vê os favoritos que vêm de visitas que pode ver. A bio se edita nas Configurações; os favoritos, em `/perfil/favoritos` (o @ `favoritos` fica reservado). O limite é o parâmetro `profile_max_favorites` (4).
+- [x] As fotos no Diário, para quem pode ver a visita: a política de `photos` e a do Storage passam a seguir a de `visits` (ADR 0019).
+- [x] Selo "1º a registrar" no Diário, pela função `first_to_register_visits`. Em visita que os outros não podem ver, eles não veem o selo (teste de aceitação 9).
+- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
 
 **Aceite:** testes de aceitação 7 e 9 da seção 9.5, mais:
 
