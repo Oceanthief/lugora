@@ -21,6 +21,9 @@ insert into public.consents (user_id, purpose, policy_version, granted) values
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'essential', 'teste', true),
   ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'analytics', 'teste', false);
 
+-- A carga de exemplo (seed) também gera eventos; aqui só interessam os deste teste.
+delete from public.events;
+
 -- O cadastro (a linha do perfil) é o primeiro evento.
 insert into public.profiles (id, name, username) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'Pessoa A', 'teste_a'),
@@ -56,7 +59,7 @@ select throws_ok($$ select public.track_event('qualquer') $$, '23514', null, 'no
 select lives_ok($$ select public.track_event('map_viewed') $$, 'A abriu o mapa');
 
 -- A registra uma visita, marca uma cidade, guarda um Quero ir, segue B e avisa que um lugar fechou.
-insert into public.visits (id, place_id, visited_on, rating, visibility) values ('77777777-0000-4000-8000-000000000001', '88888888-0000-4000-8000-000000000001', current_date, 4, 'public');
+insert into public.visits (place_id, visited_on, rating, visibility) values ('88888888-0000-4000-8000-000000000001', current_date, 4, 'public');
 insert into public.marked_cities (city_id, visited_year) values ('99999999-0000-4000-8000-000000000001', 2020);
 with nova as (insert into public.lists (kind) values ('want_to_go') returning id)
 insert into public.list_items (list_id, place_id) select id, '88888888-0000-4000-8000-000000000001' from nova;
@@ -82,17 +85,17 @@ select is(
 
 -- Fotos: a primeira completa a visita; a segunda, não.
 insert into public.photos (id, visit_id, user_id, width, height, position) values
-  ('66666666-0000-4000-8000-000000000001', '77777777-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 1600, 1200, 1);
+  ('66666666-0000-4000-8000-000000000001', (select visit.id from public.visits as visit where visit.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 1600, 1200, 1);
 select is((select count(*)::int from public.events where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and name = 'visit_completed'), 1, 'a primeira foto completa a visita');
 insert into public.photos (id, visit_id, user_id, width, height, position) values
-  ('66666666-0000-4000-8000-000000000002', '77777777-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 1600, 1200, 2);
+  ('66666666-0000-4000-8000-000000000002', (select visit.id from public.visits as visit where visit.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 1600, 1200, 2);
 select is((select count(*)::int from public.events where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and name = 'photo_added'), 2, 'cada foto é um evento');
 select is((select count(*)::int from public.events where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and name = 'visit_completed'), 1, 'a segunda foto não completa de novo');
 
 -- B, sem o consentimento: os eventos existem, mas sem pessoa.
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated"}';
-insert into public.visits (id, place_id, visited_on, rating, visibility) values ('77777777-0000-4000-8000-000000000002', '88888888-0000-4000-8000-000000000001', current_date, 3, 'private');
+insert into public.visits (place_id, visited_on, rating, visibility) values ('88888888-0000-4000-8000-000000000001', current_date, 3, 'private');
 select lives_ok($$ select public.track_event('map_viewed') $$, 'B abriu o mapa');
 reset role;
 select is((select count(*)::int from public.events where user_id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'), 0, 'nada fica ligado a B');
@@ -100,11 +103,11 @@ select is((select count(*)::int from public.events where user_id is null and nam
 select is((select count(*)::int from public.events where name = 'map_viewed'), 2, 'os dois mapas abertos contam');
 
 -- Denúncia: só a de foto é evento. B denuncia a foto e a visita de A.
-update public.visits set publish_at = now() - interval '1 day' where id = '77777777-0000-4000-8000-000000000001';   -- B só denuncia o que vê
+update public.visits set publish_at = now() - interval '1 day' where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';   -- B só denuncia o que vê
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated"}';
 insert into public.content_reports (target_type, target_id, reason) values ('photo', '66666666-0000-4000-8000-000000000001', 'offensive');
-insert into public.content_reports (target_type, target_id, reason) values ('visit', '77777777-0000-4000-8000-000000000001', 'spam');
+insert into public.content_reports (target_type, target_id, reason) values ('visit', (select visit.id from public.visits as visit where visit.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 'spam');
 reset role;
 select is((select count(*)::int from public.events where name = 'photo_reported'), 1, 'a denúncia de foto é evento; a de visita, não');
 
