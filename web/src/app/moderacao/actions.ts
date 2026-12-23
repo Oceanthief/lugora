@@ -47,13 +47,13 @@ export async function unblockUser(
   if (!("user" in session)) return { ok: false, ...session };
   if (!isUuid(targetUserId)) return { ok: false, failed: true };
 
+  // Só pelo bloqueado: a política já limita aos próprios bloqueios, e a API não lê blocker_id.
   const supabase = await createClient();
   const { error, count } = await supabase
     .from("blocks")
     .delete({ count: "exact" })
-    .eq("blocker_id", session.user.id)
     .eq("blocked_id", targetUserId);
-  if (error || count !== 1) return { ok: false, failed: true };
+  if (error || count === 0) return { ok: false, failed: true };
   refresh();
   return { ok: true };
 }
