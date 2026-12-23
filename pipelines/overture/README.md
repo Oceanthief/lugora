@@ -133,6 +133,28 @@ Nomes parecidos e praias em cidade sem litoral vão para `relatorio/fila_revisao
 - **Uma resposta que o script não entende** interrompe a execução antes de mexer em qualquer arquivo.
 - **Para desfazer uma decisão:** edite `decisoes_revisao.csv`, rode `npx supabase db reset` e carregue tudo de novo.
 
+## Atualização mensal (`atualizar_lugares.py`)
+
+Leva a base para uma release nova do Overture sem baixar tudo de novo ([ADR 0021](../../docs/decisoes/0021-atualizacao-incremental-do-overture.md)). Lê o **changelog** da release (o que foi adicionado, removido e alterado em relação à release anterior) só dentro de Juiz de Fora, busca os registros novos e alterados na própria release e aplica com as regras da carga inicial.
+
+```bash
+python atualizar_lugares.py --release 2026-11-18.0 --simular    # só mostra o que faria
+python atualizar_lugares.py --release 2026-11-18.0              # aplica
+python atualizar_lugares.py --release 2026-12-16.0 --completo   # baixa o snapshot inteiro e compara com o banco
+```
+
+| O Overture diz | O Lugora faz |
+| --- | --- |
+| Adicionado | Entra, com a limpeza (D3) e a deduplicação (D4). Mesmo nome a até 50 m de um lugar criado por uma pessoa: ela ganha o GERS e o lugar sai de "pendente" (D6). Mesmo nome a até 50 m de um lugar da base: viram um só |
+| Removido | Se um adicionado do mesmo mês tem o mesmo nome a até 50 m, é o mesmo lugar com outro GERS: o identificador troca e o antigo fica em `merged_gers_ids`. Senão, vira um aviso "fechou de vez" do pipeline (`place_flags.source = 'import'`), que conta junto com os avisos das pessoas; dois avisos pendentes fecham o lugar |
+| Alterado | Só se mudou nome, posição, endereço ou categoria. Mudança só em fontes, telefones ou sites é ignorada. As correções das pessoas (D3) ficam, e o que não mudou não é regravado |
+
+- **Precisa** da carga inicial já feita (`importar_lugares.py`) e do `.env` com `LUGORA_DB_URL`. Pela primeira vez na nuvem, use `--simular` antes.
+- **Idempotente:** a mesma release não roda duas vezes sem `--forcar`, e repetir dá o mesmo resultado. Cada execução grava uma linha em `overture_imports`, com `previous_release`, `source` (`changelog` ou `snapshot`) e `attached` (D6).
+- **O changelog compara só com a release imediatamente anterior.** Para pular releases, ou se o mês ficou para trás, use `--completo` com a release mais nova: baixa o snapshot inteiro e compara com o banco. O Overture mantém só os últimos dois meses de releases nos buckets públicos.
+- **Nomes parecidos** entre os novos e a base vão para a mesma fila de revisão da carga inicial, e as decisões já tomadas valem.
+- **Nunca fecha um lugar sozinho:** o aviso do pipeline é um aviso a mais; o atalho da visita antiga (ADR 0014) fica só com quem avisa pelo app.
+
 ## Privacidade e atribuição
 
 - **Sem contatos:** o script não copia e-mails nem telefones, nem os que vêm no meio do texto. Endereço com contato ou link fica inteiro de fora, e o CEP só entra se tiver formato de CEP. Faixas de números ("2998-3000", "sala 1801-1803") não contam como telefone; na dúvida, conta. O lugar continua na base. A cópia local em `dados/` guarda o texto como veio, e por isso fica fora do git.

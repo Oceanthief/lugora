@@ -29,6 +29,11 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - O repositório não tem licença para o código. Decisão do Victor, registrada como pendência.
   - O CI pegou três coisas no teste novo: a carga de exemplo também gera eventos, a visita era gravada com `id` (coluna que a API não escreve) e avisar sobre um lugar exige três visitas.
 - O Victor aplicou a migração da Entrega 1 na nuvem e pediu o merge. **Entrega 1 da Fatia 10 concluída** (PR #44, merge pelo Claude com o CI verde, só com os testes automáticos). Segue a Entrega 2.
+- **Entrega 2 da Fatia 10** (atualização incremental do Overture) pronta no PR #45 (rascunho): `pipelines/overture/atualizar_lugares.py` lê o changelog da release só dentro de Juiz de Fora e aplica as mudanças com as regras da carga inicial; a migração `20261223230000_import_flags` deixa `place_flags` aceitar avisos do pipeline, sem pessoa (`source = 'import'`), e acrescenta a `overture_imports` a release anterior, a origem e os confirmados (ADR 0021). Espera o SQL aprovado, a migração na nuvem e a primeira rodada real, pelo Victor.
+  - O changelog do Overture compara só com a release imediatamente anterior e lista as colunas alteradas; mudança só em fontes, telefones e sites é ignorada, porque o Lugora não guarda isso.
+  - Um registro removido é procurado, pelo nome e a 50 m, entre os adicionados do mesmo mês antes de virar aviso: o Overture troca o identificador de um lugar com alguma frequência.
+  - O aviso do pipeline conta na mesma soma que os das pessoas, mas o atalho da visita antiga (ADR 0014) fica só com quem avisa pelo app.
+  - A regravação de um registro alterado precisava preservar a história do lugar (`merged_gers_ids`, `other_names`), que o changelog não traz; a carga inicial não tinha esse problema, porque trazia tudo.
 
 ## 22/12/2026
 

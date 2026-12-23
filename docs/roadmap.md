@@ -559,7 +559,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Tarefas:**
 
-- [ ] Atualização mensal incremental pelo changelog do Overture: idempotente, registrada em `overture_imports`, com `removed` virando sinalização (D2).
+- [x] Atualização mensal incremental pelo changelog do Overture: idempotente, registrada em `overture_imports`, com `removed` virando sinalização (D2). `pipelines/overture/atualizar_lugares.py` (ADR 0021): lê só as mudanças de Juiz de Fora, reencontra pelo nome quem trocou de GERS, dá GERS a lugares criados por pessoas (D6), mescla iguais (D4) e grava avisos "fechou de vez" do pipeline (`place_flags.source = 'import'`), que contam junto com os das pessoas; `--completo` compara o snapshot inteiro para pular releases. Entrega 2, PR #45.
 - [ ] Projeto Supabase de produção, migrações aplicadas pela CLI, e a Vercel apontando para ele.
 - [ ] Login com Google, como opção além do código por e-mail (decidido na Fatia 2).
 - [ ] Provedor de e-mail próprio (SMTP) para o código de acesso: o do Supabase é só para testes (ADR 0009).
