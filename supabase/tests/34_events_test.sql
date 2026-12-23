@@ -59,7 +59,11 @@ select throws_ok($$ select public.track_event('qualquer') $$, '23514', null, 'no
 select lives_ok($$ select public.track_event('map_viewed') $$, 'A abriu o mapa');
 
 -- A registra uma visita, marca uma cidade, guarda um Quero ir, segue B e avisa que um lugar fechou.
-insert into public.visits (place_id, visited_on, rating, visibility) values ('88888888-0000-4000-8000-000000000001', current_date, 4, 'public');
+-- Três visitas: avisar sobre um lugar exige pelo menos 3 (place_flag_min_visits).
+insert into public.visits (place_id, visited_on, rating, visibility) values
+  ('88888888-0000-4000-8000-000000000001', current_date, 4, 'public'),
+  ('88888888-0000-4000-8000-000000000001', current_date - 1, 4, 'public'),
+  ('88888888-0000-4000-8000-000000000001', current_date - 2, 3, 'public');
 insert into public.marked_cities (city_id, visited_year) values ('99999999-0000-4000-8000-000000000001', 2020);
 insert into public.lists (kind) values ('want_to_go');   -- em dois passos: a política do item só vê a lista já gravada
 insert into public.list_items (list_id, place_id)
@@ -71,11 +75,11 @@ reset role;
 
 select results_eq(
   $$ select name, count(*)::int from public.events where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' group by name order by name $$,
-  $$ values ('category_corrected', 1), ('city_marked', 1), ('map_viewed', 1), ('place_flagged', 1), ('signup_completed', 1), ('user_followed', 1), ('visit_created', 1), ('want_to_go_added', 1) $$,
+  $$ values ('category_corrected', 1), ('city_marked', 1), ('map_viewed', 1), ('place_flagged', 1), ('signup_completed', 1), ('user_followed', 1), ('visit_created', 3), ('want_to_go_added', 1) $$,
   'cada ação de A virou um evento ligado a A'
 );
 select is(
-  (select properties from public.events where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and name = 'visit_created'),
+  (select distinct properties from public.events where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and name = 'visit_created'),
   '{"visibility": "public", "is_resident": true}'::jsonb,
   'a visita guarda só a visibilidade e se é de moradora'
 );
@@ -86,10 +90,10 @@ select is(
 
 -- Fotos: a primeira completa a visita; a segunda, não.
 insert into public.photos (id, visit_id, user_id, width, height, position) values
-  ('66666666-0000-4000-8000-000000000001', (select visit.id from public.visits as visit where visit.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 1600, 1200, 1);
+  ('66666666-0000-4000-8000-000000000001', (select visit.id from public.visits as visit where visit.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and visit.visited_on = current_date), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 1600, 1200, 1);
 select is((select count(*)::int from public.events where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and name = 'visit_completed'), 1, 'a primeira foto completa a visita');
 insert into public.photos (id, visit_id, user_id, width, height, position) values
-  ('66666666-0000-4000-8000-000000000002', (select visit.id from public.visits as visit where visit.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 1600, 1200, 2);
+  ('66666666-0000-4000-8000-000000000002', (select visit.id from public.visits as visit where visit.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and visit.visited_on = current_date), 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 1600, 1200, 2);
 select is((select count(*)::int from public.events where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and name = 'photo_added'), 2, 'cada foto é um evento');
 select is((select count(*)::int from public.events where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and name = 'visit_completed'), 1, 'a segunda foto não completa de novo');
 
@@ -108,7 +112,7 @@ update public.visits set publish_at = now() - interval '1 day' where user_id = '
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated"}';
 insert into public.content_reports (target_type, target_id, reason) values ('photo', '66666666-0000-4000-8000-000000000001', 'offensive');
-insert into public.content_reports (target_type, target_id, reason) values ('visit', (select visit.id from public.visits as visit where visit.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 'spam');
+insert into public.content_reports (target_type, target_id, reason) values ('visit', (select visit.id from public.visits as visit where visit.user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and visit.visited_on = current_date), 'spam');
 reset role;
 select is((select count(*)::int from public.events where name = 'photo_reported'), 1, 'a denúncia de foto é evento; a de visita, não');
 
@@ -140,8 +144,8 @@ select is((select jsonb_array_length(public.export_my_data() -> 'events')), 0, '
 -- O agregado semanal, só para quem tem o banco.
 select results_eq(
   $$ select signups, active_users, visits, photos, places_created, follows from private.weekly_metrics where week_start = date_trunc('week', now())::date $$,
-  $$ values (2::bigint, 1::bigint, 2::bigint, 2::bigint, 1::bigint, 1::bigint) $$,
-  'a semana tem 2 cadastros, 1 pessoa ativa (B não conta), 2 visitas, 2 fotos, 1 lugar e 1 seguir'
+  $$ values (2::bigint, 1::bigint, 4::bigint, 2::bigint, 1::bigint, 1::bigint) $$,
+  'a semana tem 2 cadastros, 1 pessoa ativa (B não conta), 4 visitas, 2 fotos, 1 lugar e 1 seguir'
 );
 
 -- Excluir a conta leva os eventos ligados a ela.
