@@ -479,7 +479,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 - [x] Funções de agregados que aplicam a regra "só o que quem vê pode ver", num lugar só ([ADR 0019](decisoes/0019-regra-de-visibilidade-compartilhada.md)): `private.visit_visible_to_viewer`, usada pela política de `visits` e por `profile_summary` e `profile_map`.
 - [x] "Ver como os outros veem" no perfil próprio (decisão do Victor, 22/12/2026): abre a própria visão pública, com uma faixa explicando o que não aparece.
 - [x] Reservar os nomes de usuário `completar` e `ja-estive`, que já são rotas do perfil. Antes de aplicar na nuvem, conferir se alguém os usa.
-- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
+- [x] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor. A migração `20261222220811_public_profile` está na nuvem desde 23/12/2026, aplicada pelo Victor com `npx supabase db push --remote` (ele refez o `login` e o `link` da CLI). A Entrega 2 entrou na `main` em 23/12/2026 (PR #39), só com os testes automáticos, por decisão do Victor. O teste no celular fica para quando o preview da `fatia/08-visual-do-perfil` entrar no Turnstile.
 
 **Entrega 3, visual do perfil:**
 
@@ -487,7 +487,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 - [x] Capa, bio e quatro lugares favoritos (decisão de 04/12/2026, Fatia 4.1). Quem vê o perfil de outra pessoa só vê os favoritos que vêm de visitas que pode ver. A bio se edita nas Configurações; os favoritos, em `/perfil/favoritos` (o @ `favoritos` fica reservado). O limite é o parâmetro `profile_max_favorites` (4).
 - [x] As fotos no Diário, para quem pode ver a visita: a política de `photos` e a do Storage passam a seguir a de `visits` (ADR 0019).
 - [x] Selo "1º a registrar" no Diário, pela função `first_to_register_visits`. Em visita que os outros não podem ver, eles não veem o selo (teste de aceitação 9).
-- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
+- [x] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor. A migração `20261222235324_profile_visual` está na nuvem desde 23/12/2026, logo depois da do #39. A Entrega 3 entra na `main` pelo PR #40 em 23/12/2026, só com os testes automáticos, por decisão do Victor ("aprovo tudo"). Falta o teste no celular, com o preview da `fatia/08-visual-do-perfil` liberado no Turnstile.
 
 **Aceite:** testes de aceitação 7 e 9 da seção 9.5, mais:
 

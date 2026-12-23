@@ -2,6 +2,11 @@
 
 O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada curta por sessão, com links para PRs e documentos. O retrato de agora fica em [estado-do-projeto.md](estado-do-projeto.md).
 
+## 23/12/2026
+
+- O Victor aplicou na nuvem as migrações das Entregas 2 e 3 da Fatia 8, com `npx supabase db push --remote`. A CLI deste PC estava sem login e sem vínculo com o `lugora-homologacao`; ele refez os dois (`login` e `link`). Na versão 3 da CLI, o `db push` sem `--remote` tenta o banco local do Docker. A lista remota de migrações confirma as duas: `20261222220811` e `20261222235324`.
+- Com o "aprovo tudo" dele, **Entrega 2 concluída** (PR #39) e **Entrega 3 concluída** (PR #40, com o alvo trocado para a `main`), as duas com merge pelo Claude e o CI verde, só com os testes automáticos. As três entregas da Fatia 8 estão na `main`; falta o teste dele no celular, quando o preview da `fatia/08-visual-do-perfil` entrar no Turnstile.
+
 ## 22/12/2026
 
 - **Fatia 7 começou**, com o plano aprovado pelo Victor em duas entregas: foto no registro e "Completar depois". A **Entrega 1** está pronta no PR #34 (rascunho) e espera o SQL aprovado, a migração na nuvem e o teste no celular.

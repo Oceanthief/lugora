@@ -17,7 +17,7 @@
 | 5 Lugares novos e sinalizações | **Concluída** em 16/12/2026, em duas entregas: criar lugar (PR #29) e informar problema (PR #30), com merge pelo Claude e o CI verde. O Victor testou no celular, e o lugar criado, as visitas e o aviso foram conferidos na nuvem. 507 testes de banco, 401 de lógica e 11 de fluxo. |
 | 6 Cidades já visitadas e abas do mapa | **Concluída** em 17/12/2026, em três entregas, com merge pelo Claude e o CI verde: "Já estive" (PR #31), visual novo do mapa (PR #32) e mapa de países (PR #33). O Victor testou as três no celular, e o que ele gravou foi conferido na nuvem. 554 testes de banco, 454 de lógica, 179 do pipeline e 14 de fluxo. |
 | 7 Fotos | **Concluída** em 22/12/2026, em duas entregas, com merge pelo Claude e o CI verde: foto no registro (PR #34) e "Completar depois" com a foto no cartão do mapa (PR #35). O Victor testou as duas no celular, e a nuvem foi conferida só com leitura. 602 testes de banco, 498 de lógica e 20 de fluxo. |
-| 8 Perfil, estatísticas e privacidade | **Em andamento** desde 22/12/2026, em três entregas. A **Entrega 1** (Configurações e direitos da LGPD) entrou na `main` em 22/12/2026 (PR #36, merge pelo Claude com o CI verde) e foi testada pelo Victor no celular depois do merge. A **Entrega 2** (perfil público, `/perfil/[username]` e "Ver como os outros veem") está pronta no PR #39 (rascunho), com o CI verde e o SQL aprovado pelo Victor em 22/12/2026; espera a migração na nuvem e o teste no celular. A **Entrega 3** (visual do perfil: capa, favoritos, bio, Diário por mês com fotos e o selo "1º a registrar") está pronta no PR #40 (rascunho, em cima da branch da Entrega 2), com o CI verde; espera o merge do #39, o SQL aprovado, a migração na nuvem e o teste no celular. As decisões do Victor estão abaixo e no roadmap. 709 testes de banco, 545 de lógica e 25 de fluxo. |
+| 8 Perfil, estatísticas e privacidade | **Em andamento** desde 22/12/2026, em três entregas. A **Entrega 1** (Configurações e direitos da LGPD) entrou na `main` em 22/12/2026 (PR #36, merge pelo Claude com o CI verde) e foi testada pelo Victor no celular depois do merge. A **Entrega 2** (perfil público, `/perfil/[username]` e "Ver como os outros veem") entrou na `main` em 23/12/2026 (PR #39). A **Entrega 3** (visual do perfil: capa, favoritos, bio, Diário por mês com fotos e o selo "1º a registrar") entrou na `main` em 23/12/2026 (PR #40). As duas migrações estão na nuvem desde 23/12/2026, com o SQL aprovado, e os dois merges foram só com os testes automáticos, por decisão do Victor. Falta o teste dele no celular, pelo preview da `fatia/08-visual-do-perfil`, que ainda não está no Turnstile. Com isso, as três entregas da Fatia 8 estão na `main`; a fatia fecha com o teste no celular. As decisões do Victor estão abaixo e no roadmap. 709 testes de banco, 545 de lógica e 25 de fluxo. |
 | 9 e 10 | A fazer. |
 
 
@@ -41,8 +41,9 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
-- **#40** (rascunho, alvo `fatia/08-perfil-publico`): a Entrega 3 da Fatia 8, o visual do perfil. CI verde. Depois do merge do #39, trocar o alvo para a `main`. Espera o Victor aprovar o SQL da migração `20261222235324_profile_visual` (explicado na descrição do PR), aplicá-la na nuvem depois da do #39 e testar no celular.
-- **#39** (rascunho): a Entrega 2 da Fatia 8, o perfil público. CI verde e SQL aprovado pelo Victor em 22/12/2026. Espera ele aplicar a migração `20261222220811_public_profile` na nuvem e testar no celular. Antes de aplicar, conferir no Studio que nenhum perfil usa o @ `completar` ou `ja-estive`. Depois da migração local, regerar o `database.types.ts`, que foi editado à mão.
+Nenhum PR de fatia aberto.
+
+Em 23/12/2026 entraram na `main` o #39 (Entrega 2 da Fatia 8) e o #40 (Entrega 3), com merge pelo Claude e o CI verde, **só com os testes automáticos**, por decisão do Victor. As migrações `20261222220811_public_profile` e `20261222235324_profile_visual` já estavam na nuvem, aplicadas pelo Victor com `npx supabase db push --remote` (a CLI estava sem login e sem vínculo neste PC; ele refez os dois). A branch `fatia/08-visual-do-perfil` continua no GitHub: o preview dela é o próximo a entrar no Turnstile, para o teste das Entregas 2 e 3 no celular. Falta regerar o `database.types.ts`, editado à mão nos dois PRs.
 - **#37** (rascunho, só documentação): a [pesquisa de 22/12/2026](pesquisas/2026-12-22-viajantes-app-e-concorrentes.md) sobre o Viajantes App, os concorrentes e a base de Juiz de Fora. Espera a leitura do Victor.
 
 Em 22/12/2026 entrou na `main` o #36 (Entrega 1 da Fatia 8), com merge pelo Claude e o CI verde, **só com os testes automáticos**, por decisão do Victor. A migração `20261222190052_account_settings` já estava na nuvem, com o SQL aprovado. O teste no celular não foi feito: o preview da `fatia/08-configuracoes` ainda não está no Turnstile. A branch continua no GitHub.
@@ -143,11 +144,12 @@ O GPS da foto só sugere lugares para quem ligou "Localização precisa do celul
 
 ## Próximos passos, em ordem
 
-1. **Fatia 8, Entregas 2 e 3 (PRs #39 e #40):** o Victor aplica as duas migrações na nuvem (a do #39 antes; conferir antes que nenhum perfil usa os @ `completar`, `ja-estive` ou `favoritos`), libera o preview da `fatia/08-visual-do-perfil` no Turnstile e testa no celular. Com isso, merge pelo Claude: primeiro o #39, depois o #40 com o alvo trocado para a `main`. Regerar o `database.types.ts` com o Docker e conferir o diff.
-2. **Decisão do Victor, pendente:** a página do lugar (`/lugar/[id]`) está no glossário e nos testes de aceitação 1, 6 e 9 da seção 9.5, mas em nenhuma fatia do roadmap. Falta decidir onde ela entra.
-3. **Ideias do Viajantes App** (site de turismo de natureza visto em 22/12/2026): "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares ("aceita pet"). Esperam o Victor dizer se viram registro com a skill `ideia`.
-4. **Links do lugar no perfil:** quando `/lugar/[id]` tiver fatia, os favoritos e o Diário passam a abrir a página do lugar.
-5. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
+1. **Fatia 8, teste no celular:** o Victor põe `lugora-git-fatia-08-visual-do-perfil-oceanthief.vercel.app` no widget do Turnstile e testa no celular as Entregas 2 e 3: bio, favoritos, capa, Diário, aba Quero ir, "Ver como os outros veem" e o @ dele aberto por outra conta. Com isso, a Fatia 8 fecha. Regerar o `database.types.ts` com o Docker e conferir o diff.
+2. **Fatia 9 (seguir e feed):** propor o plano antes de codar.
+3. **Decisão do Victor, pendente:** a página do lugar (`/lugar/[id]`) está no glossário e nos testes de aceitação 1, 6 e 9 da seção 9.5, mas em nenhuma fatia do roadmap. Falta decidir onde ela entra.
+4. **Ideias do Viajantes App** (site de turismo de natureza visto em 22/12/2026): "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares ("aceita pet"). Esperam o Victor dizer se viram registro com a skill `ideia`.
+5. **Links do lugar no perfil:** quando `/lugar/[id]` tiver fatia, os favoritos e o Diário passam a abrir a página do lugar.
+6. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
 6. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
 7. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
 8. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
