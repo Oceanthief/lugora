@@ -104,6 +104,11 @@ describe("describeTravel", () => {
     expect(describeTravel(statsFor(9, 3))).toEqual({ kind: "share", percent: 25 });
   });
 
+  it("aceita outro mínimo, o do banco", () => {
+    expect(describeTravel(statsFor(3, 1), 5)).toEqual({ kind: "locked", missing: 1 });
+    expect(describeTravel(statsFor(3, 1), 4)).toEqual({ kind: "share", percent: 25 });
+  });
+
   it("sem nenhuma viagem, não mostra 0%", () => {
     expect(describeTravel(statsFor(18, 0))).toEqual({ kind: "none" });
   });

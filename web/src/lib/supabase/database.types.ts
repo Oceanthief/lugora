@@ -496,6 +496,16 @@ isOneToOne: false
               "address": string,"category": string,"distance_meters": number,"id": string,"is_sensitive": boolean,"is_verified": boolean,"is_visitable": boolean,"name": string
             }[]
                            },
+"profile_map":
+{ Args: { "p_username": string }; Returns: {
+              "city_id": string,"country_code": string,"country_name": string,"latitude": number,"longitude": number,"name": string,"places": number,"state": string
+            }[]
+                           },
+"profile_summary":
+{ Args: { "p_username": string }; Returns: {
+              "cities": number,"countries": number,"home_city_name": string,"home_city_state": string,"name": string,"places": number,"travel_visits": number,"user_id": string,"username": string,"visits": number
+            }[]
+                           },
 "publish_visit_now":
 { Args: { "p_visit_id": string }; Returns: string
                            },

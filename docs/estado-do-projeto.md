@@ -17,7 +17,7 @@
 | 5 Lugares novos e sinalizações | **Concluída** em 16/12/2026, em duas entregas: criar lugar (PR #29) e informar problema (PR #30), com merge pelo Claude e o CI verde. O Victor testou no celular, e o lugar criado, as visitas e o aviso foram conferidos na nuvem. 507 testes de banco, 401 de lógica e 11 de fluxo. |
 | 6 Cidades já visitadas e abas do mapa | **Concluída** em 17/12/2026, em três entregas, com merge pelo Claude e o CI verde: "Já estive" (PR #31), visual novo do mapa (PR #32) e mapa de países (PR #33). O Victor testou as três no celular, e o que ele gravou foi conferido na nuvem. 554 testes de banco, 454 de lógica, 179 do pipeline e 14 de fluxo. |
 | 7 Fotos | **Concluída** em 22/12/2026, em duas entregas, com merge pelo Claude e o CI verde: foto no registro (PR #34) e "Completar depois" com a foto no cartão do mapa (PR #35). O Victor testou as duas no celular, e a nuvem foi conferida só com leitura. 602 testes de banco, 498 de lógica e 20 de fluxo. |
-| 8 Perfil, estatísticas e privacidade | **Em andamento** desde 22/12/2026, em três entregas. A **Entrega 1** (Configurações e direitos da LGPD) entrou na `main` em 22/12/2026 (PR #36, merge pelo Claude com o CI verde, só com os testes automáticos, por decisão do Victor; o teste no celular não foi feito). Faltam o perfil público (Entrega 2) e o visual do perfil (Entrega 3). As decisões do Victor estão abaixo e no roadmap. 647 testes de banco, 514 de lógica e 23 de fluxo. |
+| 8 Perfil, estatísticas e privacidade | **Em andamento** desde 22/12/2026, em três entregas. A **Entrega 1** (Configurações e direitos da LGPD) entrou na `main` em 22/12/2026 (PR #36, merge pelo Claude com o CI verde) e foi testada pelo Victor no celular depois do merge. A **Entrega 2** (perfil público, `/perfil/[username]` e "Ver como os outros veem") está pronta no PR #39 (rascunho), com o CI verde; espera o SQL aprovado, a migração na nuvem e o teste no celular. Falta o visual do perfil (Entrega 3). As decisões do Victor estão abaixo e no roadmap. 674 testes de banco, 527 de lógica e 24 de fluxo. |
 | 9 e 10 | A fazer. |
 
 
@@ -41,6 +41,7 @@ Os prints foram feitos com o #16 e o #17 juntos.
 
 ## Pull requests abertos
 
+- **#39** (rascunho): a Entrega 2 da Fatia 8, o perfil público. CI verde. Espera o Victor aprovar o SQL da migração `20261222220811_public_profile` (explicado na descrição do PR), aplicá-la na nuvem e testar no celular. Antes de aplicar, conferir no Studio que nenhum perfil usa o @ `completar` ou `ja-estive`. Depois da migração local, regerar o `database.types.ts`, que foi editado à mão.
 - **#37** (rascunho, só documentação): a [pesquisa de 22/12/2026](pesquisas/2026-12-22-viajantes-app-e-concorrentes.md) sobre o Viajantes App, os concorrentes e a base de Juiz de Fora. Espera a leitura do Victor.
 
 Em 22/12/2026 entrou na `main` o #36 (Entrega 1 da Fatia 8), com merge pelo Claude e o CI verde, **só com os testes automáticos**, por decisão do Victor. A migração `20261222190052_account_settings` já estava na nuvem, com o SQL aprovado. O teste no celular não foi feito: o preview da `fatia/08-configuracoes` ainda não está no Turnstile. A branch continua no GitHub.
@@ -65,7 +66,7 @@ Também já entraram, pelo Victor: o #17 na branch da Fatia 4, e o #19, o #20 e 
 | Celular na mesma Wi-Fi | `http://IP-do-PC:3000` | Abre, mas sem GPS e sem instalar, porque não é HTTPS |
 | Preview da Vercel | https://lugora-git-fatia-07-completar-depois-oceanthief.vercel.app | Branch da Entrega 2 da Fatia 7. Protegido pelo login da Vercel. Login, cadastro e registro funcionam, também no celular. Só o e-mail da conta do Resend recebe código (sem domínio). O preview da `fatia/08-configuracoes` entra no lugar depois de liberado no Turnstile |
 | Supabase na nuvem | projeto `lugora-homologacao` | Ativo desde 15/12/2026, com todas as migrações, a configuração do login, o SMTP do Resend e o captcha ligado. Dados: 219 países, 53 territórios, 93.539 cidades (87.968 do exterior, só com o ponto) e 19.420 lugares (357 MB de 500 MB, em 17/12/2026). Volta a pausar depois de 7 dias sem uso |
-| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, inclui os previews das branches da Fatia 4.3, da Fatia 5, das três entregas da Fatia 6 e das duas da Fatia 7 |
+| Cloudflare Turnstile | widget "Lugora homologação" | Só aceita os endereços cadastrados nele: hoje, inclui os previews das branches da Fatia 4.3, da Fatia 5, das três entregas da Fatia 6 e das duas da Fatia 7. Falta o da `fatia/08-perfil-publico` |
 
 ## Decisões da entrevista de 03/12/2026
 
@@ -141,7 +142,7 @@ O GPS da foto só sugere lugares para quem ligou "Localização precisa do celul
 
 ## Próximos passos, em ordem
 
-1. **Fatia 8, Entrega 2 (perfil público):** propor o plano ao Victor e começar. O teste da Entrega 1 no celular (Configurações, baixar os dados, excluir uma conta de teste) fica junto com o da Entrega 2, no preview da branch nova, depois de liberá-lo no Turnstile.
+1. **Fatia 8, Entrega 2 (perfil público), PR #39:** o Victor aprova o SQL, aplica a migração na nuvem e testa no celular, no preview da `fatia/08-perfil-publico` (precisa entrar no Turnstile). Com isso, merge pelo Claude. Regerar o `database.types.ts` com o Docker.
 2. **Decisão do Victor, pendente:** a página do lugar (`/lugar/[id]`) está no glossário e nos testes de aceitação 1, 6 e 9 da seção 9.5, mas em nenhuma fatia do roadmap. Falta decidir onde ela entra.
 3. **Ideias do Viajantes App** (site de turismo de natureza visto em 22/12/2026): "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares ("aceita pet"). Esperam o Victor dizer se viram registro com a skill `ideia`.
 4. **Fatia 8, Entrega 3:** o visual do perfil. Antes dela, a decisão sobre `/lugar/[id]`.
@@ -153,7 +154,8 @@ O GPS da foto só sugere lugares para quem ligou "Localização precisa do celul
 
 ## Riscos conhecidos
 
-- **Entrega 1 da Fatia 8 sem teste no celular:** as Configurações, o download dos dados e a exclusão da conta entraram na `main` só com os testes automáticos (23 de fluxo, no Chrome do CI). No celular, conferir: trocar o nome, mudar a visibilidade padrão, ligar e desligar um consentimento, baixar o arquivo JSON e excluir uma conta de teste (não a do Victor), vendo na nuvem que não sobrou linha nem arquivo. Fazer junto com o teste da Entrega 2.
+- **Tipos do banco editados à mão:** o PC do Victor estava sem Docker em 22/12/2026, e as duas funções novas do perfil público entraram no `database.types.ts` à mão. Regerar com `npx supabase gen types typescript --local` depois de aplicar a migração localmente e conferir que o diff é só formatação.
+- **Página anterior escondida no DOM:** ao navegar entre telas, o Next 16 guarda a página anterior escondida. Nos testes de fluxo, conte só elementos visíveis (o `visible()` dos helpers), senão textos da tela anterior entram na contagem.
 - **Arquivos de foto sem cadastro:** a API do Storage ainda permite, com precisão e mexendo direto nela, deixar arquivos sem cadastro na própria pasta (ADR 0017). A cada conferência da nuvem, contar os arquivos da pasta `photos` sem foto cadastrada; antes de abrir ao público, limpar.
 - **GPS das fotos no celular:** o Android novo e o iPhone (na foto tirada na hora) às vezes tiram o GPS antes de entregar a foto ao navegador. Aí, o app só sugere a data.
 - **Teste instável do Quero ir:** no CI do #35, o teste de fluxo do Quero ir falhou uma vez e passou ao rodar de novo. Ao entrar de novo logo depois de sair da conta, a ida para `/entrar` foi interrompida por outra ida para `/perfil`. Se voltar a falhar, olhar o `signOut` dos testes de fluxo.

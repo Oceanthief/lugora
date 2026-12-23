@@ -24,3 +24,4 @@ Para criar um novo, use a skill `/adr <título>` no Claude Code, ou copie `0000-
 | [0016](0016-mapa-de-paises.md) | Mapa de países: contornos num arquivo do app | aceita |
 | [0017](0017-envio-de-fotos.md) | Envio de fotos: o navegador reduz, o servidor limpa | aceita |
 | [0018](0018-exportar-e-excluir-a-conta.md) | Exportar os dados e excluir a conta | proposta |
+| [0019](0019-regra-de-visibilidade-compartilhada.md) | Perfil público: a regra de visibilidade num lugar só | proposta |

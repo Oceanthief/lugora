@@ -33,6 +33,11 @@ describe("@", () => {
   it.each(["", "ab", "a".repeat(31), "com espaco", "maiuscula_A", "acentuação", "ponto.final"])("recusa %j", (username) => {
     expect(isValidUsername(username)).toBe(false);
   });
+
+  it("recusa os @ que já são endereços do perfil", () => {
+    expect(validateSignup({ ...valid, username: "completar" })).toEqual({ username: "usernameReserved" });
+    expect(validateSignup({ ...valid, username: "completar2" })).toEqual({});
+  });
 });
 
 describe("validação do cadastro", () => {
@@ -101,6 +106,15 @@ describe("erros do banco", () => {
       kind: "field",
       errors: { policyAccepted: "policyRequired" },
     });
+  });
+
+  it("diz quando o @ é reservado, se o banco recusar", () => {
+    expect(
+      signupFailureFrom({
+        code: "23514",
+        message: 'new row for relation "profiles" violates check constraint "profiles_username_reserved"',
+      }),
+    ).toEqual({ kind: "field", errors: { username: "usernameReserved" } });
   });
 
   it("diz quando o @ já tem dono", () => {

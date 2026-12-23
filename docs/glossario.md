@@ -103,6 +103,16 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | Excluir conta | `delete_my_account(@)` | só depois que os arquivos listados por `my_photo_files()` saem do Storage (ADR 0018) |
 | Dar ou retirar um consentimento | `set_consent(finalidade, aceito)` | grava a resposta na versão atual da política |
 
+## Perfil público (seção 9.3)
+
+| Documento | Código | Observação |
+| --- | --- | --- |
+| Outra pessoa pode ver esta visita? | `private.visit_visible_to_viewer(dona, visibilidade, publicada_em)` | a regra que a política de `visits` e os agregados do perfil dividem (ADR 0019) |
+| Números do perfil de alguém | `profile_summary(@)` | só com as visitas que quem chama pode ver; a cidade de residência só com `show_home_city` |
+| Mapa do perfil de alguém | `profile_map(@)` | uma linha por cidade, com o ponto da cidade e os lugares distintos; nunca os lugares |
+| Mínimo de visitas do eixo Onde | `profile_axis_min_visits` | em `app_parameters`; começa em 10 (seção 7.12) |
+| @ reservados | `profiles_username_reserved` | `completar` e `ja-estive`, que já são endereços do perfil |
+
 ## Eventos (seção 12)
 
 | Documento | Código |

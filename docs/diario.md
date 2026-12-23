@@ -38,6 +38,14 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 - O Victor mostrou o site do Viajantes App como referência. Três ideias podem servir ao Lugora: "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares. Esperam o Victor dizer se viram registro com a skill `ideia`.
 - **Pesquisa** pedida pelo Victor: o Viajantes App a fundo (não é concorrente direto; o paywall de 23/11 foi desfeito em 09/12 depois da revolta nas lojas), o que as pessoas elogiam e reclamam no Polarsteps, been, Pin Traveler, Wanderlog, Beli, Swarm e na Linha do tempo do Google, e a recapitulação dos lugares de JF (102 curados, 80 de comer e beber; base do Overture duas releases atrás). Está no PR #37 (rascunho), em [docs/pesquisas](pesquisas/2026-12-22-viajantes-app-e-concorrentes.md).
 - **Entrega 1 da Fatia 8 concluída** (PR #36, merge pelo Claude com o CI verde). Por decisão do Victor, o merge foi feito **só com os testes automáticos**; o teste no celular fica para o preview da Entrega 2, quando ele entrar no Turnstile. O CI da `main` passou depois do merge.
+- O Victor testou a Entrega 1 no celular: "funcionou tudo perfeitamente". O risco de "Entrega 1 sem teste no celular" saiu do estado.
+- **Entrega 2 da Fatia 8** (perfil público) pronta no PR #39 (rascunho), com o plano aprovado pelo Victor, incluindo o link "Ver como os outros veem". Espera o SQL aprovado, a migração na nuvem e o teste no celular.
+  - A regra "quem pode ver esta visita" saiu da política de `visits` e virou a função `private.visit_visible_to_viewer`, usada pela política e pelas duas funções novas do perfil, `profile_summary` e `profile_map` ([ADR 0019](decisoes/0019-regra-de-visibilidade-compartilhada.md)). Os números que alguém vê são somados só com as visitas que essa pessoa pode ver; o mapa é só de cidades, sem nenhum lugar.
+  - Os @ `completar` e `ja-estive` passaram a ser reservados no banco e no cadastro, porque são endereços do app dentro de `/perfil`. O mínimo de 10 visitas do índice morador × visitante foi para `app_parameters`.
+  - A rota `/perfil/[username]` é a primeira rota dinâmica do app, e o build caiu: a barra inferior lê o endereço atual e o Next exige um Suspense em volta dela. A barra ganhou uma versão sem aba marcada, que serve de reserva.
+  - O teste de fluxo falhou três vezes no CI antes de passar: o Registrar guarda o painel "Visita salva" na memória e esconde o formulário; o Next guarda a página anterior escondida no DOM, e o "Mora em" do meu perfil entrava na contagem da visão pública; e o nome da pessoa aparecia em três títulos. Nada disso era defeito da entrega.
+  - Este PC não tem Docker: o pgTAP e o Playwright rodaram só no CI, o `database.types.ts` foi editado à mão (regerar depois) e não houve prints. Está avisado no PR.
+  - Testes: 674 de banco (27 novos), 527 de lógica (13 novos) e 24 de fluxo (1 novo). CI verde nos quatro jobs.
 
 ## 17/12/2026
 
