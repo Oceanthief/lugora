@@ -17,6 +17,7 @@ import { coverPhoto, favoriteSlots, groupByMonth } from "@/lib/profile-visual";
 import { computeProfileStats, describeTravel, type TravelSummary } from "@/lib/stats";
 import { getPlacesToComplete } from "@/lib/supabase/complete-later";
 import { getBio, getDiary, getFavorites, getMaxFavorites } from "@/lib/supabase/diary";
+import { getFollowCounts, getPendingRequestCount } from "@/lib/supabase/follows";
 import { getMyMarkedCities } from "@/lib/supabase/marked-cities";
 import { getMyProfile } from "@/lib/supabase/profile";
 import { getProfileAxisMinVisits } from "@/lib/supabase/public-profile";
@@ -65,16 +66,19 @@ async function ProfileContent({ searchParams }: { searchParams: SearchParams }) 
   // Só as visitas da própria pessoa: é ela quem está vendo, então todas contam,
   // inclusive as "só eu" e as que ainda não apareceram para os outros (seção 9.3).
   // As cidades marcadas em "Já estive" também são só dela.
-  const [places, markedCities, minVisits, diary, favorites, maxFavorites, bio, wantToGo] = await Promise.all([
-    getMyVisitedPlaces(),
-    getMyMarkedCities(),
-    getProfileAxisMinVisits(),
-    getDiary(user.id, profile.username),
-    getFavorites(user.id),
-    getMaxFavorites(),
-    getBio(user.id),
-    getMyWantToGo(),
-  ]);
+  const [places, markedCities, minVisits, diary, favorites, maxFavorites, bio, wantToGo, followCounts, pendingRequests] =
+    await Promise.all([
+      getMyVisitedPlaces(),
+      getMyMarkedCities(),
+      getProfileAxisMinVisits(),
+      getDiary(user.id, profile.username),
+      getFavorites(user.id),
+      getMaxFavorites(),
+      getBio(user.id),
+      getMyWantToGo(),
+      getFollowCounts(profile.username),
+      getPendingRequestCount(user.id),
+    ]);
   const stats = computeProfileStats(places, markedCities);
   // "Completar depois" (seção 7.1): os lugares sem nenhuma foto.
   const toComplete = countPlacesToComplete(await getPlacesToComplete(user.id, places));
@@ -102,6 +106,23 @@ async function ProfileContent({ searchParams }: { searchParams: SearchParams }) 
           numbers={numbers}
           numbersLabel={text.statsLabel}
         >
+          {/* Seguir (seção 7.13): os números são públicos; as listas, só suas. */}
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <Link href="/perfil/seguindo" className={`inline-flex min-h-11 items-center font-semibold underline ${focusRing}`}>
+              {text.followingCount(followCounts.following)}
+            </Link>
+            <Link href="/perfil/seguidores" className={`inline-flex min-h-11 items-center font-semibold underline ${focusRing}`}>
+              {text.followersCount(followCounts.followers)}
+            </Link>
+            {pendingRequests > 0 ? (
+              <Link
+                href="/perfil/seguidores"
+                className={`inline-flex min-h-11 items-center rounded-control bg-glow px-3 font-semibold text-on-glow ${focusRing}`}
+              >
+                {text.pendingRequests(pendingRequests)}
+              </Link>
+            ) : null}
+          </p>
           {/* O nome, a privacidade, os consentimentos, exportar os dados e excluir a conta. */}
           <div className="mt-4 grid grid-cols-2 gap-3">
             <Link href="/configuracoes" className={secondaryLink}>

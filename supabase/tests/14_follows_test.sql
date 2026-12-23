@@ -1,4 +1,5 @@
--- Seguir, só o mínimo da Fatia 4: cada pessoa vê as próprias relações, e a API não escreve nada.
+-- Seguir: cada pessoa vê as próprias relações. A escrita pela API entrou na Fatia 9 (teste 31);
+-- aqui fica o que vale desde a Fatia 2: a leitura, as restrições e o que B não consegue fazer.
 begin;
 select plan(10);
 
@@ -42,16 +43,12 @@ select results_eq(
 );
 select throws_ok(
   $$ insert into public.follows (follower_id, followee_id) values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc') $$,
-  '42501', null, 'B não segue ninguém pela API nesta fatia'
+  '42501', null, 'ninguém segue em nome de outra pessoa: a API não manda follower_id'
 );
-select throws_ok(
-  $$ update public.follows set status = 'active' $$,
-  '42501', null, 'B não aprova o próprio pedido'
-);
-select throws_ok(
-  $$ delete from public.follows $$,
-  '42501', null, 'B não apaga relações pela API nesta fatia'
-);
+update public.follows set status = 'active';
+select is((select status from public.follows), 'pending', 'B não aprova o próprio pedido');
+delete from public.follows;
+select is((select count(*)::int from public.follows), 0, 'B cancela o próprio pedido, e só ele');
 select throws_ok(
   $$ select created_at from public.follows $$,
   '42501', null, 'a hora em que alguém seguiu não sai pela API'
@@ -60,9 +57,9 @@ select throws_ok(
 reset role;
 
 select results_eq(
-  $$ select follower_id, status from public.follows where followee_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' order by status $$,
-  $$ values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc'::uuid, 'active'), ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid, 'pending') $$,
-  'as relações continuam iguais depois das tentativas'
+  $$ select follower_id, status from public.follows where followee_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$,
+  $$ values ('cccccccc-cccc-4ccc-8ccc-cccccccccccc'::uuid, 'active') $$,
+  'a relação de C com A continua; só o pedido de B saiu'
 );
 
 -- Sem login

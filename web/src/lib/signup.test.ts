@@ -37,6 +37,7 @@ describe("@", () => {
   it("recusa os @ que já são endereços do perfil", () => {
     expect(validateSignup({ ...valid, username: "completar" })).toEqual({ username: "usernameReserved" });
     expect(validateSignup({ ...valid, username: "favoritos" })).toEqual({ username: "usernameReserved" });
+    expect(validateSignup({ ...valid, username: "seguidores" })).toEqual({ username: "usernameReserved" });
     expect(validateSignup({ ...valid, username: "completar2" })).toEqual({});
   });
 });

@@ -15,6 +15,8 @@ export type AccountSettings = {
   homeCity: string | null;
   defaultVisibility: Visibility;
   showHomeCity: boolean;
+  /** Perfil privado: seguir exige aprovação (seção 7.13). */
+  isPrivate: boolean;
   consents: Record<OptionalPurpose, boolean>;
 };
 
@@ -22,7 +24,7 @@ export type AccountSettings = {
 export async function getAccountSettings(userId: string): Promise<AccountSettings | null> {
   const supabase = await createClient();
   const [{ data: profile }, { data: privateData }, { data: consents }] = await Promise.all([
-    supabase.from("profiles").select("name, username, bio").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("name, username, bio, is_private").eq("id", userId).maybeSingle(),
     supabase
       .from("profiles_private")
       .select("default_visibility, show_home_city, cities(name, state)")
@@ -40,6 +42,7 @@ export async function getAccountSettings(userId: string): Promise<AccountSetting
     homeCity: city ? (city.state ? `${city.name}, ${city.state}` : city.name) : null,
     defaultVisibility: isVisibility(privateData.default_visibility) ? privateData.default_visibility : "public",
     showHomeCity: privateData.show_home_city,
+    isPrivate: profile.is_private,
     consents: currentConsents(consents ?? []),
   };
 }

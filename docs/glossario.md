@@ -111,7 +111,7 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | Números do perfil de alguém | `profile_summary(@)` | só com as visitas que quem chama pode ver; a cidade de residência só com `show_home_city` |
 | Mapa do perfil de alguém | `profile_map(@)` | uma linha por cidade, com o ponto da cidade e os lugares distintos; nunca os lugares |
 | Mínimo de visitas do eixo Onde | `profile_axis_min_visits` | em `app_parameters`; começa em 10 (seção 7.12) |
-| @ reservados | `profiles_username_reserved` | `completar`, `ja-estive` e `favoritos`, que já são endereços do perfil |
+| @ reservados | `profiles_username_reserved` | `completar`, `ja-estive`, `favoritos`, `seguindo` e `seguidores`, que já são endereços do perfil |
 
 ## Visual do perfil (identidade.md, Perfil)
 
@@ -123,6 +123,18 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | Capa do perfil | (app) | a foto do primeiro favorito, para quem pode ver essa foto; sem foto, faixa de cor |
 | Diário | (app) | as visitas por mês, com a primeira foto de cada uma |
 | Selo "1º a registrar" | `first_to_register_visits(@)` | a primeira visita registrada no Lugora a cada lugar; só nas visitas que quem chama pode ver (seção 7.2, teste 9) |
+
+## Seguir (seção 7.13)
+
+| Documento | Código | Observação |
+| --- | --- | --- |
+| Perfil privado | `profiles.is_private` | seguir exige aprovação; a visita pública continua pública (decisão de 23/12/2026) |
+| Pedido para seguir | `follows.status = 'pending'` | decidido pelo gatilho `private.set_follow_status`, nunca pela API; não libera nada |
+| Aceitar o pedido | `update follows set status = 'active'` | só quem é seguida, só de pendente para aceito; ao abrir o perfil, `private.accept_pending_follows` aceita os que esperavam |
+| Deixar de seguir, cancelar o pedido, recusar, tirar a seguidora | `delete from follows` | quem segue ou quem é seguida |
+| Números de seguir | `follow_counts(@)` | seguidores e seguindo, só relações aceitas; aparecem para todo mundo |
+| Listas de quem segue e de seguidores | `/perfil/seguindo`, `/perfil/seguidores` | só a própria pessoa vê (política `follows_select_own`) |
+| Encontrar pessoas | (app, no Feed) | pelo nome ou pelo @, até 10 resultados |
 | Foto visível | `photos_select_visible` | quem pode ver a visita vê as fotos dela; o Storage segue a mesma regra |
 
 ## Eventos (seção 12)
@@ -199,7 +211,7 @@ Só no banco, sem ícone nem nome na tela: `labor_union`, `political_organizatio
 
 ## Rotas do app (português, porque são interface)
 
-`/mapa` · `/feed` · `/registrar` · `/quero-ir` · `/perfil` · `/perfil/ja-estive` · `/perfil/completar` · `/perfil/favoritos` · `/perfil/[username]` · `/lugar/[id]` · `/configuracoes` · `/conta-excluida` · `/entrar` · `/cadastro` · `/cadastro/ja-estive` · `/privacidade` · `/sobre` · `/estilos` (temporária, Fatia 1)
+`/mapa` · `/feed` · `/registrar` · `/quero-ir` · `/perfil` · `/perfil/ja-estive` · `/perfil/completar` · `/perfil/favoritos` · `/perfil/seguindo` · `/perfil/seguidores` · `/perfil/[username]` · `/lugar/[id]` · `/configuracoes` · `/conta-excluida` · `/entrar` · `/cadastro` · `/cadastro/ja-estive` · `/privacidade` · `/sobre` · `/estilos` (temporária, Fatia 1)
 
 ## Termos da interface
 

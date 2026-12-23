@@ -53,6 +53,7 @@ async function SettingsContent() {
           userId={user.id}
           defaultVisibility={settings.defaultVisibility}
           showHomeCity={settings.showHomeCity}
+          isPrivate={settings.isPrivate}
         />
         <ConsentSettings userId={user.id} consents={settings.consents} />
 

@@ -6,6 +6,12 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 
 - O Victor aplicou na nuvem as migrações das Entregas 2 e 3 da Fatia 8, com `npx supabase db push --remote`. A CLI deste PC estava sem login e sem vínculo com o `lugora-homologacao`; ele refez os dois (`login` e `link`). Na versão 3 da CLI, o `db push` sem `--remote` tenta o banco local do Docker. A lista remota de migrações confirma as duas: `20261222220811` e `20261222235324`.
 - Com o "aprovo tudo" dele, **Entrega 2 concluída** (PR #39) e **Entrega 3 concluída** (PR #40, com o alvo trocado para a `main`), as duas com merge pelo Claude e o CI verde, só com os testes automáticos. As três entregas da Fatia 8 estão na `main`; falta o teste dele no celular, quando o preview da `fatia/08-visual-do-perfil` entrar no Turnstile.
+- **Fatia 9 começou**, com o plano aprovado pelo Victor em três entregas (seguir e perfil privado; feed e "Em alta"; bloquear e denunciar) e as quatro recomendações aceitas: perfil privado só muda o seguir, listas só da própria pessoa, bloqueio em mão dupla, "Em alta" da cidade de residência.
+- **Entrega 1 da Fatia 9** (seguir e perfil privado) pronta no PR #41 (rascunho): políticas de `follows`, gatilho que decide o status, `profiles.is_private`, `follow_counts`, botão de seguir, listas, pedidos, interruptor nas Configurações e "Encontrar pessoas" no Feed. Espera o SQL aprovado, a migração na nuvem e o teste no celular.
+  - Quando um perfil deixa de ser privado, os pedidos que esperavam são aceitos pelo banco: é o que a pessoa quis dizer ao abrir o perfil.
+  - O feed continua com os dados de exemplo até a Entrega 2; só ganhou a busca de pessoas.
+  - O CI pegou três coisas: o gatilho mudava o status das cargas sem sessão (agora só age com `auth.uid()`); o teste 14, da Fatia 2, dizia que a API não escrevia em `follows`; e o Supabase local manda um código por e-mail a cada 60 s, então a conta A do teste de fluxo ficou logada num navegador próprio.
+- O Victor aplicou a migração da Entrega 1 na nuvem (na primeira tentativa, fora da pasta do projeto, a CLI escolheu o outro projeto da conta e parou antes de conectar; nada mudou lá). **Entrega 1 da Fatia 9 concluída** (PR #41, merge pelo Claude com o CI verde, só com os testes automáticos).
 
 ## 22/12/2026
 

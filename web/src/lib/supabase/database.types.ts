@@ -105,7 +105,7 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"followee_id": string,"follower_id": string,"status"?: string,"updated_at"?: string
+                    "created_at"?: string,"followee_id": string,"follower_id"?: string,"status"?: string,"updated_at"?: string
                   }
                   Update: {
                     "created_at"?: string,"followee_id"?: string,"follower_id"?: string,"status"?: string,"updated_at"?: string
@@ -343,14 +343,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "bio": string | null,"created_at": string,"id": string,"name": string,"updated_at": string,"username": string
+                    "bio": string | null,"created_at": string,"id": string,"is_private": boolean,"name": string,"updated_at": string,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "bio"?: string | null,"created_at"?: string,"id": string,"name": string,"updated_at"?: string,"username": string
+                    "bio"?: string | null,"created_at"?: string,"id": string,"is_private"?: boolean,"name": string,"updated_at"?: string,"username": string
                   }
                   Update: {
-                    "bio"?: string | null,"created_at"?: string,"id"?: string,"name"?: string,"updated_at"?: string,"username"?: string
+                    "bio"?: string | null,"created_at"?: string,"id"?: string,"is_private"?: boolean,"name"?: string,"updated_at"?: string,"username"?: string
                   }
                   Relationships: [
                     
@@ -504,6 +504,11 @@ isOneToOne: false
 "my_marked_cities":
 { Args: Record<PropertyKey, never>; Returns: {
               "city_id": string,"country_code": string,"country_name": string,"is_territory": boolean,"latitude": number,"longitude": number,"name": string,"state": string,"visited_year": number
+            }[]
+                           },
+"follow_counts":
+{ Args: { "p_username": string }; Returns: {
+              "followers": number,"following": number
             }[]
                            },
 "my_photo_files":
