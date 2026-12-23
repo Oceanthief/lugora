@@ -68,6 +68,25 @@ export async function updateDefaultVisibility(visibility: string, screenUserId: 
   return { ok: true };
 }
 
+/**
+ * "Perfil privado" (seção 7.13): quem quiser seguir pede, e a pessoa aceita ou recusa. Ao abrir o
+ * perfil de novo, o banco aceita os pedidos que esperavam. As visitas públicas continuam públicas.
+ */
+export async function updatePrivateProfile(isPrivate: boolean, screenUserId: string): Promise<SettingsResult> {
+  const session = await signedUpUser(screenUserId);
+  if (!("user" in session)) return { ok: false, ...session };
+  if (typeof isPrivate !== "boolean") return { ok: false, failed: true };
+
+  const supabase = await createClient();
+  const { error, count } = await supabase
+    .from("profiles")
+    .update({ is_private: isPrivate }, { count: "exact" })
+    .eq("id", session.user.id);
+  if (error || count !== 1) return { ok: false, failed: true };
+  refresh();
+  return { ok: true };
+}
+
 /** "Mostrar minha cidade no perfil" (seção 9.3), desligado por padrão. */
 export async function updateShowHomeCity(show: boolean, screenUserId: string): Promise<SettingsResult> {
   const session = await signedUpUser(screenUserId);
