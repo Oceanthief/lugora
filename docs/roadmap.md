@@ -501,7 +501,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 9: Seguir e feed
 
-**Status:** em andamento (desde 23/12/2026, em três entregas) · **Tamanho:** M
+**Status:** em andamento (desde 23/12/2026, em três entregas; as três na `main` em 23/12/2026, falta o teste no celular) · **Tamanho:** M
 
 **Objetivo:** o lado social mínimo. Seguir pessoas e ver as visitas delas, respeitando visibilidade e atraso.
 
@@ -533,7 +533,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 - [x] Tabela `blocks`: quem bloqueia some para quem foi bloqueado em tudo (perfil, visitas, fotos, favoritos, selo), e as relações de seguir entre os dois são desfeitas. O bloqueio vale nos dois sentidos, pela função `private.is_blocked_between`, que entrou na política de `profiles` e nas funções `visit_visible_to_viewer`, `profile_summary`, `profile_map`, `first_to_register_visits` e `follow_counts`.
 - [x] Tabela `content_reports`: denúncia de perfil, visita ou foto, com motivo fixo e sem texto livre; só quem denunciou vê; o Victor revisa no Studio, só com leitura. Um gatilho recusa denunciar o que a pessoa não vê e o que é dela; a mesma coisa só é denunciada uma vez por pessoa.
 - [x] Menu "⋯" com "Bloquear" e "Denunciar" no perfil de outra pessoa e em cada visita do feed (visita e foto); "Pessoas bloqueadas" nas Configurações, com "Desbloquear"; "Exportar meus dados" com quem você segue, bloqueios e denúncias.
-- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
+- [x] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular. A migração `20261223170000_blocks_and_reports` está na nuvem desde 23/12/2026. A Entrega 3 entra na `main` pelo PR #43 em 23/12/2026, só com os testes automáticos, por decisão do Victor. Falta o teste das três entregas no celular, com o preview da `fatia/09-seguir-e-feed` liberado no Turnstile.
 
 **Aceite:** testes de aceitação 1 e 3 da seção 9.5 aplicados ao feed, mais:
 
