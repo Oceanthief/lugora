@@ -32,7 +32,7 @@ As duas se encontram no **portão do beta**, depois da Fatia 10.
 | 6 | Cidades já visitadas e abas do mapa | Marcar Paris e ver a França pintada | M | 4 | concluída |
 | 7 | Fotos | Foto salva sem metadados e "completar depois" | M | 4 | concluída |
 | 8 | Perfil, estatísticas e privacidade | O próprio perfil e o perfil visto por outra pessoa | G | 6, 7 | em andamento |
-| 9 | Seguir e feed | Seguir alguém e ver só o que é permitido | M | 8 | a fazer |
+| 9 | Seguir e feed | Seguir alguém e ver só o que é permitido | M | 8 | em andamento |
 | 10 | Atualização da base e preparação do beta | O app no ar, instalado no celular | G | 9 | a fazer |
 
 A ordem segue a seção 15 do documento ("Ordem sugerida das fatias"), com três acréscimos: o esqueleto (Fatia 0), a direção visual (Fatia 1) e a preparação do beta (Fatia 10).
@@ -501,7 +501,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 ### Fatia 9: Seguir e feed
 
-**Status:** a fazer · **Tamanho:** M
+**Status:** em andamento (desde 23/12/2026, em três entregas) · **Tamanho:** M
 
 **Objetivo:** o lado social mínimo. Seguir pessoas e ver as visitas delas, respeitando visibilidade e atraso.
 
@@ -509,13 +509,31 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Ler antes:** [7.13 Seguir e feed](visao/07-regras/13-seguir-e-feed.md) · [7.5 Publicação](visao/07-regras/05-publicacao-visibilidade-e-atraso.md) · [9. Privacidade](visao/09-privacidade-seguranca-e-lgpd.md)
 
+**Decisões do Victor (23/12/2026), com o plano aprovado em três entregas:** o perfil privado só muda o seguir (seguir exige aprovação, e as visitas "seguidores" ficam atrás disso); visita pública continua pública para quem está logado. As listas de quem segue e de seguidores são só da própria pessoa; os números aparecem para todo mundo. Bloquear é em mão dupla: os dois deixam de se ver. O "Em alta" é da cidade de residência de quem vê.
+
 **Tarefas:**
 
-- [ ] Migrações de `follows` e `content_reports`, com RLS.
-- [ ] Seguir é unilateral; perfil privado exige aprovação; bloquear e denunciar.
-- [ ] Feed cronológico (view com `security_invoker`).
+**Entrega 1, seguir e perfil privado:**
+
+- [x] Políticas de `follows` para seguir, deixar de seguir, aceitar e recusar. Quem segue é sempre a sessão; o status é decidido por um gatilho: perfil público aceita na hora, perfil privado vira pedido. Ao abrir o perfil de novo, os pedidos que esperavam são aceitos.
+- [x] Coluna `profiles.is_private`, mudada só pela dona, com o interruptor "Perfil privado" nas Configurações. Os @ `seguindo` e `seguidores` ficam reservados.
+- [x] Botão "Seguir / Pedir para seguir / Deixar de seguir / Cancelar pedido" no perfil de outra pessoa; números de seguir nos dois perfis (função `follow_counts`); listas `/perfil/seguindo` e `/perfil/seguidores`, com os pedidos para responder; "Encontrar pessoas" no Feed, pelo nome ou pelo @.
+- [x] Teste de aceitação 3 no banco e no fluxo: B não segue A e não vê; C segue e vê; o pedido pendente não libera nada.
+- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
+
+**Entrega 2, feed e "Em alta":**
+
+- [ ] Feed cronológico (view `feed_visits` com `security_invoker`), por páginas, só com visitas de quem você segue.
 - [ ] Visual do feed escolhido na Fatia 4.1: lista do mais recente, com a foto grande quando houver. O "Em alta" fica numa fileira depois da segunda visita no celular e numa coluna à direita no computador. [Detalhes](design/identidade.md#feed-fatia-9).
-- [ ] "Em alta na cidade" (decisão de 04/12/2026, Fatia 4.1): os lugares com mais pessoas diferentes nas últimas 4 semanas. Conta só visitas públicas e já publicadas. As visitas de quem você segue continuam em ordem de data.
+- [ ] "Em alta na cidade" (decisão de 04/12/2026, Fatia 4.1): os lugares da cidade de residência com mais pessoas diferentes nas últimas 4 semanas, pela função `trending_places`. Conta só visitas públicas e já publicadas. As visitas de quem você segue continuam em ordem de data.
+- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
+
+**Entrega 3, bloquear e denunciar:**
+
+- [ ] Tabela `blocks`: quem bloqueia some para quem foi bloqueado em tudo (perfil, visitas, fotos, favoritos, selo), e as relações de seguir entre os dois são desfeitas.
+- [ ] Tabela `content_reports`: denúncia de perfil, visita ou foto, com motivo fixo e sem texto livre; só quem denunciou vê; o Victor revisa no Studio, só com leitura.
+- [ ] Menu "⋯" com "Bloquear" e "Denunciar" no perfil de outra pessoa e em cada visita do feed; "Pessoas bloqueadas" nas Configurações; "Exportar meus dados" com quem você segue, bloqueios e denúncias.
+- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
 
 **Aceite:** testes de aceitação 1 e 3 da seção 9.5 aplicados ao feed, mais:
 
