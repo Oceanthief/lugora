@@ -245,14 +245,14 @@ isOneToOne: false
                   ]
                 },"overture_imports": {
                   Row: {
-                    "added": number,"changed": number,"created_at": string,"flagged": number,"id": string,"in_review": number,"merged": number,"not_visitable": number,"ran_at": string,"reconciled": number,"release": string,"removed": number,"updated_at": string
+                    "added": number,"attached": number,"changed": number,"created_at": string,"flagged": number,"id": string,"in_review": number,"merged": number,"not_visitable": number,"previous_release": string | null,"ran_at": string,"reconciled": number,"release": string,"removed": number,"source": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "added"?: number,"changed"?: number,"created_at"?: string,"flagged"?: number,"id"?: string,"in_review"?: number,"merged"?: number,"not_visitable"?: number,"ran_at"?: string,"reconciled"?: number,"release": string,"removed"?: number,"updated_at"?: string
+                    "added"?: number,"attached"?: number,"changed"?: number,"created_at"?: string,"flagged"?: number,"id"?: string,"in_review"?: number,"merged"?: number,"not_visitable"?: number,"previous_release"?: string | null,"ran_at"?: string,"reconciled"?: number,"release": string,"removed"?: number,"source"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "added"?: number,"changed"?: number,"created_at"?: string,"flagged"?: number,"id"?: string,"in_review"?: number,"merged"?: number,"not_visitable"?: number,"ran_at"?: string,"reconciled"?: number,"release"?: string,"removed"?: number,"updated_at"?: string
+                    "added"?: number,"attached"?: number,"changed"?: number,"created_at"?: string,"flagged"?: number,"id"?: string,"in_review"?: number,"merged"?: number,"not_visitable"?: number,"previous_release"?: string | null,"ran_at"?: string,"reconciled"?: number,"release"?: string,"removed"?: number,"source"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -351,14 +351,14 @@ isOneToOne: true
                   ]
                 },"place_flags": {
                   Row: {
-                    "created_at": string,"kind": string,"place_id": string,"resolved_at": string | null,"status": string,"suggested_category": string | null,"user_id": string
+                    "created_at": string,"kind": string,"place_id": string,"resolved_at": string | null,"source": string,"status": string,"suggested_category": string | null,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"kind": string,"place_id": string,"resolved_at"?: string | null,"status"?: string,"suggested_category"?: string | null,"user_id": string
+                    "created_at"?: string,"kind": string,"place_id": string,"resolved_at"?: string | null,"source"?: string,"status"?: string,"suggested_category"?: string | null,"user_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"kind"?: string,"place_id"?: string,"resolved_at"?: string | null,"status"?: string,"suggested_category"?: string | null,"user_id"?: string
+                    "created_at"?: string,"kind"?: string,"place_id"?: string,"resolved_at"?: string | null,"source"?: string,"status"?: string,"suggested_category"?: string | null,"user_id"?: string | null
                   }
                   Relationships: [
                     {
