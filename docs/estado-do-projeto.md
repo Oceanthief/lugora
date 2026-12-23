@@ -18,7 +18,7 @@
 | 6 Cidades já visitadas e abas do mapa | **Concluída** em 17/12/2026, em três entregas, com merge pelo Claude e o CI verde: "Já estive" (PR #31), visual novo do mapa (PR #32) e mapa de países (PR #33). O Victor testou as três no celular, e o que ele gravou foi conferido na nuvem. 554 testes de banco, 454 de lógica, 179 do pipeline e 14 de fluxo. |
 | 7 Fotos | **Concluída** em 22/12/2026, em duas entregas, com merge pelo Claude e o CI verde: foto no registro (PR #34) e "Completar depois" com a foto no cartão do mapa (PR #35). O Victor testou as duas no celular, e a nuvem foi conferida só com leitura. 602 testes de banco, 498 de lógica e 20 de fluxo. |
 | 8 Perfil, estatísticas e privacidade | **Em andamento** desde 22/12/2026, em três entregas. A **Entrega 1** (Configurações e direitos da LGPD) entrou na `main` em 22/12/2026 (PR #36, merge pelo Claude com o CI verde) e foi testada pelo Victor no celular depois do merge. A **Entrega 2** (perfil público, `/perfil/[username]` e "Ver como os outros veem") entrou na `main` em 23/12/2026 (PR #39). A **Entrega 3** (visual do perfil: capa, favoritos, bio, Diário por mês com fotos e o selo "1º a registrar") entrou na `main` em 23/12/2026 (PR #40). As duas migrações estão na nuvem desde 23/12/2026, com o SQL aprovado, e os dois merges foram só com os testes automáticos, por decisão do Victor. Falta o teste dele no celular, pelo preview da `fatia/08-visual-do-perfil`, que ainda não está no Turnstile. Com isso, as três entregas da Fatia 8 estão na `main`; a fatia fecha com o teste no celular. As decisões do Victor estão abaixo e no roadmap. 709 testes de banco, 545 de lógica e 25 de fluxo. |
-| 9 Seguir e feed | **Em andamento** desde 23/12/2026, em três entregas, com o plano e as recomendações aprovados pelo Victor. A **Entrega 1** (seguir e perfil privado) entrou na `main` em 23/12/2026 (PR #41, merge pelo Claude com o CI verde, só com os testes automáticos); a migração `20261223125240_follow_users` está na nuvem desde 23/12/2026. Falta o teste do Victor no celular. A **Entrega 2** (feed e "Em alta") entrou na `main` em 23/12/2026 (PR #42, merge pelo Claude com o CI verde, só com os testes automáticos); a migração `20261223140006_feed_and_trending` está na nuvem desde 23/12/2026. Entrega 3 (bloquear e denunciar) em construção. 760 testes de banco, 570 de lógica e 27 de fluxo. |
+| 9 Seguir e feed | **Em andamento** desde 23/12/2026, em três entregas, com o plano e as recomendações aprovados pelo Victor. A **Entrega 1** (seguir e perfil privado) entrou na `main` em 23/12/2026 (PR #41). A **Entrega 2** (feed e "Em alta") entrou em 23/12/2026 (PR #42). A **Entrega 3** (bloquear e denunciar) entrou em 23/12/2026 (PR #43). Os três merges foram pelo Claude com o CI verde, só com os testes automáticos, por decisão do Victor; as três migrações (`20261223125240_follow_users`, `20261223140006_feed_and_trending`, `20261223170000_blocks_and_reports`) estão na nuvem desde 23/12/2026, com o SQL aprovado. Com isso, as três entregas estão na `main`; a fatia fecha com o teste do Victor no celular, pelo preview da `fatia/09-seguir-e-feed`, que ainda não está no Turnstile. 801 testes de banco, 578 de lógica e 28 de fluxo. |
 | 10 | A fazer. |
 
 
@@ -43,6 +43,8 @@ Os prints foram feitos com o #16 e o #17 juntos.
 ## Pull requests abertos
 
 Nenhum PR de fatia aberto.
+
+Em 23/12/2026 entrou na `main` o #43 (Entrega 3 da Fatia 9), com merge pelo Claude e o CI verde, só com os testes automáticos. A migração `20261223170000_blocks_and_reports` já estava na nuvem, aplicada pelo Victor. Com isso, as três entregas da Fatia 9 estão na `main`; a branch `fatia/09-seguir-e-feed` continua no GitHub para o preview do teste no celular.
 
 Em 23/12/2026 entraram na `main` o #41 (Entrega 1 da Fatia 9) e o #42 (Entrega 2), com merge pelo Claude e o CI verde, só com os testes automáticos. As migrações `20261223125240_follow_users` e `20261223140006_feed_and_trending` já estavam na nuvem, aplicadas pelo Victor. A branch `fatia/09-seguir-e-feed` segue como a branch da fatia, para as Entregas 2 e 3. Falta regerar o `database.types.ts`, editado à mão.
 
@@ -157,15 +159,16 @@ Plano em três entregas aprovado com as quatro recomendações do Claude:
 ## Próximos passos, em ordem
 
 1. **Fatia 8, teste no celular:** o Victor põe `lugora-git-fatia-08-visual-do-perfil-oceanthief.vercel.app` no widget do Turnstile e testa no celular as Entregas 2 e 3: bio, favoritos, capa, Diário, aba Quero ir, "Ver como os outros veem" e o @ dele aberto por outra conta. Com isso, a Fatia 8 fecha. Regerar o `database.types.ts` com o Docker e conferir o diff.
-2. **Fatia 9, Entrega 3 (bloquear e denunciar):** em construção na branch `fatia/09-seguir-e-feed`, com o plano já aprovado. O teste das Entregas 1 e 2 no celular fica para o preview dessa branch, quando entrar no Turnstile.
-3. **Decisão do Victor, pendente:** a página do lugar (`/lugar/[id]`) está no glossário e nos testes de aceitação 1, 6 e 9 da seção 9.5, mas em nenhuma fatia do roadmap. Falta decidir onde ela entra.
-4. **Ideias do Viajantes App** (site de turismo de natureza visto em 22/12/2026): "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares ("aceita pet"). Esperam o Victor dizer se viram registro com a skill `ideia`.
-5. **Links do lugar no perfil:** quando `/lugar/[id]` tiver fatia, os favoritos e o Diário passam a abrir a página do lugar.
-6. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
-6. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
-7. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
-8. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
-9. Victor, sem pressa: juntar fotos próprias ou com licença para as telas do README e do portfólio. As dos protótipos são de outros autores e não podem ser publicadas.
+2. **Fatia 9, teste no celular:** o Victor põe `lugora-git-fatia-09-seguir-e-feed-oceanthief.vercel.app` no widget do Turnstile e testa as três entregas com duas contas: seguir, perfil privado e pedido, feed com foto e "Em alta", denunciar, bloquear e desbloquear. Com isso, a Fatia 9 fecha.
+3. **Fatia 10 (atualização da base e preparação do beta):** o Claude propõe o plano em entregas e espera a aprovação do Victor antes de codar.
+4. **Decisão do Victor, pendente:** a página do lugar (`/lugar/[id]`) está no glossário e nos testes de aceitação 1, 6 e 9 da seção 9.5, mas em nenhuma fatia do roadmap. Falta decidir onde ela entra.
+5. **Ideias do Viajantes App** (site de turismo de natureza visto em 22/12/2026): "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares ("aceita pet"). Esperam o Victor dizer se viram registro com a skill `ideia`.
+6. **Links do lugar no perfil:** quando `/lugar/[id]` tiver fatia, os favoritos e o Diário passam a abrir a página do lugar.
+7. Segunda leva de agentes: `vigia-semanal`, `curador-da-base` e `guardiao-da-memoria`.
+8. Analisar a viabilidade do Supabase: custo, limites, pausa e espaço.
+9. Registrar as ideias da pesquisa com a skill `ideia`: compatibilidade de gosto, salvar no "Quero ir" a partir de um link, livro da viagem e estatísticas. Junto, as ideias novas da auditoria de 15/12, se o Victor aprovar.
+10. Victor: marcar a data da Fase 0 e começar o recrutamento, em paralelo às fatias.
+11. Victor, sem pressa: juntar fotos próprias ou com licença para as telas do README e do portfólio. As dos protótipos são de outros autores e não podem ser publicadas.
 
 ## Riscos conhecidos
 

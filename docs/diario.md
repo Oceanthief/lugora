@@ -16,6 +16,12 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - O feed pede à view só os ids e os números; pessoa, lugar, fotos e ocasiões vêm em pedidos separados, cada um pelo próprio RLS, para não depender de a API descobrir as relações de uma view.
   - "Carregar mais" é um link (`?mais=2`): funciona sem JavaScript e dá um endereço para voltar.
 - O Victor aplicou a migração da Entrega 2 na nuvem e pediu o merge. **Entrega 2 da Fatia 9 concluída** (PR #42, merge pelo Claude com o CI verde, só com os testes automáticos). Segue a Entrega 3.
+- **Entrega 3 da Fatia 9** (bloquear e denunciar) pronta no PR #43 (rascunho): tabelas `blocks` e `content_reports`, a função `private.is_blocked_between` em todas as leituras (política de `profiles`, visitas, fotos, favoritos, números, selo, feed), o menu "⋯" no perfil de outra pessoa e em cada cartão do feed, "Pessoas bloqueadas" nas Configurações e a exportação com bloqueios e denúncias. Espera o SQL aprovado, a migração na nuvem e o teste no celular.
+  - Bloquear apaga o seguir nos dois sentidos, pelo banco. Desbloquear só devolve a visibilidade: quem quiser seguir de novo, segue de novo.
+  - A denúncia não tem texto livre (seção 7.13) e só quem denunciou vê a própria, sem o status: a revisão é do Victor, no Studio.
+  - O gatilho da denúncia recusa o que a pessoa não vê e o que é dela, para a tabela não virar um jeito de descobrir ids.
+  - O CI pegou quatro coisas: a API não lê `photos.user_id` nem `blocks.blocker_id` (o gatilho passou a achar a dona da foto pela visita, e o "Desbloquear" filtra só pela pessoa bloqueada); o `summary` do menu não tem papel de botão para o Playwright; e as Configurações não estão na barra de navegação.
+- O Victor aplicou a migração da Entrega 3 na nuvem e pediu o merge. **Entrega 3 da Fatia 9 concluída** (PR #43, merge pelo Claude com o CI verde, só com os testes automáticos). As três entregas da Fatia 9 estão na `main`; a fatia fecha com o teste dele no celular. Próximo: o plano da Fatia 10.
 
 ## 22/12/2026
 

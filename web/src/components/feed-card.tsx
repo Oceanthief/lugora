@@ -1,6 +1,10 @@
 import Link from "next/link";
 
 import { CategoryIcon } from "@/components/category-icon";
+import {
+  ModerationMenu,
+  type ReportableItem,
+} from "@/components/moderation-menu";
 import { RatingPill } from "@/components/rating-pill";
 import { strings } from "@/content/pt-BR";
 import { categoryLabel } from "@/lib/category-label";
@@ -19,10 +23,24 @@ const focusRing =
 export function FeedCard({
   item,
   eager = false,
+  userId,
 }: {
   item: FeedItem;
   eager?: boolean;
+  userId: string;
 }) {
+  const reportable: ReportableItem[] = [
+    { target: "visit", id: item.id, label: strings.moderation.reportVisit },
+    ...(item.photo
+      ? [
+          {
+            target: "photo" as const,
+            id: item.photo.id,
+            label: strings.moderation.reportPhoto,
+          },
+        ]
+      : []),
+  ];
   const occasionLabels = strings.occasions as Record<
     string,
     string | undefined
@@ -56,6 +74,13 @@ export function FeedCard({
         >
           {formatVisitDate(item.visitedOn)}
         </time>
+        {/* Denunciar a visita ou a foto, e bloquear a pessoa (seção 7.13). */}
+        <ModerationMenu
+          userId={userId}
+          person={{ id: item.user.id, name: item.user.name }}
+          items={reportable}
+          afterBlock="refresh"
+        />
       </header>
 
       {item.photo ? (

@@ -147,6 +147,18 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | Seus últimos lugares | (app, coluna do computador) | as últimas visitas da própria pessoa |
 | Foto visível | `photos_select_visible` | quem pode ver a visita vê as fotos dela; o Storage segue a mesma regra |
 
+## Bloquear e denunciar (seção 7.13)
+
+| Documento | Código | Observação |
+| --- | --- | --- |
+| Bloquear | `blocks` | `blocker_id` é sempre quem está logado; só quem bloqueou vê a própria lista; bloquear apaga o seguir nos dois sentidos (`private.undo_follows_on_block`) |
+| Bloqueio em mão dupla | `private.is_blocked_between(a, b)` | verdadeiro se qualquer um dos dois bloqueou o outro; usada na política de `profiles` e nas funções que mostram visitas, números e o selo (decisão de 23/12/2026) |
+| Pessoas bloqueadas | `my_blocked_people()` | nome e @ de quem a pessoa bloqueou; a política de `profiles` esconderia esses perfis dela, por isso é uma função com privilégio |
+| Desbloquear | `delete from blocks` | só devolve a visibilidade; o seguir não volta sozinho |
+| Denunciar | `content_reports` | `target_type` em `profile`, `visit`, `photo`; `reason` em `spam`, `offensive`, `private_info`, `other`; sem texto livre; uma denúncia por pessoa e alvo |
+| Quem denunciou vê | `content_reports_select_own` | só o alvo e o motivo; `status` e as datas ficam com o Victor, no Studio |
+| Alvo da denúncia | `private.check_report_target` | gatilho: só o que a pessoa vê, e nunca o que é dela |
+
 ## Eventos (seção 12)
 
 | Documento | Código |
