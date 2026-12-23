@@ -47,8 +47,8 @@ select is(
    from pg_catalog.pg_proc as p
    join pg_catalog.pg_namespace as n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosecdef),
-  'complete_signup, create_visit_at_new_place, delete_my_account, export_my_data, first_to_register_visits, flag_place, follow_counts, limit_api_writes, my_published_visits, my_visit_publish_on, my_visited_places, profile_map, profile_summary',
-  'no public, só o cadastro, a criação de lugar, excluir a conta, exportar os dados, o selo 1º a registrar, os avisos, o limite de escritas, as próprias visitas já públicas, a data de publicação, o mapa da própria pessoa, o perfil público (números e mapa) e os números de seguir têm as permissões do dono'
+  'complete_signup, create_visit_at_new_place, delete_my_account, export_my_data, first_to_register_visits, flag_place, follow_counts, limit_api_writes, my_published_visits, my_visit_publish_on, my_visited_places, profile_map, profile_summary, trending_places',
+  'no public, só o cadastro, a criação de lugar, excluir a conta, exportar os dados, o selo 1º a registrar, os avisos, o limite de escritas, as próprias visitas já públicas, a data de publicação, o mapa da própria pessoa, o perfil público (números e mapa), os números de seguir e o "Em alta" têm as permissões do dono'
 );
 
 -- No schema private, que a API não expõe, ficam só funções de gatilho, que ninguém chama direto.
