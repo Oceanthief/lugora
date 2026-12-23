@@ -149,7 +149,6 @@ export function ModerationMenu({
         </summary>
         <div
           role="group"
-          aria-label={text.menuLabel(person.name)}
           className="absolute right-0 z-10 mt-2 w-56 overflow-hidden rounded-card border border-line bg-surface py-1 shadow-lg"
         >
           {items.map((item) => (

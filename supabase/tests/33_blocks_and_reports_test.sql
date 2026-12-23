@@ -137,7 +137,7 @@ select is(
 set local request.jwt.claims = '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated"}';
 select is((select count(*)::int from public.profiles where username = 'teste_a'), 0, 'B não vê o perfil de A');
 select is((select count(*)::int from public.visits where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 0, 'B não vê as visitas de A');
-select is((select count(*)::int from public.photos where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 0, 'B não vê as fotos de A');
+select is((select count(*)::int from public.photos where visit_id = '77777777-0000-4000-8000-000000000001'), 0, 'B não vê as fotos de A');
 select is((select count(*)::int from public.favorite_places where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'), 0, 'B não vê os favoritos de A');
 select is_empty($$ select * from public.profile_summary('teste_a') $$, 'B não recebe os números de A');
 select is_empty($$ select * from public.profile_map('teste_a') $$, 'B não recebe o mapa de A');

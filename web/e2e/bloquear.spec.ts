@@ -50,9 +50,7 @@ test("denunciar o perfil, bloquear a pessoa (some do feed e do /perfil) e desblo
   await expect(feed).toContainText("Lanchonete Teste E2E");
 
   // B denuncia a visita pelo cartão do feed. A segunda vez avisa que já foi.
-  await visible(
-    page.getByRole("button", { name: "Mais opções sobre Pessoa bloq-a" }),
-  )
+  await visible(page.getByLabel("Mais opções sobre Pessoa bloq-a"))
     .first()
     .click();
   await visible(page.getByRole("button", { name: "Denunciar visita" })).click();
@@ -66,17 +64,13 @@ test("denunciar o perfil, bloquear a pessoa (some do feed e do /perfil) e desblo
 
   // B denuncia o perfil de A e, em seguida, bloqueia. A tela vai para o Feed, vazio.
   await page.goto(`/perfil/${usernameA}`);
-  await visible(
-    page.getByRole("button", { name: "Mais opções sobre Pessoa bloq-a" }),
-  ).click();
+  await visible(page.getByLabel("Mais opções sobre Pessoa bloq-a")).click();
   await visible(page.getByRole("button", { name: "Denunciar perfil" })).click();
   const profileReport = page.getByRole("dialog", { name: "Denunciar perfil" });
   await profileReport.getByRole("button", { name: "Enviar denúncia" }).click();
   await expect(profileReport).toContainText("Denúncia enviada.");
   await profileReport.getByRole("button", { name: "Fechar" }).click();
-  await visible(
-    page.getByRole("button", { name: "Mais opções sobre Pessoa bloq-a" }),
-  ).click();
+  await visible(page.getByLabel("Mais opções sobre Pessoa bloq-a")).click();
   await visible(page.getByRole("button", { name: "Bloquear" })).click();
   const blockDialog = page.getByRole("dialog", {
     name: "Bloquear Pessoa bloq-a?",
@@ -84,11 +78,7 @@ test("denunciar o perfil, bloquear a pessoa (some do feed e do /perfil) e desblo
   await blockDialog.getByRole("button", { name: "Sim, bloquear" }).click();
   await page.waitForURL("**/feed");
   await expect(
-    visible(
-      page.getByText(
-        "Ainda não há visitas de quem você segue",
-      ),
-    ),
+    visible(page.getByText("Ainda não há visitas de quem você segue")),
   ).toBeVisible();
   await expect(
     page.getByRole("list", { name: "Visitas de quem você segue" }),
