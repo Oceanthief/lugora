@@ -104,7 +104,7 @@ test("denunciar o perfil, bloquear a pessoa (some do feed e do /perfil) e desblo
   await contextA.close();
 
   // B desbloqueia nas Configurações: o perfil volta, mas sem o seguir.
-  await goTo(page, "/configuracoes");
+  await page.goto("/configuracoes");
   const blocked = visible(
     page.getByRole("region", { name: "Pessoas bloqueadas" }),
   );
