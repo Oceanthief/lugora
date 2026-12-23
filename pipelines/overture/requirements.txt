@@ -1,2 +1,4 @@
-duckdb>=2.0.1
+# As extensões (postgres, spatial, httpfs) do DuckDB 2.0.x não carregam no Windows ("rotina de
+# inicialização da DLL falhou", 23/12/2026). Até isso mudar, fica na série 1.5.
+duckdb>=1.5.5,<2
 python-dotenv>=1.2.4
