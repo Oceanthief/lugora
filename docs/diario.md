@@ -15,6 +15,7 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
 - **Entrega 2 da Fatia 9** (feed e "Em alta") pronta no PR #42 (rascunho): view `feed_visits` com `security_invoker`, função `trending_places` com privilégio (a data de publicação e a cidade de residência não saem pela API), quatro parâmetros novos, o feed real no visual A da Fatia 4.1 com "Carregar mais", e o "Em alta" em fileira no celular e em coluna no computador. Espera o SQL aprovado, a migração na nuvem e o teste no celular.
   - O feed pede à view só os ids e os números; pessoa, lugar, fotos e ocasiões vêm em pedidos separados, cada um pelo próprio RLS, para não depender de a API descobrir as relações de uma view.
   - "Carregar mais" é um link (`?mais=2`): funciona sem JavaScript e dá um endereço para voltar.
+- O Victor aplicou a migração da Entrega 2 na nuvem e pediu o merge. **Entrega 2 da Fatia 9 concluída** (PR #42, merge pelo Claude com o CI verde, só com os testes automáticos). Segue a Entrega 3.
 
 ## 22/12/2026
 

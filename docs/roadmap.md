@@ -526,7 +526,7 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 - [x] Feed cronológico (view `feed_visits` com `security_invoker`), por páginas de `feed_page_size` (20) com "Carregar mais", só com visitas de quem você segue; as próprias ficam no Diário. A view herda o RLS de `visits` (ADR 0019): testes 1 e 3 aplicados ao feed no banco e no fluxo.
 - [x] Visual do feed escolhido na Fatia 4.1: lista do mais recente, com a foto grande quando houver e as ocasiões. O "Em alta" fica numa fileira depois da segunda visita no celular e numa coluna à direita no computador, com "Seus últimos lugares" embaixo. "Encontrar pessoas" virou uma gaveta no topo, aberta quando o feed está vazio ou há busca. [Detalhes](design/identidade.md#feed-fatia-9).
 - [x] "Em alta na cidade" (decisão de 04/12/2026, Fatia 4.1): os lugares da cidade de residência com mais pessoas diferentes nas últimas 4 semanas, pela função `trending_places`, com os parâmetros `trending_window_days` (28), `trending_min_people` (2) e `trending_max_places` (8). Conta só visitas públicas e já publicadas; a foto é a de uma visita pública. As visitas de quem você segue continuam em ordem de data.
-- [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
+- [x] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor. A migração `20261223140006_feed_and_trending` está na nuvem desde 23/12/2026, aplicada por ele. A Entrega 2 entrou na `main` em 23/12/2026 (PR #42), só com os testes automáticos. O teste no celular fica para o preview da branch, quando entrar no Turnstile.
 
 **Entrega 3, bloquear e denunciar:**
 
