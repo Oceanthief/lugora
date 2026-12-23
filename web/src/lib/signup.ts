@@ -9,8 +9,8 @@ export const USERNAME_MIN_LENGTH = 3;
 export const USERNAME_MAX_LENGTH = 30;
 export const CITY_SEARCH_MIN_LENGTH = 2;
 
-/** Os @ que já são endereços do perfil (/perfil/completar, /perfil/ja-estive): ninguém pode tê-los. O banco repete a regra. */
-export const RESERVED_USERNAMES: readonly string[] = ["completar", "ja-estive"];
+/** Os @ que já são endereços do perfil (/perfil/completar, /perfil/ja-estive, /perfil/favoritos): ninguém pode tê-los. O banco repete a regra. */
+export const RESERVED_USERNAMES: readonly string[] = ["completar", "ja-estive", "favoritos"];
 
 /** Finalidades opcionais (seção 9.1). O aceite essencial é a caixa da política. */
 export const OPTIONAL_PURPOSES = ["precise_location", "emails", "analytics"] as const;

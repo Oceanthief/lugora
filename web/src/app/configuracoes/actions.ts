@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 
+import { normalizeBio, validateBio, type BioError } from "@/lib/profile-visual";
 import { confirmsUsername, inBatches, STORAGE_REMOVE_BATCH, validateName, type NameError } from "@/lib/settings";
 import { normalizeUsername, OPTIONAL_PURPOSES, type OptionalPurpose } from "@/lib/signup";
 import { PHOTOS_BUCKET } from "@/lib/supabase/photos";
@@ -29,6 +30,24 @@ export async function updateName(
     .eq("id", session.user.id);
   if (dbError || count !== 1) return { ok: false, failed: true };
   // O perfil e as outras telas, vivas na memória, mostram o nome novo.
+  refresh();
+  return { ok: true };
+}
+
+/** A bio do perfil, opcional: vazia, é apagada. Qualquer pessoa logada lê, como o nome e o @. */
+export async function updateBio(bio: string, screenUserId: string): Promise<SettingsResult | { ok: false; error: BioError }> {
+  const session = await signedUpUser(screenUserId);
+  if (!("user" in session)) return { ok: false, ...session };
+  if (typeof bio !== "string") return { ok: false, failed: true };
+  const error = validateBio(bio);
+  if (error) return { ok: false, error };
+
+  const supabase = await createClient();
+  const { error: dbError, count } = await supabase
+    .from("profiles")
+    .update({ bio: normalizeBio(bio) }, { count: "exact" })
+    .eq("id", session.user.id);
+  if (dbError || count !== 1) return { ok: false, failed: true };
   refresh();
   return { ok: true };
 }

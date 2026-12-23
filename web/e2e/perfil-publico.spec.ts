@@ -74,10 +74,13 @@ test("outra pessoa vê só as visitas públicas já publicadas, sem a cidade de 
   await expect(profileNumber(page, "Cidades")).toHaveText("1");
   await expect(page.getByText(/^Mora em/)).toHaveCount(0);
   await expect(page.getByText("É assim que os outros veem o seu perfil.")).toHaveCount(0);
-  // Teste de aceitação 7: o mapa é de cidades; nenhum lugar aparece, nem na lista.
+  // Teste de aceitação 7: o mapa é de cidades; nenhum lugar aparece nele, nem na lista. O Diário
+  // (Entrega 3) mostra a visita pública, e só ela.
+  const mapSection = page.locator('section[aria-labelledby="public-map"]');
   await expect(visible(page.getByRole("heading", { name: "Cidades no mapa" }))).toBeVisible();
-  await expect(visible(page.getByText("Juiz de Fora, MG"))).toBeVisible();
-  await expect(page.getByText("Lanchonete Teste E2E")).toHaveCount(0);
+  await expect(visible(mapSection.getByText("Juiz de Fora, MG"))).toBeVisible();
+  await expect(mapSection.getByText("Lanchonete Teste E2E")).toHaveCount(0);
+  await expect(visible(page.getByRole("region", { name: "Diário" })).getByText("Lanchonete Teste E2E")).toBeVisible();
   await expect(page.getByText("Padaria Teste E2E")).toHaveCount(0);
   await expect(visible(page.getByText("Aparece a partir de 10 visitas que você possa ver."))).toBeVisible();
 

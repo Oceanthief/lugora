@@ -2,6 +2,11 @@
 
 O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada curta por sessão, com links para PRs e documentos. O retrato de agora fica em [estado-do-projeto.md](estado-do-projeto.md).
 
+## 23/12/2026
+
+- O Victor aplicou na nuvem as migrações das Entregas 2 e 3 da Fatia 8, com `npx supabase db push --remote`. A CLI deste PC estava sem login e sem vínculo com o `lugora-homologacao`; ele refez os dois (`login` e `link`). Na versão 3 da CLI, o `db push` sem `--remote` tenta o banco local do Docker. A lista remota de migrações confirma as duas: `20261222220811` e `20261222235324`.
+- Com o "aprovo tudo" dele, **Entrega 2 concluída** (PR #39) e **Entrega 3 concluída** (PR #40, com o alvo trocado para a `main`), as duas com merge pelo Claude e o CI verde, só com os testes automáticos. As três entregas da Fatia 8 estão na `main`; falta o teste dele no celular, quando o preview da `fatia/08-visual-do-perfil` entrar no Turnstile.
+
 ## 22/12/2026
 
 - **Fatia 7 começou**, com o plano aprovado pelo Victor em duas entregas: foto no registro e "Completar depois". A **Entrega 1** está pronta no PR #34 (rascunho) e espera o SQL aprovado, a migração na nuvem e o teste no celular.
@@ -46,6 +51,13 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - O teste de fluxo falhou três vezes no CI antes de passar: o Registrar guarda o painel "Visita salva" na memória e esconde o formulário; o Next guarda a página anterior escondida no DOM, e o "Mora em" do meu perfil entrava na contagem da visão pública; e o nome da pessoa aparecia em três títulos. Nada disso era defeito da entrega.
   - Este PC não tem Docker: o pgTAP e o Playwright rodaram só no CI, o `database.types.ts` foi editado à mão (regerar depois) e não houve prints. Está avisado no PR.
   - Testes: 674 de banco (27 novos), 527 de lógica (13 novos) e 24 de fluxo (1 novo). CI verde nos quatro jobs.
+- O Victor aprovou o SQL da Entrega 2 e disse que aplica a migração e testa no celular depois; pediu para seguir.
+- **Entrega 3 da Fatia 8** (visual do perfil) pronta no PR #40 (rascunho), em cima da branch da Entrega 2, com o CI verde. Espera o merge do #39, o SQL aprovado, a migração na nuvem e o teste no celular.
+  - O topo com capa, avatar, nome, @, bio e números; os favoritos em retratos 3:4; as abas Diário (por mês, com a primeira foto de cada visita) e Quero ir (só da dona); o selo "1º a registrar". No computador, o topo vira uma coluna fixa à esquerda.
+  - Banco: `profiles.bio`, a tabela `favorite_places` (só lugar visitado, até o parâmetro `profile_max_favorites`), a função `set_favorite_places`, o selo pela função `first_to_register_visits` e `my_published_visits` para o "ver como os outros veem". As fotos passaram a seguir a visita: quem pode ver a visita vê as fotos dela, no banco e no Storage, como combinado na Fatia 7. O @ `favoritos` ficou reservado. Exportar meus dados leva a bio e os favoritos.
+  - Achado pelo teste de fluxo: no "ver como os outros veem", o RLS entregava à dona todas as visitas, inclusive as "só eu". A visão pública dela passou a filtrar pelas públicas já publicadas, que só o banco sabe dizer (a data de publicação não sai pela API).
+  - Os favoritos e o Diário ainda não abrem uma página do lugar: `/lugar/[id]` segue sem fatia (decisão pendente).
+  - Testes: 709 de banco (35 novos), 545 de lógica (18 novos) e 25 de fluxo (1 novo). CI verde nos quatro jobs. Sem Docker neste PC, o `database.types.ts` foi editado à mão e não houve prints.
 
 ## 17/12/2026
 
