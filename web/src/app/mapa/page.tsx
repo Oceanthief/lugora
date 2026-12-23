@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { MapView } from "@/components/map-view";
 import { SignInPrompt } from "@/components/sign-in-prompt";
+import { TrackMapViewed } from "@/components/track-map-viewed";
 import { strings } from "@/content/pt-BR";
 import { countryName } from "@/lib/country-name";
 import { getHomeCityId, getMyMarkedCities } from "@/lib/supabase/marked-cities";
@@ -56,6 +57,7 @@ async function MapContent() {
   return (
     <>
       <h1 className="sr-only">{text.title}</h1>
+      <TrackMapViewed key={`track:${user.id}`} userId={user.id} />
       {/* A chave faz outra pessoa começar do zero, sem a aba e a câmera de quem usava o aparelho antes. */}
       <MapView
         key={user.id}

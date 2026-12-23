@@ -40,3 +40,14 @@ export async function getPlacePhoto(placeId: string, screenUserId: string): Prom
     return { ok: false, failed: true };
   }
 }
+
+/**
+ * "Abriu o mapa" (seção 12). O banco decide se o evento fica ligado à pessoa (consentimento de
+ * análises) e recusa qualquer outro nome. Erro aqui não atrapalha a tela: métrica é secundária.
+ */
+export async function trackMapViewed(screenUserId: string): Promise<void> {
+  const session = await signedUpUser(screenUserId);
+  if (!("user" in session)) return;
+  const supabase = await createClient();
+  await supabase.rpc("track_event", { p_name: "map_viewed" });
+}
