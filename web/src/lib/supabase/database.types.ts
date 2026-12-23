@@ -509,6 +509,11 @@ isOneToOne: false
 "my_photo_files":
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
+"my_published_visits":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "visit_id": string
+            }[]
+                           },
 "my_visit_publish_on":
 { Args: { "p_visit_id": string }; Returns: string
                            },

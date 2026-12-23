@@ -170,7 +170,27 @@ $$;
 revoke execute on function public.first_to_register_visits(text) from public, anon;
 grant execute on function public.first_to_register_visits(text) to authenticated;
 
--- 7. Exportar meus dados (seção 9.1) passa a levar a bio e os favoritos. O resto é igual.
+-- 7. "Ver como os outros veem" (seção 9.3): quais das próprias visitas uma desconhecida já vê, isto é,
+--    públicas e já publicadas. A data de publicação não sai pela API (ADR 0011), então a conferência
+--    roda com as permissões do dono. É segura porque só devolve ids de visitas de quem chama.
+create function public.my_published_visits()
+returns table (visit_id uuid)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select visit.id
+  from public.visits as visit
+  where visit.user_id = (select auth.uid())
+    and visit.visibility = 'public'
+    and visit.publish_at <= now();
+$$;
+
+revoke execute on function public.my_published_visits() from public, anon;
+grant execute on function public.my_published_visits() to authenticated;
+
+-- 8. Exportar meus dados (seção 9.1) passa a levar a bio e os favoritos. O resto é igual.
 create or replace function public.export_my_data()
 returns jsonb
 language sql

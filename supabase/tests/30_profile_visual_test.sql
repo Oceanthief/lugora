@@ -1,7 +1,7 @@
 -- O visual do perfil (Fatia 8, Entrega 3): a bio, os favoritos, as fotos para quem pode ver a visita
 -- e o selo "1º a registrar" (seção 7.2; teste de aceitação 9 da seção 9.5).
 begin;
-select plan(33);
+select plan(35);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@example.com'),   -- a dona do perfil
@@ -140,6 +140,11 @@ select set_eq(
   $$ values ('77777777-0000-4000-8000-000000000001'::uuid), ('77777777-0000-4000-8000-000000000003'::uuid), ('77777777-0000-4000-8000-000000000004'::uuid) $$,
   'A vê o selo na primeira visita a cada lugar, inclusive nas que só ela vê; a volta à Lanchonete não ganha selo'
 );
+select set_eq(
+  $$ select visit_id from public.my_published_visits() $$,
+  $$ values ('77777777-0000-4000-8000-000000000001'::uuid), ('77777777-0000-4000-8000-000000000005'::uuid) $$,
+  'A sabe quais das suas visitas uma desconhecida já vê: as públicas já publicadas'
+);
 select is(
   (select jsonb_array_length(public.export_my_data() -> 'favorite_places')),
   2,
@@ -227,6 +232,7 @@ select is((select count(*)::int from public.photos), 0, 'nem foto');
 -- Visitante sem login
 set local role anon;
 select throws_ok($$ select * from public.first_to_register_visits('teste_a') $$, '42501', null, 'sem login, nem o selo nem os favoritos');
+select throws_ok($$ select * from public.my_published_visits() $$, '42501', null, 'nem a lista das próprias visitas públicas');
 
 select * from finish();
 rollback;
