@@ -530,9 +530,9 @@ A página temporária `/prototipos` saiu do app e fica no histórico do git (com
 
 **Entrega 3, bloquear e denunciar:**
 
-- [ ] Tabela `blocks`: quem bloqueia some para quem foi bloqueado em tudo (perfil, visitas, fotos, favoritos, selo), e as relações de seguir entre os dois são desfeitas.
-- [ ] Tabela `content_reports`: denúncia de perfil, visita ou foto, com motivo fixo e sem texto livre; só quem denunciou vê; o Victor revisa no Studio, só com leitura.
-- [ ] Menu "⋯" com "Bloquear" e "Denunciar" no perfil de outra pessoa e em cada visita do feed; "Pessoas bloqueadas" nas Configurações; "Exportar meus dados" com quem você segue, bloqueios e denúncias.
+- [x] Tabela `blocks`: quem bloqueia some para quem foi bloqueado em tudo (perfil, visitas, fotos, favoritos, selo), e as relações de seguir entre os dois são desfeitas. O bloqueio vale nos dois sentidos, pela função `private.is_blocked_between`, que entrou na política de `profiles` e nas funções `visit_visible_to_viewer`, `profile_summary`, `profile_map`, `first_to_register_visits` e `follow_counts`.
+- [x] Tabela `content_reports`: denúncia de perfil, visita ou foto, com motivo fixo e sem texto livre; só quem denunciou vê; o Victor revisa no Studio, só com leitura. Um gatilho recusa denunciar o que a pessoa não vê e o que é dela; a mesma coisa só é denunciada uma vez por pessoa.
+- [x] Menu "⋯" com "Bloquear" e "Denunciar" no perfil de outra pessoa e em cada visita do feed (visita e foto); "Pessoas bloqueadas" nas Configurações, com "Desbloquear"; "Exportar meus dados" com quem você segue, bloqueios e denúncias.
 - [ ] Aplicar a migração na nuvem, com o SQL aprovado pelo Victor, e testar no celular.
 
 **Aceite:** testes de aceitação 1 e 3 da seção 9.5 aplicados ao feed, mais:
