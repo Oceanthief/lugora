@@ -27,6 +27,8 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - A política de privacidade estava atrasada em relação ao app: dizia que as fotos eram só da pessoa (as fotos seguem a visita desde a Fatia 8) e não falava de seguir, bloqueios, denúncias nem eventos.
   - O aviso oficial da Foursquare (NOTICE.txt) não baixou do site do Overture; o `LICENSES/NOTICE.md` repete o texto da página de atribuição.
   - O repositório não tem licença para o código. Decisão do Victor, registrada como pendência.
+  - O CI pegou três coisas no teste novo: a carga de exemplo também gera eventos, a visita era gravada com `id` (coluna que a API não escreve) e avisar sobre um lugar exige três visitas.
+- O Victor aplicou a migração da Entrega 1 na nuvem e pediu o merge. **Entrega 1 da Fatia 10 concluída** (PR #44, merge pelo Claude com o CI verde, só com os testes automáticos). Segue a Entrega 2.
 
 ## 22/12/2026
 
