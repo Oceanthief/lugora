@@ -21,8 +21,10 @@ alter table public.profiles
 alter table public.follows alter column follower_id set default auth.uid();
 
 -- O status é decidido pelo banco, nunca pela API: perfil público vira "active" na hora; perfil
--- privado vira "pending", até a dona aceitar. Roda com as permissões de quem segue: o perfil de
--- quem é seguido é lido pela política de profiles, e quem não pode ver o perfil não consegue seguir.
+-- privado vira "pending", até a dona aceitar. Vale quando é a própria pessoa seguindo, pela API;
+-- uma carga feita sem sessão (seed, testes, administração) fica com o status que mandou. Roda com
+-- as permissões de quem segue: o perfil de quem é seguido é lido pela política de profiles, e quem
+-- não pode ver o perfil não consegue seguir.
 create function private.set_follow_status()
 returns trigger
 language plpgsql
@@ -30,6 +32,10 @@ security invoker
 set search_path = ''
 as $$
 begin
+  if (select auth.uid()) is null then
+    return new;
+  end if;
+
   select case when profile.is_private then 'pending' else 'active' end
     into new.status
   from public.profiles as profile

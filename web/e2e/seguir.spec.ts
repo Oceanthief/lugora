@@ -20,7 +20,7 @@ test("seguir libera as visitas 'seguidores'; o perfil privado vira pedido, que a
   const saved = page.getByRole("region", { name: "Visita salva" });
   await saved.getByRole("button", { name: "Publicar agora" }).click();
   await saved.getByRole("button", { name: "Sim, publicar agora" }).click();
-  await expect(saved).toContainText("Já aparece para os outros.");
+  await expect(saved).toContainText("Já aparece para quem segue você.");
 
   await goTo(page, "/perfil");
   const usernameA = (await visible(page.getByText(/^@e2e_/)).first().textContent())?.replace("@", "").trim();
