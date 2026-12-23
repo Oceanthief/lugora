@@ -37,6 +37,32 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"blocks": {
+                  Row: {
+                    "blocked_id": string,"blocker_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_id": string,"blocker_id"?: string,"created_at"?: string
+                  }
+                  Update: {
+                    "blocked_id"?: string,"blocker_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "blocks_blocked_id_fkey"
+      columns: ["blocked_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "blocks_blocker_id_fkey"
+      columns: ["blocker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"category_map": {
                   Row: {
                     "category": string,"category_group": string,"created_at": string,"is_sensitive": boolean,"is_visitable": boolean,"overture_category": string,"updated_at": string
@@ -98,6 +124,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"content_reports": {
+                  Row: {
+                    "created_at": string,"id": string,"reason": string,"reporter_id": string,"reviewed_at": string | null,"status": string,"target_id": string,"target_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"reason": string,"reporter_id"?: string,"reviewed_at"?: string | null,"status"?: string,"target_id": string,"target_type": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"reason"?: string,"reporter_id"?: string,"reviewed_at"?: string | null,"status"?: string,"target_id"?: string,"target_type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "content_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"follows": {
                   Row: {
@@ -533,6 +579,11 @@ isOneToOne: false
 "trending_places":
 { Args: Record<PropertyKey, never>; Returns: {
               "category": string,"city_name": string,"name": string,"people": number,"photo_alt_text": string | null,"photo_height": number | null,"photo_id": string | null,"photo_path": string | null,"photo_thumbnail_path": string | null,"photo_width": number | null,"place_id": string
+            }[]
+                           },
+"my_blocked_people":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "name": string,"user_id": string,"username": string
             }[]
                            },
 "my_photo_files":
