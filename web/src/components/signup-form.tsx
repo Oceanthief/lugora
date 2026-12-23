@@ -133,6 +133,10 @@ export function SignupForm() {
               <Link href="/privacidade" target="_blank" className="font-semibold underline">
                 {text.policyLink}
               </Link>
+              {text.policyMiddle}
+              <Link href="/termos" target="_blank" className="font-semibold underline">
+                {text.termsLink}
+              </Link>
               {text.policyAfter}
             </span>
           </label>
