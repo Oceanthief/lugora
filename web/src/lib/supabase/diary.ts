@@ -1,5 +1,6 @@
 import "server-only";
 
+import { toSaoPauloDate } from "@/lib/format";
 import type { DiaryVisit } from "@/lib/profile-visual";
 import { DEFAULT_MAX_FAVORITES } from "@/lib/profile-visual";
 
@@ -10,17 +11,27 @@ import { createClient } from "./server";
  * O Diário de uma pessoa: as visitas dela que quem está logado pode ver. Para a própria pessoa, todas;
  * para outra, o RLS de visits e de photos entrega só as visíveis (ADR 0019). Um pedido só, com o lugar
  * e as fotos; os links das fotos saem com a sessão de quem pede, então só saem os que ela pode ver.
+ *
+ * Com `asOthersSee`, a própria pessoa vê o que uma desconhecida veria ("ver como os outros veem"):
+ * só as visitas públicas já publicadas. O dia da publicação é o que a API entrega; uma visita que
+ * publica mais tarde hoje aparece aqui algumas horas antes de aparecer para os outros.
  */
-export async function getDiary(userId: string, username: string): Promise<DiaryVisit[]> {
+export async function getDiary(
+  userId: string,
+  username: string,
+  options: { asOthersSee?: boolean } = {},
+): Promise<DiaryVisit[]> {
   const supabase = await createClient();
+  let query = supabase
+    .from("visits")
+    .select(
+      "id, place_id, visited_on, rating, places(name, category, category_override), photos(id, path, thumbnail_path, width, height, alt_text, position)",
+    )
+    .eq("user_id", userId)
+    .order("visited_on", { ascending: false });
+  if (options.asOthersSee) query = query.eq("visibility", "public").lte("publish_on", toSaoPauloDate(new Date()));
   const [{ data, error }, { data: firsts }] = await Promise.all([
-    supabase
-      .from("visits")
-      .select(
-        "id, place_id, visited_on, rating, places(name, category, category_override), photos(id, path, thumbnail_path, width, height, alt_text, position)",
-      )
-      .eq("user_id", userId)
-      .order("visited_on", { ascending: false }),
+    query,
     supabase.rpc("first_to_register_visits", { p_username: username }),
   ]);
   if (error) throw new Error("Não conseguimos carregar o diário.", { cause: error });

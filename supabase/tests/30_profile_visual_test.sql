@@ -1,7 +1,7 @@
 -- O visual do perfil (Fatia 8, Entrega 3): a bio, os favoritos, as fotos para quem pode ver a visita
 -- e o selo "1º a registrar" (seção 7.2; teste de aceitação 9 da seção 9.5).
 begin;
-select plan(31);
+select plan(33);
 
 insert into auth.users (id, email) values
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a@example.com'),   -- a dona do perfil
@@ -154,10 +154,14 @@ select is(
 -- B, desconhecida
 set local request.jwt.claims = '{"sub":"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb","role":"authenticated"}';
 
+select lives_ok(
+  $$ update public.profiles set bio = 'invadi' where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' $$,
+  'B tenta mudar a bio de A: o RLS só não acha a linha'
+);
 select is(
-  (with changed as (update public.profiles set bio = 'invadi' where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' returning 1) select count(*)::int from changed),
-  0,
-  'B não muda a bio de A'
+  (select bio from public.profiles where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  'Gosto de café e de praça.',
+  'e a bio de A continua a mesma'
 );
 select results_eq(
   $$ select place_id from public.favorite_places where user_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' order by position $$,
@@ -188,10 +192,14 @@ select set_eq(
   $$ select unnest(array[photo.path, photo.thumbnail_path]) from public.photos as photo where photo.id = '66666666-0000-4000-8000-000000000001' $$,
   'no Storage, B só alcança os arquivos dessa foto'
 );
+select lives_ok(
+  $$ delete from public.photos where id = '66666666-0000-4000-8000-000000000001' $$,
+  'B tenta tirar a foto de A: o RLS só não acha a linha'
+);
 select is(
-  (with removed as (delete from public.photos where id = '66666666-0000-4000-8000-000000000001' returning 1) select count(*)::int from removed),
-  0,
-  'ver a foto não deixa B tirá-la'
+  (select count(*)::int from public.photos),
+  1,
+  'e a foto continua lá'
 );
 select set_eq(
   $$ select visit_id from public.first_to_register_visits('teste_a') $$,

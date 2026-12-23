@@ -63,9 +63,11 @@ async function PublicProfileContent({ params }: { params: Params }) {
   ]);
   if (!profile) notFound();
 
-  // O que passa pelo RLS: só as visitas, as fotos e os favoritos que quem vê pode ver.
+  const isOwn = profile.userId === user.id;
+  // O que passa pelo RLS: só as visitas, as fotos e os favoritos que quem vê pode ver. Para a própria
+  // dona, o RLS entregaria tudo; aqui ela vê o que uma desconhecida veria.
   const [diary, favorites, maxFavorites, bio] = await Promise.all([
-    getDiary(profile.userId, profile.username),
+    getDiary(profile.userId, profile.username, { asOthersSee: isOwn }),
     getFavorites(profile.userId),
     getMaxFavorites(),
     getBio(profile.userId),
@@ -73,7 +75,6 @@ async function PublicProfileContent({ params }: { params: Params }) {
   const slots = favoriteSlots(favorites, diary);
   const cover = coverPhoto(slots);
 
-  const isOwn = profile.userId === user.id;
   const homeCityLabel = profile.homeCity
     ? profile.homeCity.state
       ? `${profile.homeCity.name}, ${profile.homeCity.state}`
