@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { strings } from "@/content/pt-BR";
@@ -16,6 +17,13 @@ export default function PrivacyPage() {
         <Suspense fallback={text.draftNotice(null)}>
           <DraftNotice />
         </Suspense>
+      </p>
+      <p className="mt-2 text-sm">
+        {text.termsBefore}
+        <Link href="/termos" className="font-semibold underline">
+          {text.termsLink}
+        </Link>
+        {text.termsAfter}
       </p>
 
       {text.sections.map((section) => (

@@ -175,6 +175,9 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | galeria_visualizada / foto_denunciada | `gallery_viewed` / `photo_reported` |
 | seguiu_usuario | `user_followed` |
 | convite_enviado / convite_aceito | `invite_sent` / `invite_accepted` |
+| Evento de tela | `track_event(nome)`: só `map_viewed`, `map_shared` e `gallery_viewed`; os outros nascem por gatilho (`private.record_event`, ADR 0020) |
+| Pessoa do evento | `events.user_id`: só com o consentimento `analytics` na hora (`private.event_user`); sem ele, vazio |
+| Agregado semanal | `private.weekly_metrics`: fora da API; cadastros, pessoas ativas, visitas, fotos, lugares criados, seguir |
 
 ## Categorias de lugar
 
@@ -233,7 +236,7 @@ Só no banco, sem ícone nem nome na tela: `labor_union`, `political_organizatio
 
 ## Rotas do app (português, porque são interface)
 
-`/mapa` · `/feed` · `/registrar` · `/quero-ir` · `/perfil` · `/perfil/ja-estive` · `/perfil/completar` · `/perfil/favoritos` · `/perfil/seguindo` · `/perfil/seguidores` · `/perfil/[username]` · `/lugar/[id]` · `/configuracoes` · `/conta-excluida` · `/entrar` · `/cadastro` · `/cadastro/ja-estive` · `/privacidade` · `/sobre` · `/estilos` (temporária, Fatia 1)
+`/mapa` · `/feed` · `/registrar` · `/quero-ir` · `/perfil` · `/perfil/ja-estive` · `/perfil/completar` · `/perfil/favoritos` · `/perfil/seguindo` · `/perfil/seguidores` · `/perfil/[username]` · `/lugar/[id]` · `/configuracoes` · `/conta-excluida` · `/entrar` · `/cadastro` · `/cadastro/ja-estive` · `/privacidade` · `/termos` · `/sobre` · `/estilos` (temporária, Fatia 1)
 
 ## Termos da interface
 

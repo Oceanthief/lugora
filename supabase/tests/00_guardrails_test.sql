@@ -47,8 +47,8 @@ select is(
    from pg_catalog.pg_proc as p
    join pg_catalog.pg_namespace as n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prosecdef),
-  'complete_signup, create_visit_at_new_place, delete_my_account, export_my_data, first_to_register_visits, flag_place, follow_counts, limit_api_writes, my_blocked_people, my_published_visits, my_visit_publish_on, my_visited_places, profile_map, profile_summary, trending_places',
-  'no public, só o cadastro, a criação de lugar, excluir a conta, exportar os dados, o selo 1º a registrar, os avisos, o limite de escritas, as próprias visitas já públicas, a data de publicação, o mapa da própria pessoa, o perfil público (números e mapa), os números de seguir, o "Em alta" e a lista de bloqueados têm as permissões do dono'
+  'complete_signup, create_visit_at_new_place, delete_my_account, export_my_data, first_to_register_visits, flag_place, follow_counts, limit_api_writes, my_blocked_people, my_published_visits, my_visit_publish_on, my_visited_places, profile_map, profile_summary, track_event, trending_places',
+  'no public, só o cadastro, a criação de lugar, excluir a conta, exportar os dados, o selo 1º a registrar, os avisos, o limite de escritas, as próprias visitas já públicas, a data de publicação, o mapa da própria pessoa, o perfil público (números e mapa), os números de seguir, o "Em alta", a lista de bloqueados e o evento de tela têm as permissões do dono'
 );
 
 -- No schema private, que a API não expõe, ficam só funções de gatilho, que ninguém chama direto.
@@ -59,8 +59,8 @@ select is(
    from pg_catalog.pg_proc as p
    join pg_catalog.pg_namespace as n on n.oid = p.pronamespace
    where n.nspname = 'private' and p.prosecdef),
-  'is_blocked_between, prepare_visit, sync_new_place, sync_trip_visits',
-  'no schema private, só os gatilhos de visita, de lugar novo e de viagem, e a pergunta "há bloqueio entre as duas?", têm as permissões do dono'
+  'is_blocked_between, prepare_visit, record_event, sync_new_place, sync_trip_visits',
+  'no schema private, só os gatilhos de visita, de lugar novo, de viagem e de evento, e a pergunta "há bloqueio entre as duas?", têm as permissões do dono'
 );
 
 select is_empty(

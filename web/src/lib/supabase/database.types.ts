@@ -257,6 +257,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"events": {
+                  Row: {
+                    "created_at": string,"id": number,"name": string,"properties": Json,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"name": string,"properties"?: Json,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"name"?: string,"properties"?: Json,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "events_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"favorite_places": {
                   Row: {
                     "created_at": string,"place_id": string,"position": number,"user_id": string
@@ -575,6 +595,9 @@ isOneToOne: false
 { Args: { "p_username": string }; Returns: {
               "followers": number,"following": number
             }[]
+                           },
+"track_event":
+{ Args: { "p_name": string }; Returns: undefined
                            },
 "trending_places":
 { Args: Record<PropertyKey, never>; Returns: {

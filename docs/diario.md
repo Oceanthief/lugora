@@ -21,7 +21,14 @@ O que aconteceu em cada sessão, da mais nova para a mais antiga. Uma entrada cu
   - A denúncia não tem texto livre (seção 7.13) e só quem denunciou vê a própria, sem o status: a revisão é do Victor, no Studio.
   - O gatilho da denúncia recusa o que a pessoa não vê e o que é dela, para a tabela não virar um jeito de descobrir ids.
   - O CI pegou quatro coisas: a API não lê `photos.user_id` nem `blocks.blocker_id` (o gatilho passou a achar a dona da foto pela visita, e o "Desbloquear" filtra só pela pessoa bloqueada); o `summary` do menu não tem papel de botão para o Playwright; e as Configurações não estão na barra de navegação.
-- O Victor aplicou a migração da Entrega 3 na nuvem e pediu o merge. **Entrega 3 da Fatia 9 concluída** (PR #43, merge pelo Claude com o CI verde, só com os testes automáticos). As três entregas da Fatia 9 estão na `main`; a fatia fecha com o teste dele no celular. Próximo: o plano da Fatia 10.
+- O Victor aplicou a migração da Entrega 3 na nuvem e pediu o merge. **Entrega 3 da Fatia 9 concluída** (PR #43, merge pelo Claude com o CI verde, só com os testes automáticos). As três entregas da Fatia 9 estão na `main`; a fatia fecha com o teste dele no celular.
+- **Fatia 10 começou**, com o plano aprovado pelo Victor em cinco entregas e as recomendações aceitas (Fase 0 depois, domínio e projeto de produção são dele, contato no domínio, login com Google fica). As decisões estão no estado do projeto.
+- **Entrega 1 da Fatia 10** (métricas e páginas públicas) pronta no PR #44 (rascunho): tabela `events` gravada por gatilhos e pela função `track_event` (ADR 0020), sem leitura pela API e ligada à pessoa só com o consentimento de análises; `/sobre` com a atribuição da seção 10 e as licenças em `LICENSES/`; `/termos` novo e `/privacidade` revisada, com a versão `2026-12-rascunho`. Espera o SQL aprovado, a migração na nuvem e o teste no celular.
+  - A política de privacidade estava atrasada em relação ao app: dizia que as fotos eram só da pessoa (as fotos seguem a visita desde a Fatia 8) e não falava de seguir, bloqueios, denúncias nem eventos.
+  - O aviso oficial da Foursquare (NOTICE.txt) não baixou do site do Overture; o `LICENSES/NOTICE.md` repete o texto da página de atribuição.
+  - O repositório não tem licença para o código. Decisão do Victor, registrada como pendência.
+  - O CI pegou três coisas no teste novo: a carga de exemplo também gera eventos, a visita era gravada com `id` (coluna que a API não escreve) e avisar sobre um lugar exige três visitas.
+- O Victor aplicou a migração da Entrega 1 na nuvem e pediu o merge. **Entrega 1 da Fatia 10 concluída** (PR #44, merge pelo Claude com o CI verde, só com os testes automáticos). Segue a Entrega 2.
 
 ## 22/12/2026
 

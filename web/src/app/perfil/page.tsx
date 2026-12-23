@@ -222,9 +222,17 @@ async function ProfileContent({ searchParams }: { searchParams: SearchParams }) 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 lg:col-span-2">
         <div className="min-w-0">
           <p className="text-sm break-words text-ink-muted">{text.signedInAs(user.email)}</p>
-          <Link href="/privacidade" className="mt-1 inline-block text-sm font-semibold underline">
-            {text.privacyLink}
-          </Link>
+          <p className="mt-1 flex flex-wrap gap-x-3 text-sm">
+            <Link href="/privacidade" className="font-semibold underline">
+              {text.privacyLink}
+            </Link>
+            <Link href="/termos" className="font-semibold underline">
+              {text.termsLink}
+            </Link>
+            <Link href="/sobre" className="font-semibold underline">
+              {text.aboutLink}
+            </Link>
+          </p>
         </div>
         <SignOutButton
           label={text.signOut}

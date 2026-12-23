@@ -19,6 +19,7 @@
 | 7 Fotos | **Concluída** em 22/12/2026, em duas entregas, com merge pelo Claude e o CI verde: foto no registro (PR #34) e "Completar depois" com a foto no cartão do mapa (PR #35). O Victor testou as duas no celular, e a nuvem foi conferida só com leitura. 602 testes de banco, 498 de lógica e 20 de fluxo. |
 | 8 Perfil, estatísticas e privacidade | **Em andamento** desde 22/12/2026, em três entregas. A **Entrega 1** (Configurações e direitos da LGPD) entrou na `main` em 22/12/2026 (PR #36, merge pelo Claude com o CI verde) e foi testada pelo Victor no celular depois do merge. A **Entrega 2** (perfil público, `/perfil/[username]` e "Ver como os outros veem") entrou na `main` em 23/12/2026 (PR #39). A **Entrega 3** (visual do perfil: capa, favoritos, bio, Diário por mês com fotos e o selo "1º a registrar") entrou na `main` em 23/12/2026 (PR #40). As duas migrações estão na nuvem desde 23/12/2026, com o SQL aprovado, e os dois merges foram só com os testes automáticos, por decisão do Victor. Falta o teste dele no celular, pelo preview da `fatia/08-visual-do-perfil`, que ainda não está no Turnstile. Com isso, as três entregas da Fatia 8 estão na `main`; a fatia fecha com o teste no celular. As decisões do Victor estão abaixo e no roadmap. 709 testes de banco, 545 de lógica e 25 de fluxo. |
 | 9 Seguir e feed | **Em andamento** desde 23/12/2026, em três entregas, com o plano e as recomendações aprovados pelo Victor. A **Entrega 1** (seguir e perfil privado) entrou na `main` em 23/12/2026 (PR #41). A **Entrega 2** (feed e "Em alta") entrou em 23/12/2026 (PR #42). A **Entrega 3** (bloquear e denunciar) entrou em 23/12/2026 (PR #43). Os três merges foram pelo Claude com o CI verde, só com os testes automáticos, por decisão do Victor; as três migrações (`20261223125240_follow_users`, `20261223140006_feed_and_trending`, `20261223170000_blocks_and_reports`) estão na nuvem desde 23/12/2026, com o SQL aprovado. Com isso, as três entregas estão na `main`; a fatia fecha com o teste do Victor no celular, pelo preview da `fatia/09-seguir-e-feed`, que ainda não está no Turnstile. 801 testes de banco, 578 de lógica e 28 de fluxo. |
+| 10 Atualização da base e preparação do beta | **Em andamento** desde 23/12/2026, em cinco entregas, com o plano e as recomendações aprovados pelo Victor. A **Entrega 1** (métricas e páginas públicas: tabela `events`, `/sobre`, `/termos`, política revisada, licenças no repositório) entrou na `main` em 23/12/2026 (PR #44, merge pelo Claude com o CI verde, só com os testes automáticos); a migração `20261223210000_events_and_legal` está na nuvem desde 23/12/2026. 833 testes de banco, 581 de lógica e 30 de fluxo. Entrega 2 (atualização incremental do Overture) em construção; 3 a 5 por fazer; a 3 e a 4 dependem do domínio e do projeto de produção, que são do Victor. |
 | 10 | A fazer. |
 
 
@@ -43,6 +44,8 @@ Os prints foram feitos com o #16 e o #17 juntos.
 ## Pull requests abertos
 
 Nenhum PR de fatia aberto.
+
+Em 23/12/2026 entrou na `main` o #44 (Entrega 1 da Fatia 10), com merge pelo Claude e o CI verde, só com os testes automáticos. A migração `20261223210000_events_and_legal` já estava na nuvem, aplicada pelo Victor. A branch `fatia/10-preparacao-do-beta` segue como a branch da fatia.
 
 Em 23/12/2026 entrou na `main` o #43 (Entrega 3 da Fatia 9), com merge pelo Claude e o CI verde, só com os testes automáticos. A migração `20261223170000_blocks_and_reports` já estava na nuvem, aplicada pelo Victor. Com isso, as três entregas da Fatia 9 estão na `main`; a branch `fatia/09-seguir-e-feed` continua no GitHub para o preview do teste no celular.
 
@@ -120,6 +123,19 @@ O GPS da foto só sugere lugares para quem ligou "Localização precisa do celul
 - **Aba Listas:** fica para a Fase 2, junto com as listas públicas.
 - **Selo "1º a registrar":** entra agora, no banco e no Diário do perfil, com a regra do teste de aceitação 9.
 
+## Decisões da Fatia 10 (23/12/2026)
+
+Plano em cinco entregas aprovado com as recomendações: (1) métricas e páginas públicas; (2) atualização incremental do Overture; (3) login e e-mail; (4) produção e aceite; (5) importar a Fase 0.
+
+| Tema | Decisão |
+| --- | --- |
+| Fase 0 | Ainda não aconteceu. A fatia fecha com o importador pronto e testado com dados fictícios; a importação real vira item do portão do beta |
+| Domínio | Compra do Victor; o SMTP próprio, o contato dos termos e o endereço público esperam por ele |
+| Projeto de produção | O plano grátis permite dois projetos: o "Oceanthief's Project" sai (o Victor apaga) para dar lugar ao de produção |
+| Contato | Um e-mail do projeto, no domínio, e não o pessoal |
+| Login com Google | Fica, na Entrega 3; o Victor cria as credenciais no Google Cloud |
+| Eventos × consentimento | Os eventos só ficam ligados à pessoa com o consentimento de análises; sem ele, contam só volume (ADR 0020, proposta do Claude para o Victor confirmar) |
+
 ## Decisões da Fatia 9 (23/12/2026)
 
 Plano em três entregas aprovado com as quatro recomendações do Claude:
@@ -160,7 +176,7 @@ Plano em três entregas aprovado com as quatro recomendações do Claude:
 
 1. **Fatia 8, teste no celular:** o Victor põe `lugora-git-fatia-08-visual-do-perfil-oceanthief.vercel.app` no widget do Turnstile e testa no celular as Entregas 2 e 3: bio, favoritos, capa, Diário, aba Quero ir, "Ver como os outros veem" e o @ dele aberto por outra conta. Com isso, a Fatia 8 fecha. Regerar o `database.types.ts` com o Docker e conferir o diff.
 2. **Fatia 9, teste no celular:** o Victor põe `lugora-git-fatia-09-seguir-e-feed-oceanthief.vercel.app` no widget do Turnstile e testa as três entregas com duas contas: seguir, perfil privado e pedido, feed com foto e "Em alta", denunciar, bloquear e desbloquear. Com isso, a Fatia 9 fecha.
-3. **Fatia 10 (atualização da base e preparação do beta):** o Claude propõe o plano em entregas e espera a aprovação do Victor antes de codar.
+3. **Fatia 10, Entrega 2 (atualização incremental do Overture):** em construção na branch `fatia/10-preparacao-do-beta`. As Entregas 3 e 4 esperam o domínio, as credenciais do Google e o projeto de produção, que são do Victor.
 4. **Decisão do Victor, pendente:** a página do lugar (`/lugar/[id]`) está no glossário e nos testes de aceitação 1, 6 e 9 da seção 9.5, mas em nenhuma fatia do roadmap. Falta decidir onde ela entra.
 5. **Ideias do Viajantes App** (site de turismo de natureza visto em 22/12/2026): "Como chegar" no cartão do lugar, registrar sem internet e atributos práticos dos lugares ("aceita pet"). Esperam o Victor dizer se viram registro com a skill `ideia`.
 6. **Links do lugar no perfil:** quando `/lugar/[id]` tiver fatia, os favoritos e o Diário passam a abrir a página do lugar.
