@@ -29,7 +29,7 @@ from pathlib import Path
 import duckdb
 from dotenv import load_dotenv
 
-from comum import STAGING_SCHEMA, attach_database, normalize_name, query_remote, redact_credentials, run_remote
+from comum import STAGING_SCHEMA, attach_database, clear_cache, normalize_name, query_remote, redact_credentials, run_remote
 from importar_divisoes import BASE_DIR, DATA_DIR, DEFAULT_RELEASE, connect, copy_to_parquet
 
 S3_URL = "s3://overturemaps-us-west-2/release/{release}/theme=divisions/type=division/*"
@@ -348,7 +348,7 @@ def write_to_postgres(con: duckdb.DuckDBPyConnection, cities: list[WorldCity], p
         # As tabelas de passagem ficam fora do public e somem no final, mesmo se der erro.
         run_remote(con, f"drop schema if exists {STAGING_SCHEMA} cascade")
         run_remote(con, f"create schema {STAGING_SCHEMA}")
-        con.execute("CALL postgres_clear_cache()")
+        clear_cache(con)
 
         con.execute(
             """

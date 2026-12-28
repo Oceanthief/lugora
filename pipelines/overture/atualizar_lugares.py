@@ -33,7 +33,7 @@ from pathlib import Path
 import duckdb
 from dotenv import load_dotenv
 
-from comum import STAGING_SCHEMA, attach_database, normalize_name, query_remote, redact_credentials, run_remote
+from comum import STAGING_SCHEMA, attach_database, clear_cache, normalize_name, query_remote, redact_credentials, run_remote
 from importar_lugares import (
     CHANGES,
     DECISIONS_FILE,
@@ -453,7 +453,7 @@ def apply_plan(con: duckdb.DuckDBPyConnection, plan: Plan) -> dict[str, int]:
     try:
         run_remote(con, f"drop schema if exists {STAGING_SCHEMA} cascade")
         run_remote(con, f"create schema {STAGING_SCHEMA}")
-        con.execute("CALL postgres_clear_cache()")
+        clear_cache(con)
 
         for existing, twin in plan.reconcile:
             run_remote(con, RECONCILE.format(id=sql_text(existing.id), new_gers=sql_text(twin.raw.gers_id), old_gers=sql_text(existing.gers_id or "")))
