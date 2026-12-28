@@ -65,6 +65,12 @@ Por que os testes não rodam pelo Claude: sem a senha, o `test db` entra na nuve
 
 Os polígonos ocupam cerca de 285 MB, e o plano grátis permite 500 MB. Depois da carga, o Claude mede o tamanho do banco.
 
+**Atualização mensal da base de lugares** (Fatia 10): o mesmo script, com `-Atualizar` e a release, leva os lugares para a release nova do Overture pelo changelog. Não roda testes nem precisa do Docker. Primeiro com `-Simular`, para ver o que faria; depois sem. Se o PowerShell disser que não acha o `python`, passe o caminho dele em `-Python`.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File pipelines\preparar-nuvem.ps1 -Atualizar 2026-11-18.0 -Simular
+```
+
 ## 6. Captcha e variáveis da Vercel (você)
 
 1. **Widget do Turnstile:** no painel da Cloudflare, **Turnstile > Add widget**, modo **Managed**. Em **Hostnames**, ponha o endereço do preview da branch, sem `https://`. O Claude passa o endereço certo quando o preview estiver no ar. Copie a **chave do site** (Site Key). A chave secreta você só usa no passo 7.

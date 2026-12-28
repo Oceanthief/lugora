@@ -32,6 +32,14 @@ def attach_database(con: duckdb.DuckDBPyConnection, db_url: str) -> None:
         raise SystemExit("Não consegui conectar ao banco. Confira LUGORA_DB_URL e se o banco está no ar.") from None
 
 
+def clear_cache(con: duckdb.DuckDBPyConnection) -> None:
+    """Faz o DuckDB reler as tabelas do Postgres. O nome da função mudou entre a série 1.5 e a 2.0."""
+    try:
+        con.execute("CALL postgres_clear_cache()")
+    except duckdb.CatalogException:
+        con.execute("CALL pg_clear_cache()")
+
+
 def run_remote(con: duckdb.DuckDBPyConnection, sql: str) -> None:
     con.execute(f"CALL postgres_execute('pg', '{sql.replace(chr(39), chr(39) * 2)}')")
 

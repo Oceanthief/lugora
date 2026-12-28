@@ -22,10 +22,10 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | Seguir | `follows` | |
 | Convite | `invites` | |
 | Denúncia | `content_reports` | moderação de conteúdo |
-| Sinalização | `place_flags` | "fechou", "categoria errada" etc. (D2). Na tela, "Informar problema" e "aviso". `status`: `pending`, `confirmed` (mudou o lugar) ou `canceled` (houve visita depois) |
+| Sinalização | `place_flags` | "fechou", "categoria errada" etc. (D2). Na tela, "Informar problema" e "aviso". `status`: `pending`, `confirmed` (mudou o lugar) ou `canceled` (houve visita depois). `source`: `user` (uma pessoa, com `user_id`) ou `import` (o pipeline, sem pessoa, só "fechou de vez"; ADR 0021) |
 | Revisão de lugares | `private.place_reviews` | view fora da API, com o que espera a moderação da Fase 2 |
 | CategoriaMapa | `category_map` | D3 e D5 |
-| ImportacaoOverture | `overture_imports` | uma linha por atualização |
+| ImportacaoOverture | `overture_imports` | uma linha por atualização: a carga inicial (`importar_lugares.py`) e cada mês (`atualizar_lugares.py`) |
 | Evento | `events` | métricas do produto |
 | Parâmetro | `app_parameters` | limiares configuráveis |
 
@@ -57,6 +57,7 @@ O documento de visão usa nomes em português. O código e o banco usam inglês 
 | executada_em | `ran_at` | em `overture_imports` |
 | adicionados / removidos / alterados / reconciliados / sinalizados | `added` / `removed` / `changed` / `reconciled` / `flagged` | em `overture_imports` |
 | mesclados / em revisão / não visitáveis | `merged` / `in_review` / `not_visitable` | em `overture_imports`; fora da tabela da seção 8, para a prova de cada importação |
+| release anterior / origem / confirmados | `previous_release` / `source` / `attached` | em `overture_imports`: com que release comparou, se leu o `changelog` ou o `snapshot` inteiro, e quantos lugares criados por pessoas ganharam GERS (D6) |
 | categoria_corrigida | `category_override` | tem prioridade (D3) |
 | confianca | `confidence` | 0 a 1 |
 | fontes | `sources` | |

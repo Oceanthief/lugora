@@ -29,7 +29,7 @@ from pathlib import Path
 import duckdb
 from dotenv import load_dotenv
 
-from comum import STAGING_SCHEMA, attach_database, normalize_name, query_remote, redact_credentials, run_remote
+from comum import STAGING_SCHEMA, attach_database, clear_cache, normalize_name, query_remote, redact_credentials, run_remote
 from relatorio_jf import ARQ_LUGARES, ARQ_META, RELEASE_PADRAO, SAIDA, baixar
 
 JUIZ_DE_FORA_GERS_ID = "8b275bf4-2525-4616-b815-f6c777ab419a"  # o mesmo do seed e do importar_divisoes.py
@@ -499,7 +499,7 @@ def write_places(con: duckdb.DuckDBPyConnection, places: list[Place], not_in_cit
         # As tabelas de passagem ficam fora do public e somem no final, mesmo se der erro.
         run_remote(con, f"drop schema if exists {STAGING_SCHEMA} cascade")
         run_remote(con, f"create schema {STAGING_SCHEMA}")
-        con.execute("CALL postgres_clear_cache()")
+        clear_cache(con)
 
         con.execute("""
             CREATE TEMP TABLE outgoing (

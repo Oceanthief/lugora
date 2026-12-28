@@ -26,3 +26,4 @@ Para criar um novo, use a skill `/adr <título>` no Claude Code, ou copie `0000-
 | [0018](0018-exportar-e-excluir-a-conta.md) | Exportar os dados e excluir a conta | proposta |
 | [0019](0019-regra-de-visibilidade-compartilhada.md) | Perfil público: a regra de visibilidade num lugar só | proposta |
 | [0020](0020-eventos-de-produto.md) | Eventos de produto gravados pelo banco | proposta |
+| [0021](0021-atualizacao-incremental-do-overture.md) | Atualização incremental do Overture pelo changelog | proposta |
